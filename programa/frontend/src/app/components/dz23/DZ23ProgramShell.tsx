@@ -20,7 +20,7 @@ import {
     X,
 } from "lucide-react";
 import Image from "next/image";
-import { createProject, getChat, getProjectDirectoryLevel, listChats, listProjectChats, listProjects, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { createProject, getChat, getProjectDirectoryLevel, listChats, listProjectChats, listProjects, searchProjectDirectory, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
 import { readSseFrames } from "@/app/lib/sse";
 
 type LocalCase = { id: string; name: string };
@@ -91,6 +91,9 @@ export function DZ23ProgramShell() {
     const [helpOpen, setHelpOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [query, setQuery] = useState("");
+    const [searchResults, setSearchResults] = useState<LocalCase[]>([]);
+    const [searchBusy, setSearchBusy] = useState(false);
+    const [searchError, setSearchError] = useState<string | null>(null);
     const [message, setMessage] = useState("");
     const [caseCreated, setCaseCreated] = useState(false);
     const [caseId, setCaseId] = useState<string | null>(null);
@@ -149,6 +152,22 @@ export function DZ23ProgramShell() {
         setScreen(next);
         setSearchOpen(false);
         setMessage("");
+    };
+
+    const searchCases = async () => {
+        const trimmed = query.trim();
+        if (!trimmed || searchBusy) return;
+        setSearchBusy(true);
+        setSearchError(null);
+        try {
+            const projects = await searchProjectDirectory({ search: trimmed, limit: 20 });
+            setSearchResults(projects.map((project) => ({ id: project.id, name: project.name })));
+        } catch {
+            setSearchResults([]);
+            setSearchError("Não foi possível buscar nos casos autorizados.");
+        } finally {
+            setSearchBusy(false);
+        }
     };
 
     const openCase = (id: string) => {
@@ -294,7 +313,7 @@ export function DZ23ProgramShell() {
             </main>
 
             {helpOpen && <Modal title={help[screen].title} onClose={() => setHelpOpen(false)}><p>{help[screen].body}</p><p className="dz23-muted">Se algo não estiver disponível, o programa informa “Em planejamento”.</p></Modal>}
-            {searchOpen && <Modal title="Buscar" onClose={() => setSearchOpen(false)}><label className="dz23-field"><span>O que você procura?</span><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Digite uma tela ou ação" /></label><div className="dz23-search-results">{filteredNavigation.map((item) => <button type="button" key={item.id} onClick={() => go(item.id)}>{item.label}<ChevronRight size={16} /></button>)}{filteredNavigation.length === 0 && <p className="dz23-muted">Nenhuma tela encontrada.</p>}</div></Modal>}
+            {searchOpen && <Modal title="Buscar" onClose={() => setSearchOpen(false)}><label className="dz23-field"><span>O que você procura?</span><input autoFocus value={query} onChange={(event) => { setQuery(event.target.value); setSearchResults([]); setSearchError(null); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void searchCases(); } }} placeholder="Digite uma tela, ação ou caso" /></label><div className="dz23-search-results"><p className="dz23-search-section-label">Telas e ações</p>{filteredNavigation.map((item) => <button type="button" key={item.id} onClick={() => go(item.id)}>{item.label}<ChevronRight size={16} /></button>)}{filteredNavigation.length === 0 && <p className="dz23-muted">Nenhuma tela encontrada.</p>}<div className="dz23-search-case-action"><button type="button" className="dz23-secondary" onClick={() => void searchCases()} disabled={!query.trim() || searchBusy}>{searchBusy ? "Buscando…" : "Buscar nos casos autorizados"}</button></div>{searchError && <p className="dz23-error" role="alert">{searchError}</p>}{searchResults.length > 0 && <><p className="dz23-search-section-label">Casos encontrados</p>{searchResults.map((item) => <button type="button" key={item.id} onClick={() => { openCase(item.id); setSearchOpen(false); }}>{item.name}<FolderOpen size={16} /></button>)}</>}</div></Modal>}
         </div>
     );
 }

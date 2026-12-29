@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, getChat, getProjectDirectoryLevel, listChats, listProjectChats, listProjects, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), listChats: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
+const { createProject, getChat, getProjectDirectoryLevel, listChats, listProjectChats, listProjects, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), listChats: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
     getChat,
@@ -11,6 +11,7 @@ vi.mock("@/app/lib/mikeApi", () => ({
     listChats,
     listProjectChats,
     listProjects,
+    searchProjectDirectory,
     streamChat,
     uploadProjectDocuments: vi.fn(),
 }));
@@ -21,6 +22,8 @@ describe("DZ23ProgramShell", () => {
         createProject.mockReset();
         listProjects.mockReset();
         listProjects.mockResolvedValue([]);
+        searchProjectDirectory.mockReset();
+        searchProjectDirectory.mockResolvedValue([]);
         listChats.mockReset();
         listChats.mockResolvedValue([]);
         listProjectChats.mockReset();
@@ -108,12 +111,38 @@ describe("DZ23ProgramShell", () => {
 
         await user.click(screen.getByRole("button", { name: "Buscar" }));
         expect(screen.getByRole("dialog", { name: "Buscar" })).toBeInTheDocument();
-        await user.type(screen.getByPlaceholderText("Digite uma tela ou ação"), "IA");
+        await user.type(screen.getByPlaceholderText("Digite uma tela, ação ou caso"), "IA");
         expect(screen.getAllByRole("button", { name: "Conectar minha IA" })).toHaveLength(1);
         await user.click(screen.getByRole("button", { name: "Fechar" }));
 
         await user.click(screen.getByRole("button", { name: "Como usar esta tela" }));
         expect(screen.getByRole("dialog", { name: "Sofia" })).toBeInTheDocument();
+    });
+
+    it("busca casos autorizados pelo contrato real do Mike e abre o resultado", async () => {
+        const user = userEvent.setup();
+        searchProjectDirectory.mockResolvedValue([{ id: "case-search-1", name: "Cliente encontrado" }]);
+        render(<DZ23ProgramShell />);
+
+        await user.click(screen.getByRole("button", { name: "Buscar" }));
+        await user.type(screen.getByPlaceholderText("Digite uma tela, ação ou caso"), "Cliente encontrado");
+        await user.click(screen.getByRole("button", { name: "Buscar nos casos autorizados" }));
+
+        expect(searchProjectDirectory).toHaveBeenCalledWith({ search: "Cliente encontrado", limit: 20 });
+        await user.click(await screen.findByRole("button", { name: "Cliente encontrado" }));
+        expect(screen.getByRole("heading", { name: "Caso criado por você" })).toBeInTheDocument();
+    });
+
+    it("mostra falha explícita quando a busca de casos não responde", async () => {
+        const user = userEvent.setup();
+        searchProjectDirectory.mockRejectedValue(new Error("offline"));
+        render(<DZ23ProgramShell />);
+
+        await user.click(screen.getByRole("button", { name: "Buscar" }));
+        await user.type(screen.getByPlaceholderText("Digite uma tela, ação ou caso"), "Caso");
+        await user.click(screen.getByRole("button", { name: "Buscar nos casos autorizados" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível buscar nos casos autorizados.");
     });
 
     it("envia a mensagem da Sofia pelo contrato real de streaming do Mike", async () => {
@@ -201,7 +230,7 @@ describe("DZ23ProgramShell", () => {
         render(<DZ23ProgramShell />);
 
         await user.click(screen.getByRole("button", { name: "Buscar em tudo" }));
-        await user.type(screen.getByPlaceholderText("Digite uma tela ou ação"), "Conversa");
+        await user.type(screen.getByPlaceholderText("Digite uma tela, ação ou caso"), "Conversa");
         await user.click(screen.getByRole("button", { name: "Conversa" }));
 
         expect(screen.getByRole("heading", { name: "Conversa", level: 2 })).toBeInTheDocument();
@@ -214,7 +243,7 @@ describe("DZ23ProgramShell", () => {
         render(<DZ23ProgramShell />);
 
         await user.click(screen.getByRole("button", { name: "Buscar em tudo" }));
-        await user.type(screen.getByPlaceholderText("Digite uma tela ou ação"), "Conectar minha IA");
+        await user.type(screen.getByPlaceholderText("Digite uma tela, ação ou caso"), "Conectar minha IA");
         await user.click(screen.getByRole("button", { name: "Conectar minha IA" }));
 
         expect(screen.getByRole("heading", { name: "Conectar minha IA", level: 2 })).toBeInTheDocument();

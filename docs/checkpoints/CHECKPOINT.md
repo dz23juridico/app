@@ -1088,3 +1088,21 @@ meta “casca DZ23 + motor Mike”: `70%`; estimativa restante `3–6 dias útei
 confiança baixa/média. Principal risco: as etapas de provas, debate, peça,
 citações e aprovação ainda precisam ser ligadas a contratos reais e testadas
 com permissões/autos autorizados.
+
+## Checkpoint AP-19b — busca de casos na casca — 29/12/2026
+
+A busca da casca agora usa `searchProjectDirectory` do Mike, com limite de 20
+resultados, abre o caso encontrado e apresenta erro explícito quando o motor não
+responde. A busca de telas continua local; nenhum termo é colocado em link
+externo. Evidências: teste focal `16/16 PASS`; build Next `PASS` com 50 páginas;
+typecheck `PASS`; ESLint focal `PASS`; `git diff --check PASS`. CI remoto do
+commit anterior `1c1f907` está verde em inventário, secret scan, dependências,
+backend gates e CodeQL. Homologação autenticada e revisão independente seguem
+pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `75%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: inventário completo, provas, debate,
+peça, citações e aprovação ainda exigem contratos reais, permissões e
+homologação, além da migração das superfícies legadas.
