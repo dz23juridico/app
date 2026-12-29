@@ -1011,3 +1011,23 @@ meta “casca DZ23 + motor Mike”: `50%`; estimativa restante `3–6 dias útei
 confiança baixa/média. Risco principal: as demais telas jurídicas e de
 escritório ainda são estados de planejamento e a casca legada continua presente
 fora de `/dz23-program`.
+
+## Checkpoint AP-19b — conexões de IA sem promessa fictícia — 29/12/2026
+
+A tela de conexões deixou de exibir botões desabilitados que sugeriam um OAuth
+já disponível. A auditoria encontrou contratos reais do Mike para gerenciamento
+de provedores/API keys, mas não encontrou um contrato homologado de OAuth direto
+para ChatGPT ou Claude. A casca agora aponta para `/settings/byok`, área segura
+existente do motor, e informa explicitamente que OAuth só será anunciado quando
+existir contrato e homologação correspondentes.
+
+Arquivos alterados: `programa/frontend/src/app/components/dz23/DZ23ProgramShell.tsx`
+e `DZ23ProgramShell.test.tsx`. Evidências: teste focal 12/12 PASS; typecheck
+PASS; ESLint focal PASS; build Next PASS com 50 páginas; `git diff --check`
+PASS. Não foi declarado OAuth operacional.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `55%`; estimativa restante `3–6 dias úteis`,
+confiança baixa/média. Risco principal: homologação autenticada e substituição
+das superfícies legadas fora de `/dz23-program`.

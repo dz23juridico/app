@@ -157,6 +157,20 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText(/motor Mike/)).toBeInTheDocument();
     });
 
+    it("aponta conexões de IA para a configuração real do motor sem prometer OAuth inexistente", async () => {
+        const user = userEvent.setup();
+        render(<DZ23ProgramShell />);
+
+        await user.click(screen.getByRole("button", { name: "Buscar em tudo" }));
+        await user.type(screen.getByPlaceholderText("Digite uma tela ou ação"), "Conectar minha IA");
+        await user.click(screen.getByRole("button", { name: "Conectar minha IA" }));
+
+        expect(screen.getByRole("heading", { name: "Conectar minha IA", level: 2 })).toBeInTheDocument();
+        expect(screen.getAllByRole("link", { name: "Gerenciar conexão" })).toHaveLength(3);
+        expect(screen.getAllByRole("link", { name: "Gerenciar conexão" })[0]).toHaveAttribute("href", "/settings/byok");
+        expect(screen.queryByRole("button", { name: "Conectar" })).not.toBeInTheDocument();
+    });
+
     it("expõe os grupos principais da casca oficial sem declarar módulos indisponíveis como ativos", async () => {
         const user = userEvent.setup();
         render(<DZ23ProgramShell />);
