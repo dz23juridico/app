@@ -29,3 +29,4 @@
 | AP-21/FON-14 CI da interface | GitHub Actions | Não informado | Não consumido externamente neste checkpoint | Backend gates run 52587350407 verde; workflows nativos não acionados por filtro de caminho. |
 | AP-21 F0A-03/F0A-05/F0A-06 | Execução local | Não informado | Não consumido externamente neste checkpoint | Preparação documental de custo/qualidade, ROPA e ameaças; sem consulta paga, dado real ou parecer jurídico. |
 | AP-19b busca de casos | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Integração com `searchProjectDirectory`; sem provedor externo, dado real ou segredo. |
+| AP-19b quadro de permissões | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Integração com `getProjectPeople`; dados apenas do contrato autenticado do Mike. |

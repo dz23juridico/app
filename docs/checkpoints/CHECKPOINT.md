@@ -1106,3 +1106,20 @@ meta “casca DZ23 + motor Mike”: `75%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: inventário completo, provas, debate,
 peça, citações e aprovação ainda exigem contratos reais, permissões e
 homologação, além da migração das superfícies legadas.
+
+## Checkpoint AP-19b — quadro com permissões reais — 29/12/2026
+
+O Quadro do caso deixou de exibir apenas blocos genéricos: consulta
+`getProjectPeople` do Mike e mostra o responsável e as pessoas autorizadas,
+sem ampliar, alterar ou inventar permissões. A resposta é associada ao
+`caseId`, evitando exibir dados de outro caso durante a troca de seleção.
+Evidências: teste focal `17/17 PASS`; typecheck `PASS`; ESLint focal `PASS`;
+build Next `PASS` com 50 páginas; `git diff --check PASS`. O CI remoto do
+`b33b809` está verde em todos os cinco workflows. Revisão independente e
+homologação autenticada continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `78%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: provas, debate, peça, citações e
+aprovação ainda não têm integração funcional homologada nesta casca.

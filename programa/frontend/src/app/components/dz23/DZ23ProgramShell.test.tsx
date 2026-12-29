@@ -3,11 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, getChat, getProjectDirectoryLevel, listChats, listProjectChats, listProjects, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), listChats: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
+const { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listProjectChats, listProjects, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), getProjectPeople: vi.fn(), listChats: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
     getChat,
     getProjectDirectoryLevel,
+    getProjectPeople,
     listChats,
     listProjectChats,
     listProjects,
@@ -31,6 +32,8 @@ describe("DZ23ProgramShell", () => {
         getChat.mockReset();
         getProjectDirectoryLevel.mockReset();
         getProjectDirectoryLevel.mockResolvedValue({ documents: [], folders: [], documentsHasMore: false });
+        getProjectPeople.mockReset();
+        getProjectPeople.mockResolvedValue({ owner: { display_name: "Advogada responsável", role: "owner" }, members: [] });
         createProject.mockResolvedValue({ id: "case-local-1", name: "Cliente de teste contra Parte de teste" });
         streamChat.mockReset();
         readSseFrames.mockReset();
@@ -316,5 +319,24 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText("Aguardando motor jurídico")).toBeInTheDocument();
         await user.click(screen.getByRole("tab", { name: "Debate" }));
         expect(screen.getByRole("heading", { name: "Debate multi-IA" })).toBeInTheDocument();
+    });
+
+    it("exibe as pessoas autorizadas retornadas pelo motor no quadro do caso", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-access-1", name: "Caso com acesso" }]);
+        getProjectPeople.mockResolvedValue({
+            owner: { display_name: "Responsável do caso", role: "owner" },
+            members: [{ email: "membro@example.test", display_name: "Membro autorizado", role: "editor" }],
+        });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(screen.getByRole("tab", { name: "Quadro" }));
+
+        expect(await screen.findByText("Responsável do caso · owner")).toBeInTheDocument();
+        expect(screen.getByText("Membro autorizado")).toBeInTheDocument();
+        expect(screen.getByText("editor")).toBeInTheDocument();
+        expect(getProjectPeople).toHaveBeenCalledWith("case-access-1");
     });
 });

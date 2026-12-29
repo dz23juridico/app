@@ -63,3 +63,4 @@ Uma linha por lote. Falha de revisor não é aprovação.
 | 2026-12-30 | AP-21/FON-14, CI da interface | GitHub Actions | PASS de CI restrito | Backend gates run 52587350407 passou; não é homologação visual nem revisão independente. |
 | 2026-12-30 | AP-21, F0A-03/F0A-05/F0A-06 | Codex, verificação documental local | IMPLEMENTED/STATIC | Conteúdo preparado sem afirmar preço, licenciamento, conformidade ou segurança; revisão independente e atualização pós-LOC-0 pendentes. |
 | 2026-12-29 | AP-19b, busca de casos na casca | Codex, verificação local | PASS local restrito | 16 testes focais, typecheck, lint e build passaram; revisão Qwen/Antigravity/Claude e homologação autenticada permanecem pendentes. |
+| 2026-12-29 | AP-19b, quadro com permissões reais | Codex, verificação local | PASS local restrito | 17 testes focais, typecheck, lint e build passaram; os dados retornam de `getProjectPeople` e são vinculados ao `caseId`; revisões independentes permanecem pendentes. |

@@ -20,7 +20,7 @@ import {
     X,
 } from "lucide-react";
 import Image from "next/image";
-import { createProject, getChat, getProjectDirectoryLevel, listChats, listProjectChats, listProjects, searchProjectDirectory, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listProjectChats, listProjects, searchProjectDirectory, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
 import { readSseFrames } from "@/app/lib/sse";
 
 type LocalCase = { id: string; name: string };
@@ -434,6 +434,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     const [documents, setDocuments] = useState<Array<{ id: string; filename: string; status: string; fileType: string | null; pageCount: number | null; textlessPages: number | null }>>([]);
     const [documentsLoading, setDocumentsLoading] = useState(false);
     const [documentsError, setDocumentsError] = useState<string | null>(null);
+    const [peopleState, setPeopleState] = useState<{ caseId: string; data: Awaited<ReturnType<typeof getProjectPeople>> | null; error: string | null }>({ caseId: "", data: null, error: null });
     const stage = activeStage;
     const currentIndex = caseStages.findIndex((item) => item.id === stage);
     const selectStage = (next: CaseStage) => { setNotice(""); onStageChange(next); };
@@ -460,6 +461,14 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
             .catch(() => {
                 if (active) setDocumentsError("Não foi possível carregar os documentos deste caso.");
             });
+        return () => { active = false; };
+    }, [caseId]);
+    useEffect(() => {
+        if (!caseId) return;
+        let active = true;
+        getProjectPeople(caseId)
+            .then((result) => { if (active) setPeopleState({ caseId, data: result, error: null }); })
+            .catch(() => { if (active) setPeopleState({ caseId, data: null, error: "Não foi possível verificar as pessoas autorizadas deste caso." }); });
         return () => { active = false; };
     }, [caseId]);
     async function attachFiles(event: React.ChangeEvent<HTMLInputElement>) {
@@ -499,7 +508,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     if (activeStage === "provas") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Provas" description="Vincule cada afirmação a uma fonte dos autos. Esta casca não inventa provas nem conclusões." blocks={["Afirmações sem prova", "Matriz de provas", "Origem e estado de conferência"]} />;
     if (activeStage === "sofia") return <CaseSofiaSurface stage={activeStage} onStageChange={onStageChange} caseId={caseId} />;
     if (activeStage === "angulos") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Ângulos" description="Compare perspectivas possíveis sem apresentar uma conclusão jurídica automática." blocks={["Fatos relevantes", "Teses a comparar", "Pontos de atenção"]} />;
-    if (activeStage === "quadro") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Quadro" description="Organize pessoas, fatos, documentos e relações com origem rastreável." blocks={["Partes e relações", "Linha do tempo", "Itens para confirmar"]} />;
+    if (activeStage === "quadro") return <CasePeopleSurface stage={activeStage} onStageChange={onStageChange} people={peopleState.caseId === caseId ? peopleState.data : null} loading={Boolean(caseId && peopleState.caseId !== caseId)} error={peopleState.caseId === caseId ? peopleState.error : null} />;
     if (activeStage === "debate") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Debate multi-IA" description="A Sala de Debate será habilitada quando houver autos, fontes e conexão autorizada de IA." blocks={["Defesa", "Crítico", "Avaliador", "Auditor"]} />;
     if (activeStage === "pedidos") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Pedidos" description="Organize pedidos somente depois de relacioná-los aos fatos e às evidências confirmadas." blocks={["Pedidos identificados", "Evidências relacionadas", "Pontos para revisão"]} />;
     if (activeStage === "peca") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Peça" description="A redação só avança com fontes conferidas, citações válidas e revisão humana." blocks={["Estrutura da peça", "Citações a validar", "Alterações da IA"]} />;
@@ -509,6 +518,11 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     if (activeStage === "aprovacoes") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Aprovações" description="A aprovação é sempre humana e permanece bloqueada até o caso ter autos e fontes conferidas." status="Aprovação indisponível" blocks={["Aprovação do advogado", "Pendências obrigatórias", "Histórico de decisões"]} />;
     if (activeStage === "pronta") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Peça pronta" description="Nenhuma peça pronta existe neste caso. O programa não cria documento fictício." status="Em planejamento" blocks={["Documento aprovado", "Exportação", "Auditoria"]} />;
     return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO LOCAL</p><h2>Caso criado por você</h2><p>Autos e informações ficam neste computador até uma conexão autorizada.</p></div><span className="dz23-planning">Processo ainda não anexado</span></div><div className="dz23-case-tabs" role="tablist" aria-label="Etapas do caso">{caseStages.map(({ id, label, icon: Icon }) => <button key={id} type="button" role="tab" aria-selected={stage === id} className={stage === id ? "active" : ""} onClick={() => selectStage(id)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div><div className="dz23-panel dz23-case-panel"><p className="dz23-kicker">{String(currentIndex + 1).padStart(2, "0")} / {String(caseStages.length).padStart(2, "0")}</p><h3>{caseStages[currentIndex].label}</h3>{stage === "documentos" && <><p>Anexe os autos para começar. A fila de leitura, arquivos repetidos, senha e tipo recusado ficam nesta etapa.</p><label className="dz23-upload-button dz23-secondary">{uploading ? "Enviando…" : "Anexar documentos"}<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.tiff,.zip" onChange={attachFiles} disabled={uploading} /></label><div className="dz23-document-list" aria-live="polite"><div className="dz23-document-list-heading"><strong>Documentos deste caso</strong><button type="button" className="dz23-link-button" onClick={() => void refreshDocuments()} disabled={documentsLoading}>{documentsLoading ? "Atualizando…" : "Atualizar"}</button></div>{documentsError && <p className="dz23-error" role="alert">{documentsError}</p>}{documentsLoading && documents.length === 0 && <p className="dz23-muted">Carregando documentos…</p>}{!documentsLoading && !documentsError && documents.length === 0 && <p className="dz23-muted">Nenhum documento anexado.</p>}{documentRows}</div></>}{stage === "inventario" && <><p>O inventário será montado a partir dos documentos confirmados. Nenhum número de página é inventado.</p><span className="dz23-planning">Aguardando leitura dos autos</span></>}{stage === "pedidos" && <><p>Os pedidos serão organizados com suas evidências. Esta tela não promete resultado nem chance de ganhar.</p><span className="dz23-planning">Em planejamento</span></>}{stage === "peca" && <><p>A peça só pode avançar depois da conferência das citações e das mudanças da IA.</p><span className="dz23-planning">Aguardando autos e citações</span></>}{stage === "aprovacoes" && <><p>A aprovação é sempre humana e ficará bloqueada até existirem autos, citações confirmadas e segundo fator.</p><span className="dz23-planning">Aprovação indisponível</span></>}{stage === "pronta" && <><p>Nenhuma peça pronta existe neste caso. O programa não cria documento fictício.</p><span className="dz23-planning">Em planejamento</span></>}{notice && <p className="dz23-notice" role="status">{notice}</p>}</div><div className="dz23-case-navigation"><button type="button" className="dz23-secondary" disabled={currentIndex === 0} onClick={() => selectStage(caseStages[currentIndex - 1].id)}>Anterior</button><button type="button" className="dz23-primary" disabled={currentIndex === caseStages.length - 1} onClick={() => selectStage(caseStages[currentIndex + 1].id)}>Próxima etapa</button></div></div>;
+}
+
+function CasePeopleSurface({ stage, onStageChange, people, loading, error }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; people: Awaited<ReturnType<typeof getProjectPeople>> | null; loading: boolean; error: string | null }) {
+    const memberRows = people?.members ?? [];
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · ACESSO</p><h2>Quadro</h2><p>Pessoas autorizadas neste caso, retornadas pelo motor Mike.</p></div><span className="dz23-planning">Permissões do servidor</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Verificando pessoas autorizadas…</p>}{error && <p className="dz23-error" role="alert">{error}</p>}{!loading && !error && people && <><div className="dz23-stage-block"><strong>Responsável</strong><span>{people.owner?.display_name || "Responsável não informado"}{people.owner?.role ? ` · ${people.owner.role}` : ""}</span></div><div className="dz23-stage-block"><strong>Pessoas com acesso</strong><span>{memberRows.length === 0 ? "Nenhuma pessoa adicional autorizada." : `${memberRows.length} pessoa(s) autorizada(s)`}</span></div>{memberRows.map((member, index) => <div className="dz23-stage-block" key={`${member.email}-${index}`}><strong>{member.display_name || "Pessoa autorizada"}</strong><span>{member.role || "Acesso concedido ao caso"}</span></div>)}</>}<p className="dz23-notice">O programa não amplia nem altera permissões nesta tela. A identidade e a empresa vêm do acesso autenticado.</p></div></div>;
 }
 
 function CaseStageTabs({ stage, onStageChange }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void }) {
