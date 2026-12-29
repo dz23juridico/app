@@ -60,3 +60,4 @@ Uma linha por lote. Falha de revisor não é aprovação.
 | 2026-12-30 | AP-21/FON-14, consulta local fail-closed | Codex, verificação local | PASS local restrito | 3 testes da camada passaram dentro da suíte desktop; não é revisão independente nem valida corpus jurídico, licença ou vigência. |
 | 2026-12-30 | AP-21/FON-14, ponte IPC local | Codex, verificação local | PASS local restrito | 4 testes da fronteira de autorização passaram; suíte desktop 106/106 não ignorados; Qwen, Antigravity e Claude não revisaram esta alteração. |
 | 2026-12-30 | AP-21/FON-14, interface `/legal-research` | Codex, verificação local | PASS local restrito | 3 testes da tela, typecheck e build Next passaram; lint da tela passou. Revisão visual independente, Qwen, Antigravity e Claude ainda pendentes. |
+| 2026-12-30 | AP-21/FON-14, CI da interface | GitHub Actions | PASS de CI restrito | Backend gates run 52587350407 passou; não é homologação visual nem revisão independente. |

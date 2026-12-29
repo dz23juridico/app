@@ -512,3 +512,11 @@ Evidências: teste da tela `3/3 PASS`; typecheck frontend PASS; lint dos dois
 arquivos novos PASS; build Next PASS e listou `○ /legal-research`; o lint do
 `AppSidebar.tsx` completo continua com um achado preexistente em `setState`
 dentro do efeito na linha 293, fora da alteração funcional desta fatia.
+
+## Checkpoint CI AP-21/FON-14 — interface de pesquisa — 30/12/2026
+
+O commit `0530d1e` passou no workflow aplicável de [Backend gates run
+52587350407](https://github.com/dz23juridico/app/actions/runs/52587350407),
+com os jobs de API e Plano/GOAL concluídos com `success`. Os workflows nativos
+não foram acionados por esta alteração de frontend conforme os filtros do CI;
+o build Next local é a evidência de compilação da rota.
