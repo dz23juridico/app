@@ -475,3 +475,13 @@ PASS (`103 passed`, `0 failed`, `5 skips previstos`); `git diff --check` PASS.
 O cenário sintético de corpus foi usado apenas para testar a camada, não é
 evidência de que o repositório público já contenha leis. AP-21/G5, indexação,
 licença do corpus, vigência e revisão jurídica continuam abertos.
+
+## Checkpoint CI AP-21/FON-14 — consulta local empacotável — 30/12/2026
+
+O commit `d609203` passou nos três workflows do repositório `dz23juridico/app`:
+[Backend gates run 52579229497](https://github.com/dz23juridico/app/actions/runs/52579229497),
+[Serviços nativos Windows run 52579229324](https://github.com/dz23juridico/app/actions/runs/52579229324)
+e [Windows desktop DZ23 run 52579229403](https://github.com/dz23juridico/app/actions/runs/52579229403),
+todos com conclusão `success`. Isso comprova testes, empacotamento e auditorias
+do CI; não comprova que o repositório de leis contenha corpus, nem homologação
+jurídica ou consulta de leis reais.
