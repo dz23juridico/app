@@ -32,3 +32,14 @@ repositório público contém somente o `LICENSE`. O manifesto registra
 commit e o SHA-256 devem ser atualizados juntos em
 `src/local/legal-knowledge.cjs`, e o fluxo precisa ser retestado com o conteúdo
 real antes de declarar a base local pronta para consulta.
+
+## Consulta local
+
+`src/local/legal-knowledge.cjs` também oferece uma consulta limitada ao
+snapshot validado. Ela lê somente arquivos textuais (`.txt`, `.md`, `.json` e
+`.html`), impõe limites de arquivos, bytes, resultados e tamanho do termo, e
+retorna `unavailable/corpus_not_available` enquanto o manifesto estiver em
+`license-only`. Não há fallback silencioso nem citação confirmada: a camada de
+interface deve mostrar que a base está indisponível e exigir fonte avaliada
+separadamente. A consulta não está conectada a uma rota pública nem a um
+provedor externo nesta fatia.

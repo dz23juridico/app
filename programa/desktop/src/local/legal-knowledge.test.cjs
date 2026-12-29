@@ -4,7 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const zlib = require("node:zlib");
-const { extractTarGz, safeRelativePath } = require("./legal-knowledge.cjs");
+const { extractTarGz, safeRelativePath, readLegalKnowledge, searchLegalKnowledge } = require("./legal-knowledge.cjs");
 
 function tarEntry(name, bytes, type = "0") {
   const header = Buffer.alloc(512);
@@ -48,4 +48,42 @@ test("o extrator recusa link simbólico no corpus", async () => {
   ])));
   await assert.rejects(extractTarGz(archive, destination, "abc"), /link|tipo TAR/);
   await fs.rm(root, { recursive: true, force: true });
+});
+
+test("o acervo license-only não aparece como fonte consultável", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "dz23-law-license-only-"));
+  const base = path.join(root, "knowledge", "leis-do-brasil");
+  await fs.mkdir(path.join(base, "snapshots", "a".repeat(40)), { recursive: true });
+  await fs.writeFile(path.join(base, "snapshots", "a".repeat(40), "LICENSE"), "MIT");
+  await fs.writeFile(path.join(base, "current.json"), JSON.stringify({
+    formatVersion: 1, state: "ready", repository: "https://github.com/dz23juridico/leis-do-brasil",
+    commit: "a".repeat(40), archiveSha256: "b".repeat(64), contentStatus: "license-only",
+  }));
+  const loaded = await readLegalKnowledge(root);
+  assert.equal(loaded.state, "unavailable");
+  assert.deepEqual((await searchLegalKnowledge(root, "código civil")).results, []);
+  await fs.rm(root, { recursive: true, force: true });
+});
+
+test("a consulta local retorna somente trechos do snapshot corpus", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "dz23-law-corpus-"));
+  const base = path.join(root, "knowledge", "leis-do-brasil");
+  const commit = "a".repeat(40);
+  const snapshot = path.join(base, "snapshots", commit);
+  await fs.mkdir(snapshot, { recursive: true });
+  await fs.writeFile(path.join(snapshot, "lei.txt"), "Código Civil\nArtigo sintético sobre contratos.");
+  await fs.writeFile(path.join(base, "current.json"), JSON.stringify({
+    formatVersion: 1, state: "ready", repository: "https://github.com/dz23juridico/leis-do-brasil",
+    commit, archiveSha256: "b".repeat(64), contentStatus: "corpus", directory: snapshot,
+  }));
+  const result = await searchLegalKnowledge(root, "código contratos");
+  assert.equal(result.state, "ready");
+  assert.equal(result.results.length, 1);
+  assert.equal(result.results[0].path, "lei.txt");
+  await fs.rm(root, { recursive: true, force: true });
+});
+
+test("a consulta rejeita termos vazios ou excessivos", async () => {
+  await assert.rejects(searchLegalKnowledge("C:/não-existe", "ab"), /fora do limite/);
+  await assert.rejects(searchLegalKnowledge("C:/não-existe", "x".repeat(201)), /fora do limite/);
 });

@@ -460,3 +460,18 @@ check:matrizes` PASS (produto 246, telas 45, 7 testes); `npm.cmd run
 check:plano` PASS (8 testes); `git diff --check` PASS. Estado atual calculado:
 produto `0/207 = 0%`, telas `0/45` verificáveis. Isso não fecha AP-10 nem
 qualquer portão: nenhuma linha MUST possui prova `PASS`/`CI_VERIFIED` ainda.
+
+## Checkpoint AP-21/FON-14 — consulta local fail-closed — 30/12/2026
+
+O módulo `programa/desktop/src/local/legal-knowledge.cjs` passou a expor
+`readLegalKnowledge` e `searchLegalKnowledge`. A consulta só percorre um
+manifesto validado como `corpus`, limita termo, arquivos, bytes e resultados, e
+retorna `unavailable/corpus_not_available` para o snapshot atual
+`license-only`. Não há rota externa, execução de conteúdo baixado ou citação
+confirmada nesta fatia.
+
+Evidências: `node --check` PASS; `npm.cmd test --prefix programa/desktop`
+PASS (`103 passed`, `0 failed`, `5 skips previstos`); `git diff --check` PASS.
+O cenário sintético de corpus foi usado apenas para testar a camada, não é
+evidência de que o repositório público já contenha leis. AP-21/G5, indexação,
+licença do corpus, vigência e revisão jurídica continuam abertos.

@@ -23,3 +23,4 @@
 | AP-18 / G-APP-1 | Qwen, Antigravity e Claude | Não informado | Não informado | Auditoria de portão sem aprovação; revisões e homologação abrangente ainda pendentes. |
 | AP-19a | Execução local e testes de fronteira | Não informado | Não consumido externamente neste checkpoint | Casca demo isolada; instalador ainda precisa ser gerado. Revisões externas não concluídas. |
 | AP-10 cálculo de aceite | Execução local | Não informado | Não consumido externamente neste checkpoint | Utilitário de progresso e testes unitários; nenhuma linha foi promovida para PASS/CI_VERIFIED. |
+| AP-21/FON-14 consulta local | Execução local | Não informado | Não consumido externamente neste checkpoint | Camada fail-closed e testes sintéticos; não habilita consulta do snapshot license-only. |

@@ -159,6 +159,64 @@ async function readCurrent(paths) {
   return null;
 }
 
+async function readLegalKnowledge(appOrRoot) {
+  const paths = legalKnowledgePaths(appOrRoot);
+  const manifest = await readCurrent(paths);
+  if (!manifest) return { state: "unavailable", reason: "snapshot_missing" };
+  if (manifest.contentStatus !== "corpus") {
+    return { state: "unavailable", reason: "corpus_not_available", manifest };
+  }
+  return { state: "ready", manifest };
+}
+
+function normalizeQuery(value) {
+  if (typeof value !== "string") throw new Error("termo de consulta inválido");
+  const query = value.trim().replace(/\s+/g, " ");
+  if (query.length < 3 || query.length > 200) throw new Error("termo de consulta fora do limite");
+  return query.toLocaleLowerCase("pt-BR");
+}
+
+async function searchLegalKnowledge(appOrRoot, value, options = {}) {
+  const query = normalizeQuery(value);
+  const loaded = await readLegalKnowledge(appOrRoot);
+  if (loaded.state !== "ready") return { state: loaded.state, reason: loaded.reason, results: [] };
+  const root = path.resolve(loaded.manifest.directory);
+  const tokens = query.split(" ");
+  const maxFiles = Math.min(Number(options.maxFiles) || 500, 500);
+  const maxResults = Math.min(Number(options.maxResults) || 20, 50);
+  const maxBytes = Math.min(Number(options.maxBytes) || 50 * 1024 * 1024, 50 * 1024 * 1024);
+  const results = [];
+  let inspectedFiles = 0;
+  let inspectedBytes = 0;
+
+  async function visit(directory) {
+    if (results.length >= maxResults || inspectedFiles >= maxFiles || inspectedBytes >= maxBytes) return;
+    const entries = await fsp.readdir(directory, { withFileTypes: true });
+    for (const entry of entries) {
+      if (results.length >= maxResults || inspectedFiles >= maxFiles || inspectedBytes >= maxBytes) return;
+      const full = path.join(directory, entry.name);
+      const resolved = path.resolve(full);
+      if (resolved !== root && !resolved.startsWith(root + path.sep)) throw new Error("saída do diretório do acervo de leis");
+      if (entry.isDirectory()) { await visit(full); continue; }
+      if (!entry.isFile() || !/\.(?:txt|md|json|html?)$/i.test(entry.name)) continue;
+      const stat = await fsp.stat(full);
+      if (stat.size > maxBytes - inspectedBytes) continue;
+      inspectedFiles += 1;
+      inspectedBytes += stat.size;
+      const text = (await fsp.readFile(full, "utf8")).toLocaleLowerCase("pt-BR");
+      if (!tokens.every(token => text.includes(token))) continue;
+      const first = Math.max(0, text.indexOf(tokens[0]) - 120);
+      results.push({
+        path: path.relative(root, full).replaceAll(path.sep, "/"),
+        snippet: text.slice(first, first + 360),
+      });
+    }
+  }
+
+  await visit(root);
+  return { state: "ready", results, inspectedFiles, inspectedBytes, truncated: inspectedFiles >= maxFiles || inspectedBytes >= maxBytes };
+}
+
 async function ensureLegalKnowledge(appOrRoot, options = {}) {
   const config = { ...DEFAULT_CORPUS, ...(options.config ?? {}) };
   const paths = legalKnowledgePaths(options.root ?? appOrRoot);
@@ -211,5 +269,7 @@ module.exports = {
   legalKnowledgePaths,
   safeRelativePath,
   extractTarGz,
+  readLegalKnowledge,
+  searchLegalKnowledge,
   ensureLegalKnowledge,
 };
