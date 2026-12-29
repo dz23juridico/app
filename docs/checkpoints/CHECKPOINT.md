@@ -1301,6 +1301,22 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — recuperação de Debate e Fontes — 29/12/2026
+
+Debate e Fontes para conferir agora exibem erro explícito e permitem nova
+tentativa após falha transitória na leitura das conversas autorizadas do Mike.
+No caso de Fontes, a nova tentativa refaz também a leitura dos detalhes e só
+exibe citações retornadas; uma citação continua marcada como não confirmada.
+Evidências locais: teste focal `32/32 PASS`; typecheck `PASS`; lint focal
+`PASS`; build Next `PASS` com 50 páginas; `git diff --check` pendente até o
+commit. Revisão independente e homologação autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — nova tentativa dos materiais de Ângulos — 29/12/2026
 
 Quando a consulta de conversas do caso falha, a tela Ângulos agora mostra o

@@ -473,6 +473,23 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText(/não inventa uma sala de debate/i)).toBeInTheDocument();
     });
 
+    it("permite tentar novamente o debate após falha transitória", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-debate-retry-1", name: "Caso debate retry" }]);
+        listProjectChats
+            .mockRejectedValueOnce(new Error("falha transitória"))
+            .mockResolvedValueOnce([{ id: "chat-debate-retry-1", title: "Debate recuperado" }]);
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("tab", { name: "Debate" }));
+        await user.click(await screen.findByRole("button", { name: "Tentar carregar conversas novamente" }));
+
+        expect(await screen.findByText("Debate recuperado")).toBeInTheDocument();
+        expect(listProjectChats).toHaveBeenCalledTimes(2);
+    });
+
     it("reúne materiais reais nos ângulos sem criar conclusão jurídica", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-angles-1", name: "Caso para comparar" }]);
@@ -555,6 +572,24 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByRole("link", { name: "Conferir conversa" })).toHaveAttribute("href", "/assistant/chat/chat-evidence-1");
         expect(screen.getByText(/não é prova confirmada/i)).toBeInTheDocument();
         expect(getChat).toHaveBeenCalledWith("chat-evidence-1");
+    });
+
+    it("permite tentar novamente as fontes após falha transitória", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-evidence-retry-1", name: "Caso fontes retry" }]);
+        listProjectChats
+            .mockRejectedValueOnce(new Error("falha transitória"))
+            .mockResolvedValueOnce([{ id: "chat-evidence-retry-1", title: "Fontes recuperadas" }]);
+        getChat.mockResolvedValue({ chat: { id: "chat-evidence-retry-1" }, messages: [{ role: "assistant", content: "Resumo", citations: [{ filename: "fonte-retry.pdf", page: 2, quote: "Fonte carregada novamente." }] }] });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("tab", { name: "Provas" }));
+        await user.click(await screen.findByRole("button", { name: "Tentar carregar fontes novamente" }));
+
+        expect(await screen.findByText("fonte-retry.pdf · fls. 2")).toBeInTheDocument();
+        expect(listProjectChats).toHaveBeenCalledTimes(2);
     });
 
     it("lista as revisões tabulares reais vinculadas ao caso", async () => {

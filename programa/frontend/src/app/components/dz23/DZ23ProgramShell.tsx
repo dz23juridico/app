@@ -641,17 +641,18 @@ function CaseMemorySurface({ stage, onStageChange, memory, loading, error }: { s
 
 function CaseDebateSurface({ stage, onStageChange, caseId }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; caseId: string }) {
     const [chatState, setChatState] = useState<{ caseId: string; chats: Array<{ id: string; title?: string | null; updated_at?: string | null }>; error: string | null }>({ caseId: "", chats: [], error: null });
+    const [chatRetry, setChatRetry] = useState(0);
     useEffect(() => {
         let active = true;
         listProjectChats(caseId)
             .then((result) => { if (active) setChatState({ caseId, chats: result.map((chat) => ({ id: chat.id, title: chat.title, updated_at: chat.updated_at })), error: null }); })
             .catch(() => { if (active) setChatState({ caseId, chats: [], error: "Não foi possível carregar as conversas autorizadas deste caso." }); });
         return () => { active = false; };
-    }, [caseId]);
+    }, [caseId, chatRetry]);
     const loading = chatState.caseId !== caseId;
     const chats = chatState.caseId === caseId ? chatState.chats : [];
     const error = chatState.caseId === caseId ? chatState.error : null;
-    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · DEBATE</p><h2>Debate multi-IA</h2><p>Conversas persistidas deste caso, retornadas pelo motor Mike. Papéis, argumentos e referências só aparecem quando o contrato os fornecer.</p></div><span className="dz23-planning">Conversas do motor</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando conversas…</p>}{error && <p className="dz23-error" role="alert">{error}</p>}{!loading && !error && chats.length === 0 && <p className="dz23-muted">Nenhuma conversa persistida foi encontrada neste caso.</p>}{chats.map((chat) => <div className="dz23-stage-block" key={chat.id}><strong>{chat.title || "Conversa sem título"}</strong><span>{chat.updated_at ? `Atualizada em ${new Date(chat.updated_at).toLocaleDateString("pt-BR")}` : "Data não informada"}</span><a className="dz23-link-button" href={`/assistant/chat/${encodeURIComponent(chat.id)}`}>Abrir conversa</a></div>)}<p className="dz23-notice">Esta etapa não inventa uma sala de debate, argumentos ou citações. A aprovação e a decisão permanecem humanas.</p></div></div>;
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · DEBATE</p><h2>Debate multi-IA</h2><p>Conversas persistidas deste caso, retornadas pelo motor Mike. Papéis, argumentos e referências só aparecem quando o contrato os fornecer.</p></div><span className="dz23-planning">Conversas do motor</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando conversas…</p>}{error && <><p className="dz23-error" role="alert">{error}</p><button type="button" className="dz23-secondary" onClick={() => setChatRetry((current) => current + 1)}>Tentar carregar conversas novamente</button></>}{!loading && !error && chats.length === 0 && <p className="dz23-muted">Nenhuma conversa persistida foi encontrada neste caso.</p>}{chats.map((chat) => <div className="dz23-stage-block" key={chat.id}><strong>{chat.title || "Conversa sem título"}</strong><span>{chat.updated_at ? `Atualizada em ${new Date(chat.updated_at).toLocaleDateString("pt-BR")}` : "Data não informada"}</span><a className="dz23-link-button" href={`/assistant/chat/${encodeURIComponent(chat.id)}`}>Abrir conversa</a></div>)}<p className="dz23-notice">Esta etapa não inventa uma sala de debate, argumentos ou citações. A aprovação e a decisão permanecem humanas.</p></div></div>;
 }
 
 function CaseAnglesSurface({ stage, onStageChange, caseId, reviews, reviewsLoading, reviewsError }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; caseId: string; reviews: Array<{ id: string; title: string | null; is_running?: boolean; is_complete?: boolean; updated_at: string }>; reviewsLoading: boolean; reviewsError: string | null }) {
@@ -672,6 +673,7 @@ function CaseAnglesSurface({ stage, onStageChange, caseId, reviews, reviewsLoadi
 
 function CaseEvidenceSurface({ stage, onStageChange, caseId }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; caseId: string }) {
     const [evidenceState, setEvidenceState] = useState<{ caseId: string; citations: Array<ShellCitation & { chatId: string }>; error: string | null }>({ caseId: "", citations: [], error: null });
+    const [evidenceRetry, setEvidenceRetry] = useState(0);
     useEffect(() => {
         let active = true;
         listProjectChats(caseId)
@@ -682,11 +684,11 @@ function CaseEvidenceSurface({ stage, onStageChange, caseId }: { stage: CaseStag
             })
             .catch(() => { if (active) setEvidenceState({ caseId, citations: [], error: "Não foi possível carregar as fontes citadas nas conversas deste caso." }); });
         return () => { active = false; };
-    }, [caseId]);
+    }, [caseId, evidenceRetry]);
     const loading = evidenceState.caseId !== caseId;
     const citations = evidenceState.caseId === caseId ? evidenceState.citations : [];
     const error = evidenceState.caseId === caseId ? evidenceState.error : null;
-    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · PROVAS</p><h2>Fontes para conferir</h2><p>Citações retornadas pelas conversas persistidas deste caso. Elas precisam ser conferidas nos autos antes de qualquer uso.</p></div><span className="dz23-planning">Sem conclusão automática</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando fontes citadas…</p>}{error && <p className="dz23-error" role="alert">{error}</p>}{!loading && !error && citations.length === 0 && <p className="dz23-muted">Nenhuma citação foi retornada pelas conversas deste caso.</p>}{citations.map((citation, index) => <div className="dz23-stage-block" key={`${citation.chatId}-${index}`}><strong>{citation.filename || "Fonte sem nome"}{citation.page != null ? ` · fls. ${citation.page}` : ""}</strong><span>{citation.quote || "A conversa não retornou trecho textual."}</span><a className="dz23-link-button" href={`/assistant/chat/${encodeURIComponent(citation.chatId)}`}>Conferir conversa</a></div>)}<p className="dz23-notice">Uma citação retornada pela IA não é prova confirmada. A conferência humana, a origem e a página do documento continuam obrigatórias.</p></div></div>;
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · PROVAS</p><h2>Fontes para conferir</h2><p>Citações retornadas pelas conversas persistidas deste caso. Elas precisam ser conferidas nos autos antes de qualquer uso.</p></div><span className="dz23-planning">Sem conclusão automática</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando fontes citadas…</p>}{error && <><p className="dz23-error" role="alert">{error}</p><button type="button" className="dz23-secondary" onClick={() => setEvidenceRetry((current) => current + 1)}>Tentar carregar fontes novamente</button></>}{!loading && !error && citations.length === 0 && <p className="dz23-muted">Nenhuma citação foi retornada pelas conversas deste caso.</p>}{citations.map((citation, index) => <div className="dz23-stage-block" key={`${citation.chatId}-${index}`}><strong>{citation.filename || "Fonte sem nome"}{citation.page != null ? ` · fls. ${citation.page}` : ""}</strong><span>{citation.quote || "A conversa não retornou trecho textual."}</span><a className="dz23-link-button" href={`/assistant/chat/${encodeURIComponent(citation.chatId)}`}>Conferir conversa</a></div>)}<p className="dz23-notice">Uma citação retornada pela IA não é prova confirmada. A conferência humana, a origem e a página do documento continuam obrigatórias.</p></div></div>;
 }
 
 function CaseStageTabs({ stage, onStageChange }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void }) {
