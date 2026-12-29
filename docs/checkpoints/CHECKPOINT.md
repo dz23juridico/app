@@ -1175,3 +1175,20 @@ reais completas `0/217`; demonstração separada `217/217`. Progresso estimado d
 meta “casca DZ23 + motor Mike”: `85%`; estimativa restante `2–5 dias úteis`,
 confiança baixa/média. Principal risco: provas estruturadas, debate, peça,
 citações validadas e aprovação humana ainda não têm fluxo operacional completo.
+
+## Checkpoint AP-19b — revisões tabulares do caso — 29/12/2026
+
+A etapa “Tabela” deixou de ser apenas informativa: consulta
+`listTabularReviews(caseId, { limit: 20, includeStatus: true })` e lista as
+revisões tabulares reais vinculadas ao caso, com estado, data e link para a tela
+existente do Mike. A casca não cria nem edita resultados. A resposta é associada
+ao `caseId` para não misturar casos. Evidências: teste focal `20/20 PASS`;
+typecheck `PASS`; ESLint focal `PASS`; build Next `PASS` com 50 páginas;
+`git diff --check PASS`. CI deste novo commit ainda será executado. Revisão
+independente e homologação autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `87%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: provas estruturadas, debate, peça,
+citações validadas e aprovação humana continuam sem fluxo de domínio completo.

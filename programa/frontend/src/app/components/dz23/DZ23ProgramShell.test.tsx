@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), getProjectPeople: vi.fn(), listChats: vi.fn(), listDocumentVersions: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
+const { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, listTabularReviews, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), getProjectPeople: vi.fn(), listChats: vi.fn(), listDocumentVersions: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), listTabularReviews: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
     getChat,
@@ -13,6 +13,7 @@ vi.mock("@/app/lib/mikeApi", () => ({
     listChats,
     listProjectChats,
     listProjects,
+    listTabularReviews,
     searchProjectDirectory,
     streamChat,
     uploadProjectDocuments: vi.fn(),
@@ -38,6 +39,8 @@ describe("DZ23ProgramShell", () => {
         getProjectPeople.mockResolvedValue({ owner: { display_name: "Advogada responsável", role: "owner" }, members: [] });
         listDocumentVersions.mockReset();
         listDocumentVersions.mockResolvedValue({ current_version_id: null, versions: [] });
+        listTabularReviews.mockReset();
+        listTabularReviews.mockResolvedValue([]);
         createProject.mockResolvedValue({ id: "case-local-1", name: "Cliente de teste contra Parte de teste" });
         streamChat.mockReset();
         readSseFrames.mockReset();
@@ -379,5 +382,21 @@ describe("DZ23ProgramShell", () => {
 
         expect(await screen.findByText(/Versão 2 · upload/)).toBeInTheDocument();
         expect(listDocumentVersions).toHaveBeenCalledWith("doc-version-1");
+    });
+
+    it("lista as revisões tabulares reais vinculadas ao caso", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-table-1", name: "Caso com tabela" }]);
+        listTabularReviews.mockResolvedValue([{ id: "review-1", title: "Comparação de contratos", is_complete: true, updated_at: "2026-12-03T00:00:00Z" }]);
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(screen.getByRole("tab", { name: "Tabela" }));
+
+        expect(await screen.findByText("Comparação de contratos")).toBeInTheDocument();
+        expect(screen.getByText(/Concluída/)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Abrir revisão" })).toHaveAttribute("href", "/tabular-reviews/review-1");
+        expect(listTabularReviews).toHaveBeenCalledWith("case-table-1", { limit: 20, includeStatus: true });
     });
 });

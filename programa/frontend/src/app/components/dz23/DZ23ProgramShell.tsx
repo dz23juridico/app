@@ -20,7 +20,7 @@ import {
     X,
 } from "lucide-react";
 import Image from "next/image";
-import { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, searchProjectDirectory, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, listTabularReviews, searchProjectDirectory, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
 import { readSseFrames } from "@/app/lib/sse";
 
 type LocalCase = { id: string; name: string };
@@ -458,6 +458,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     const [documentVersions, setDocumentVersions] = useState<Array<{ id: string; version_number: number | null; source: string; created_at: string; filename: string | null }>>([]);
     const [versionsLoading, setVersionsLoading] = useState(false);
     const [versionsError, setVersionsError] = useState<string | null>(null);
+    const [tabularState, setTabularState] = useState<{ caseId: string; reviews: Array<{ id: string; title: string | null; is_running?: boolean; is_complete?: boolean; updated_at: string }>; error: string | null }>({ caseId: "", reviews: [], error: null });
     const [documentsLoading, setDocumentsLoading] = useState(false);
     const [documentsError, setDocumentsError] = useState<string | null>(null);
     const [peopleState, setPeopleState] = useState<{ caseId: string; data: Awaited<ReturnType<typeof getProjectPeople>> | null; error: string | null }>({ caseId: "", data: null, error: null });
@@ -492,6 +493,14 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
             .catch(() => {
                 if (active) setDocumentsError("Não foi possível carregar os documentos deste caso.");
             });
+        return () => { active = false; };
+    }, [caseId]);
+    useEffect(() => {
+        if (!caseId) return;
+        let active = true;
+        listTabularReviews(caseId, { limit: 20, includeStatus: true })
+            .then((reviews) => { if (active) setTabularState({ caseId, reviews: reviews.map((review) => ({ id: review.id, title: review.title, is_running: review.is_running, is_complete: review.is_complete, updated_at: review.updated_at })), error: null }); })
+            .catch(() => { if (active) setTabularState({ caseId, reviews: [], error: "Não foi possível carregar as revisões deste caso." }); });
         return () => { active = false; };
     }, [caseId]);
     useEffect(() => {
@@ -565,7 +574,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     if (activeStage === "debate") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Debate multi-IA" description="A Sala de Debate será habilitada quando houver autos, fontes e conexão autorizada de IA." blocks={["Defesa", "Crítico", "Avaliador", "Auditor"]} />;
     if (activeStage === "pedidos") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Pedidos" description="Organize pedidos somente depois de relacioná-los aos fatos e às evidências confirmadas." blocks={["Pedidos identificados", "Evidências relacionadas", "Pontos para revisão"]} />;
     if (activeStage === "peca") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Peça" description="A redação só avança com fontes conferidas, citações válidas e revisão humana." blocks={["Estrutura da peça", "Citações a validar", "Alterações da IA"]} />;
-    if (activeStage === "tabela") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Tabela do caso" description="Compare dados do caso com a origem de cada linha e a revisão necessária." blocks={["Dados estruturados", "Fonte de cada linha", "Colunas para revisar"]} />;
+    if (activeStage === "tabela") return <CaseTableSurface stage={activeStage} onStageChange={onStageChange} reviews={tabularState.caseId === caseId ? tabularState.reviews : []} loading={Boolean(caseId && tabularState.caseId !== caseId)} error={tabularState.caseId === caseId ? tabularState.error : null} />;
     if (activeStage === "tribunal") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Tribunal" description="Consultas oficiais dependem de integração homologada e não podem ser simuladas." blocks={["Tribunal e processo", "Movimentos oficiais", "Última consulta"]} />;
     if (activeStage === "memoria") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Memória" description="Memória do caso só pode guardar informações autorizadas, com retenção e exclusão controladas." blocks={["Fatos autorizados", "Decisões registradas", "Retenção e exclusão"]} />;
     if (activeStage === "aprovacoes") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Aprovações" description="A aprovação é sempre humana e permanece bloqueada até o caso ter autos e fontes conferidas." status="Aprovação indisponível" blocks={["Aprovação do advogado", "Pendências obrigatórias", "Histórico de decisões"]} />;
@@ -576,6 +585,10 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
 function CasePeopleSurface({ stage, onStageChange, people, loading, error }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; people: Awaited<ReturnType<typeof getProjectPeople>> | null; loading: boolean; error: string | null }) {
     const memberRows = people?.members ?? [];
     return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · ACESSO</p><h2>Quadro</h2><p>Pessoas autorizadas neste caso, retornadas pelo motor Mike.</p></div><span className="dz23-planning">Permissões do servidor</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Verificando pessoas autorizadas…</p>}{error && <p className="dz23-error" role="alert">{error}</p>}{!loading && !error && people && <><div className="dz23-stage-block"><strong>Responsável</strong><span>{people.owner?.display_name || "Responsável não informado"}{people.owner?.role ? ` · ${people.owner.role}` : ""}</span></div><div className="dz23-stage-block"><strong>Pessoas com acesso</strong><span>{memberRows.length === 0 ? "Nenhuma pessoa adicional autorizada." : `${memberRows.length} pessoa(s) autorizada(s)`}</span></div>{memberRows.map((member, index) => <div className="dz23-stage-block" key={`${member.email}-${index}`}><strong>{member.display_name || "Pessoa autorizada"}</strong><span>{member.role || "Acesso concedido ao caso"}</span></div>)}</>}<p className="dz23-notice">O programa não amplia nem altera permissões nesta tela. A identidade e a empresa vêm do acesso autenticado.</p></div></div>;
+}
+
+function CaseTableSurface({ stage, onStageChange, reviews, loading, error }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; reviews: Array<{ id: string; title: string | null; is_running?: boolean; is_complete?: boolean; updated_at: string }>; loading: boolean; error: string | null }) {
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · REVISÃO</p><h2>Tabela do caso</h2><p>Revisões tabulares já existentes neste caso, retornadas pelo motor Mike.</p></div><span className="dz23-planning">Dados do motor</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando revisões…</p>}{error && <p className="dz23-error" role="alert">{error}</p>}{!loading && !error && reviews.length === 0 && <p className="dz23-muted">Nenhuma revisão tabular foi criada neste caso.</p>}{reviews.map((review) => <div className="dz23-stage-block" key={review.id}><strong>{review.title || "Revisão sem título"}</strong><span>{review.is_running ? "Em execução" : review.is_complete ? "Concluída" : "Aguardando dados"} · atualizada em {new Date(review.updated_at).toLocaleDateString("pt-BR")}</span><a className="dz23-link-button" href={`/tabular-reviews/${encodeURIComponent(review.id)}`}>Abrir revisão</a></div>)}<p className="dz23-notice">Esta tela não calcula nem edita resultados. A revisão completa permanece sob as permissões e controles do motor.</p></div></div>;
 }
 
 function CaseStageTabs({ stage, onStageChange }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void }) {
