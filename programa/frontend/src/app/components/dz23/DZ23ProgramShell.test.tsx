@@ -641,4 +641,21 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByRole("link", { name: "Abrir revisão" })).toHaveAttribute("href", "/tabular-reviews/review-1");
         expect(listTabularReviews).toHaveBeenCalledWith("case-table-1", { limit: 20, includeStatus: true });
     });
+
+    it("permite tentar novamente o catálogo de revisões tabulares", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-table-retry-1", name: "Caso tabela retry" }]);
+        listTabularReviews
+            .mockRejectedValueOnce(new Error("falha transitória"))
+            .mockResolvedValueOnce([{ id: "review-retry-1", title: "Revisão recuperada", is_complete: true, updated_at: "2026-12-07T00:00:00Z" }]);
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(screen.getByRole("tab", { name: "Tabela" }));
+        await user.click(await screen.findByRole("button", { name: "Tentar carregar revisões novamente" }));
+
+        expect(await screen.findByText("Revisão recuperada")).toBeInTheDocument();
+        expect(listTabularReviews).toHaveBeenCalledTimes(2);
+    });
 });
