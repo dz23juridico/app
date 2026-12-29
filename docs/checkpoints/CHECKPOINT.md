@@ -732,8 +732,12 @@ do repositório externo.
 Evidências locais: `node --check` PASS; testes focados `12/12 PASS`; suíte
 desktop `110 PASS, 5 skips previstos, 0 FAIL`; `git diff --check` PASS;
 `npm.cmd run check:plano` PASS (`8/8`); `npm.cmd run check:matrizes` PASS
-(`7/7`). Estado: `IMPLEMENTED/LOCAL_VERIFIED`; o CI desta alteração e a
-revisão independente ainda precisam ser registrados pelo orquestrador.
+(`7/7`). No SHA `060faa9`, os três workflows terminaram verdes: [Backend
+gates 52605769854](https://github.com/dz23juridico/app/actions/runs/52605769854),
+[Serviços nativos Windows 52605769815](https://github.com/dz23juridico/app/actions/runs/52605769815)
+e [Windows desktop 52605769819](https://github.com/dz23juridico/app/actions/runs/52605769819).
+Estado: `IMPLEMENTED/CI_VERIFIED` para esta correção de manifesto; a revisão
+independente do requisito jurídico e a homologação do corpus continuam abertas.
 
 O repositório `dz23juridico/leis-do-brasil` continua no commit
 `3d3b51d7f45f8b6f8e0b4891da1c811fead495a5` e a consulta continua
