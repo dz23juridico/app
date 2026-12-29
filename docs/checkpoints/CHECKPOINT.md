@@ -1123,3 +1123,20 @@ reais completas `0/217`; demonstração separada `217/217`. Progresso estimado d
 meta “casca DZ23 + motor Mike”: `78%`; estimativa restante `2–5 dias úteis`,
 confiança baixa/média. Principal risco: provas, debate, peça, citações e
 aprovação ainda não têm integração funcional homologada nesta casca.
+
+## Checkpoint AP-19b — paginação do inventário — 29/12/2026
+
+O inventário de documentos passou a respeitar `documentsHasMore` do contrato
+real do Mike. Quando há mais resultados, a casca oferece “Carregar mais
+documentos” e busca a próxima página por `offset`, mantendo os documentos já
+exibidos e sem declarar inventário completo prematuramente. Evidências: teste
+focal `18/18 PASS`; typecheck `PASS`; ESLint focal `PASS`; build Next `PASS`
+com 50 páginas; `git diff --check PASS`. O CI do commit anterior segue verde;
+esta nova alteração ainda aguardará seus próprios workflows. Revisão
+independente e homologação autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `80%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: provas, debate, peça, citações e
+aprovação ainda não têm contratos de domínio integrados nesta casca.

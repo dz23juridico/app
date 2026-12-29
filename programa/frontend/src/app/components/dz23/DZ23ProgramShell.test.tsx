@@ -339,4 +339,21 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText("editor")).toBeInTheDocument();
         expect(getProjectPeople).toHaveBeenCalledWith("case-access-1");
     });
+
+    it("carrega a próxima página do diretório quando o Mike sinaliza mais documentos", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-pages-1", name: "Caso paginado" }]);
+        getProjectDirectoryLevel
+            .mockResolvedValueOnce({ documents: [{ id: "doc-1", filename: "pagina-1.pdf", status: "ready", page_count: 1, textless_page_count: 0, file_type: "pdf" }], folders: [], documentsHasMore: true })
+            .mockResolvedValueOnce({ documents: [{ id: "doc-2", filename: "pagina-2.pdf", status: "ready", page_count: 2, textless_page_count: 0, file_type: "pdf" }], folders: [], documentsHasMore: false });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        expect(await screen.findByText("pagina-1.pdf")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Carregar mais documentos" }));
+
+        expect(await screen.findByText("pagina-2.pdf")).toBeInTheDocument();
+        expect(getProjectDirectoryLevel).toHaveBeenLastCalledWith("case-pages-1", { limit: 100, offset: 1 });
+    });
 });
