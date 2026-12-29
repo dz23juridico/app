@@ -445,3 +445,18 @@ testes); `git diff --check` PASS. A preparação permanece documental: licença 
 futuro conteúdo, cobertura, vigência, indexação e revisão jurídica continuam
 pendentes. Estado: `IMPLEMENTED/LOCAL_VERIFIED` para o registro de origem;
 AP-21/G5 não encerrada.
+
+## Checkpoint AP-10 — cálculo oficial de aceite — 30/12/2026
+
+Foi criado `scripts/plano/calcular-progresso-pc.mjs` e o comando
+`npm.cmd run progress:pc`. O cálculo considera somente linhas `MUST` em
+`PASS` ou `CI_VERIFIED`, exclui apenas `RQ-53` quando `NAO_APLICAVEL` e
+`POS_PILOTO`, exige nível de CI, SHA, evidência e data nas linhas verificáveis,
+e mostra divergência quando há mais de um SHA. A matriz de telas continua
+separada, conforme o §32.3.
+
+Evidências no SHA desta fatia: os 3 testes do cálculo PASS; `npm.cmd run
+check:matrizes` PASS (produto 246, telas 45, 7 testes); `npm.cmd run
+check:plano` PASS (8 testes); `git diff --check` PASS. Estado atual calculado:
+produto `0/207 = 0%`, telas `0/45` verificáveis. Isso não fecha AP-10 nem
+qualquer portão: nenhuma linha MUST possui prova `PASS`/`CI_VERIFIED` ainda.
