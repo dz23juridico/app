@@ -780,3 +780,32 @@ nenhuma foi ignorada por caminho amplo. Portanto, este checkpoint é
 passaram; NF-13, AP-10b e o portão G-APP-1 continuam abertos até o CI do SHA
 entregue confirmar SCA, segredos, licenças, exemplos de falha e revisão
 independente.
+
+## Checkpoint AP-19a — instalador da prévia oficial — 29/12/2026
+
+O instalador de demonstração permanece separado do programa real e abre diretamente
+`programa/demo/PREVIA_APP.html`, sem tela de conexão ou endereço de servidor. A cópia
+é byte a byte igual a `docs/plano/telas/PREVIA_APP.html`; ambas têm SHA-256
+`EA9CABA150D07A537F148288F82894746BEFC00DFF73D1832792E3BC557CF921`.
+
+Evidências locais no checkout da branch `fatia/ap-19e-nuvem-celular`, SHA `9db3467`:
+`npm.cmd test --prefix programa/demo` — 4/4 PASS; `npm.cmd run e2e --prefix
+programa/demo` — PASS para a prévia oficial, 217 endereços, busca, navegação, tema
+e ausência de rede; `npm.cmd run dist:win --prefix programa/demo` — instalador
+gerado; `programa/demo/dist/win-unpacked` contém `resources/app.asar`.
+
+Instalador local: `programa/demo/dist/DZ23-Juridico-IA-DEMONSTRACAO-0.1.0-x64.exe`.
+Ele é somente para demonstração restrita, com dados inventados, e não é release nem
+o programa real. A demonstração tem 217/217 endereços navegáveis; isso não conta
+como função pronta. Telas prontas do programa real: 0/217. A casca real ainda não
+é declarada 100% fiel à prévia: faltam comparação visual tela a tela, estados,
+responsividade, acessibilidade e revisão independente.
+
+CI do SHA `9db3467`: `Backend gates`, `Inventário de componentes`, `Dependency
+security audit`, `Secret scan` e `CodeQL` PASS. Estado: AP-19a
+`IMPLEMENTED/LOCAL_VERIFIED`; G-BASE, G-APP-1 e a homologação visual continuam
+abertos. Percentual oficial: `0/207 (0%)` do produto e `0/45 (0%)` das telas
+aceitas, conforme a matriz vigente; a prévia demo não altera esses numeradores.
+Estimativa: AP-19b começa após este checkpoint; a conclusão da casca real não tem
+previsão confiável antes da comparação e revisão das 217 telas. Risco principal:
+não confundir o instalador demo fiel com o programa real integrado.
