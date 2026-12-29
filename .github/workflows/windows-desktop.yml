@@ -55,6 +55,7 @@ jobs:
           New-Item -ItemType Directory -Path $build -Force | Out-Null
           $prepared = Join-Path $build 'dz23-prepared-services'
           $cache = Join-Path $env:RUNNER_TEMP 'dz23-service-cache'
+          New-Item -ItemType Directory -Path $cache -Force | Out-Null
           python -B programa/desktop/scripts/dz23/prepare-windows-services.py --destination $prepared --cache $cache
 
       - name: Build pinned GoTrue for Windows
@@ -63,6 +64,7 @@ jobs:
           $prepared = Join-Path $env:GITHUB_WORKSPACE 'build/dz23-prepared-services'
           $cache = Join-Path $env:RUNNER_TEMP 'dz23-service-cache'
           $auth = Join-Path $env:GITHUB_WORKSPACE 'build/dz23-gotrue-windows'
+          New-Item -ItemType Directory -Path $cache -Force | Out-Null
           powershell -NoProfile -ExecutionPolicy Bypass -File programa/desktop/scripts/dz23/build-windows-auth.ps1 -Prepared $prepared -Cache $cache -Destination $auth
 
       - name: Stage Windows native services
