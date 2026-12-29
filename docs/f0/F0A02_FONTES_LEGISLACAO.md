@@ -34,6 +34,7 @@ Todos os itens têm verificação externa e aceite humano pendentes. Os identifi
 | FON-11 | Fontes oficiais estaduais e municipais do recorte do piloto, ainda por identificar | Legislação estadual e municipal com vigência por data | Dono define estado/município; identificar fonte licenciada e validar vigência, sem extrapolar cobertura federal | ADV-05, §§14.4, 34.2 |
 | FON-12 | Querido Diário | Diários municipais, apenas como fonte complementar | Reconferir licença, origem, cobertura e data; não substituir fonte oficial ou conferência de vigência | §5.4 |
 | FON-13 | mcp-juridico-brasil, como biblioteca candidata | Número CNJ, tribunais, andamentos DataJud e prazo CPC | G1/G3; biblioteca não concede autorização à fonte; confirmar leitura de intimação permanece desligado | §5.4; MCP desligado no programa para PC |
+| FON-14 | `dz23juridico/leis-do-brasil`, acervo local candidato | Repositório público destinado ao acervo de leis brasileiras, baixado como snapshot no programa para PC | Commit `3d3b51d7f45f8b6f8e0b4891da1c811fead495a5` conferido; o tree atual contém somente `LICENSE`, portanto não há corpus, cobertura ou vigência a avaliar ainda; licença do conteúdo e redistribuição permanecem pendentes | Preparação operacional AP-19e; não habilita fonte nem citação |
 
 FON-01–08 desdobram todas as sete linhas do catálogo de §14.5. FON-09–13 preservam contingências e dependências relevantes de §§5.4, 14.4 e ADV-05. O catálogo não transforma recurso posterior ao piloto em requisito antecipado, nem retira qualquer MUST vigente. Doutrina licenciada permanece ADV-20, POS_PILOTO, COULD, sem habilitação nesta fatia.
 
@@ -97,3 +98,20 @@ G-BASE aberto não impede esta preparação (GOAL §5). Não permite declarar AP
 | Referências locais válidas | Verificação dos destinos Markdown e `npm.cmd run check:plano` | O verificador do plano não homologa este catálogo nem fontes externas |
 
 Rollback da preparação: retirar somente este arquivo novo, preservando os documentos de origem. Revisão independente, parecer jurídico, execução contra fonte real e registro no CHECKPOINT ficam para o orquestrador e responsáveis, antes do aceite correspondente.
+## 7. Evidência operacional do FON-14
+
+Em 30/12/2026, a referência pública
+[`dz23juridico/leis-do-brasil`](https://github.com/dz23juridico/leis-do-brasil)
+foi conferida no commit `3d3b51d7f45f8b6f8e0b4891da1c811fead495a5`. A árvore
+desse commit contém somente `LICENSE`. O tarball usado pelo instalador foi
+conferido com SHA-256
+`e8a475f48b7a8d1e1396e42c93a853c4ab089ec800c5eb010828f0fb02e6519e` e possui
+3 entradas TAR, 1 arquivo extraído e licença MIT. Isso comprova apenas a
+origem/estado do snapshot e não comprova conteúdo jurídico, vigência,
+completude, licença de redistribuição do futuro corpus ou possibilidade de
+citação.
+
+O downloader local e esse registro devem ser atualizados juntos quando o
+repositório passar a conter leis. Até lá, o estado é `license-only` e qualquer
+consulta jurídica deve permanecer `INDISPONÍVEL` ou usar fonte oficial avaliada
+separadamente.

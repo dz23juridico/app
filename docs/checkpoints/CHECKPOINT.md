@@ -431,3 +431,17 @@ prova em Windows limpo com 1.000, 5.000 e 20.000 páginas sintéticas, três
 repetições, memória, disco, p95, workers e taxa de falha por página; também não
 há limiares aprovados para máquina mínima/recomendada. Percentual oficial
 indisponível até AP-10; G-APP-2 permanece aberto.
+## Checkpoint AP-21/FON-14 — estado verificável do acervo local — 30/12/2026
+
+O catálogo documental de fontes passou a registrar o repositório
+`dz23juridico/leis-do-brasil` como `FON-14`, sem promovê-lo a fonte habilitada.
+O registro informa o commit fixado, o SHA-256 do tarball, a licença MIT
+observada e o fato de que a árvore atual contém somente `LICENSE`. Assim, o
+plano não promete cobertura de leis, vigência ou citações a partir de um
+repositório que ainda não tem corpus.
+
+Evidências: `npm.cmd run check:plano` PASS (`Plano completo e coerente`; 8/8
+testes); `git diff --check` PASS. A preparação permanece documental: licença do
+futuro conteúdo, cobertura, vigência, indexação e revisão jurídica continuam
+pendentes. Estado: `IMPLEMENTED/LOCAL_VERIFIED` para o registro de origem;
+AP-21/G5 não encerrada.
