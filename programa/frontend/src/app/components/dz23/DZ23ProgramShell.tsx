@@ -20,7 +20,7 @@ import {
     X,
 } from "lucide-react";
 import Image from "next/image";
-import { createProject, getProjectDirectoryLevel, listProjects, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { createProject, getChat, getProjectDirectoryLevel, listChats, listProjects, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
 import { readSseFrames } from "@/app/lib/sse";
 
 type LocalCase = { id: string; name: string };
@@ -118,6 +118,24 @@ export function DZ23ProgramShell() {
             })
             .finally(() => {
                 if (active) setCasesLoading(false);
+            });
+        return () => { active = false; };
+    }, []);
+
+    useEffect(() => {
+        let active = true;
+        listChats({ limit: 1 })
+            .then(async (chats) => {
+                const latest = chats[0];
+                if (!latest || !active) return;
+                setAssistantChatId(latest.id);
+                const detail = await getChat(latest.id);
+                if (!active) return;
+                const lastAssistantMessage = [...detail.messages].reverse().find((item) => item.role === "assistant" && item.content);
+                if (lastAssistantMessage) setAssistantResponse(lastAssistantMessage.content);
+            })
+            .catch(() => {
+                if (active) setAssistantError("Não foi possível restaurar a conversa da Sofia neste computador.");
             });
         return () => { active = false; };
     }, []);

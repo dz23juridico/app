@@ -973,3 +973,22 @@ o indicador oficial. Estimativa restante dessa meta: `3–6 dias úteis`, confia
 baixa a média; depende principalmente de sessão autenticada, homologação visual
 e conversão das demais superfícies. O produto completo não tem prazo confiável
 enquanto as 217 telas e seus critérios não forem decompostos e homologados.
+
+## Checkpoint AP-19b — restauração do chat da Sofia — 29/12/2026
+
+Na abertura da casca, o programa consulta `listChats({ limit: 1 })` e carrega o
+detalhe da conversa mais recente com `getChat`. A última resposta da Sofia é
+reexibida sem criar dados locais fictícios; se a restauração falhar, o usuário
+recebe estado de erro explícito. O `chat_id` também continua sendo reutilizado
+nos novos envios.
+
+Arquivos alterados: `programa/frontend/src/app/components/dz23/DZ23ProgramShell.tsx`
+e `DZ23ProgramShell.test.tsx`. Evidências: teste focal 10/10 PASS; typecheck
+PASS; ESLint focal PASS; build Next PASS com 50 páginas; `git diff --check`
+PASS. A verificação contra backend autenticado real permanece pendente.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta específica “casca DZ23 + motor Mike”: `45%`; estimativa restante `3–6 dias
+úteis`, confiança baixa/média. CI do commit ainda será iniciado após o push;
+revisão multiagente está em execução e não foi usada como aprovação.

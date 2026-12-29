@@ -3,10 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, getProjectDirectoryLevel, listProjects, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getProjectDirectoryLevel: vi.fn(), listProjects: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
+const { createProject, getChat, getProjectDirectoryLevel, listChats, listProjects, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), listChats: vi.fn(), listProjects: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
+    getChat,
     getProjectDirectoryLevel,
+    listChats,
     listProjects,
     streamChat,
     uploadProjectDocuments: vi.fn(),
@@ -18,6 +20,9 @@ describe("DZ23ProgramShell", () => {
         createProject.mockReset();
         listProjects.mockReset();
         listProjects.mockResolvedValue([]);
+        listChats.mockReset();
+        listChats.mockResolvedValue([]);
+        getChat.mockReset();
         getProjectDirectoryLevel.mockReset();
         getProjectDirectoryLevel.mockResolvedValue({ documents: [], folders: [], documentsHasMore: false });
         createProject.mockResolvedValue({ id: "case-local-1", name: "Cliente de teste contra Parte de teste" });
@@ -81,6 +86,22 @@ describe("DZ23ProgramShell", () => {
         await user.type(screen.getByPlaceholderText("Pergunte sobre um caso, peça uma minuta ou anexe documentos"), "Continue a análise");
         await user.click(screen.getByRole("button", { name: "Enviar mensagem para a Sofia" }));
         expect(streamChat).toHaveBeenLastCalledWith(expect.objectContaining({ chat_id: "chat-sofia-1" }));
+    });
+
+    it("restaura a última resposta da Sofia pelo chat persistido do Mike", async () => {
+        listChats.mockResolvedValue([{ id: "chat-restored-1" }]);
+        getChat.mockResolvedValue({
+            chat: { id: "chat-restored-1" },
+            messages: [
+                { role: "user", content: "Pergunta anterior" },
+                { role: "assistant", content: "Resposta restaurada do motor Mike." },
+            ],
+        });
+        render(<DZ23ProgramShell />);
+
+        expect(await screen.findByText("Resposta restaurada do motor Mike.")).toBeInTheDocument();
+        expect(listChats).toHaveBeenCalledWith({ limit: 1 });
+        expect(getChat).toHaveBeenCalledWith("chat-restored-1");
     });
 
     it("mantém a navegação da prévia DZ23 e permite mostrar só o essencial", async () => {
