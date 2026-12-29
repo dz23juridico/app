@@ -904,3 +904,25 @@ Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas reais
 completas `0/217`. Risco principal: a equivalência visual foi melhorada em
 Sofia, navegação, início e cabeçalho, mas as demais telas ainda precisam da
 comparação oficial contra a prévia.
+
+## Checkpoint AP-19b — teclado e estado acessível da navegação — 29/12/2026
+
+Foi acrescentada uma regressão de acessibilidade para a casca real: a ordem de
+foco alcança Sofia, Casos e Buscar em tudo; Enter abre a busca; e o controle
+Mostrar só o essencial anuncia `aria-pressed=false/true` ao alternar. A
+implementação usa os botões semânticos já existentes, sem criar controles
+fictícios nem alterar o motor Mike.
+
+Arquivo alterado: `programa/frontend/src/app/components/dz23/DZ23ProgramShell.test.tsx`.
+Evidências deste checkpoint: teste focal `DZ23ProgramShell.test.tsx` 8/8 PASS;
+ESLint focal PASS; typecheck PASS; build Next PASS com 50 páginas; `git diff
+--check` PASS. Axe, contraste medido e homologação visual autenticada seguem
+`NOT_TESTED`/`NOT_VERIFIED` neste ambiente.
+
+Estado: `IMPLEMENTED/LOCAL_VERIFIED`, ainda não homologado visualmente.
+Percentual oficial permanece produto `0/207 (0%)`, telas aceitas `0/45 (0%)` e
+telas reais completas `0/217`; a demonstração separada permanece `217/217`
+endereços navegáveis. Estimativa: não é confiável calcular dias para 100% sem
+fechar a homologação autenticada e decompor as 217 telas reais; próximo passo é
+validar visualmente a casca em sessão autenticada e continuar a substituição
+por tela, sem reintroduzir a moldura do Mike.

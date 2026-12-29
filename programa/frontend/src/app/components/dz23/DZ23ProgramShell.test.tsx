@@ -75,6 +75,26 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText("Em planejamento")).toBeInTheDocument();
     });
 
+    it("mantém a navegação principal operável por teclado e anuncia o modo essencial", async () => {
+        const user = userEvent.setup();
+        render(<DZ23ProgramShell />);
+
+        await user.tab();
+        expect(document.activeElement).toHaveAccessibleName("Sofia");
+        await user.tab();
+        expect(document.activeElement).toHaveAccessibleName("Casos");
+        await user.tab();
+        expect(document.activeElement).toHaveAccessibleName("Buscar em tudo");
+        await user.keyboard("{Enter}");
+        expect(screen.getByRole("dialog", { name: "Buscar" })).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Fechar" }));
+
+        const essentialToggle = screen.getByRole("button", { name: "Mostrar só o essencial" });
+        expect(essentialToggle).toHaveAttribute("aria-pressed", "false");
+        await user.click(essentialToggle);
+        expect(screen.getByRole("button", { name: "Mostrar tudo" })).toHaveAttribute("aria-pressed", "true");
+    });
+
     it("expõe os grupos principais da casca oficial sem declarar módulos indisponíveis como ativos", async () => {
         const user = userEvent.setup();
         render(<DZ23ProgramShell />);
