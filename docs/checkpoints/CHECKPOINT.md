@@ -1301,6 +1301,22 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — recuperação do histórico de versões — 29/12/2026
+
+O histórico de versões dos autos agora oferece `Tentar novamente` quando a
+consulta ao Mike falha. A nova leitura usa o mesmo documento autorizado e só
+exibe versões retornadas pelo contrato; não há alteração do arquivo nem
+criação de versão local. Evidências locais: teste focal `36/36 PASS`; typecheck
+`PASS`; lint focal `PASS`; build Next `PASS` com 50 páginas; `git diff --check`
+pendente até o commit. Revisão independente e homologação autenticada
+permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — recuperação da Revisão tabular — 29/12/2026
 
 A tela Tabela do caso agora permite nova tentativa quando o catálogo de

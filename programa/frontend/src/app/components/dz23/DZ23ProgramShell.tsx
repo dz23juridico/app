@@ -580,6 +580,18 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
             setVersionsLoading(false);
         }
     }
+    async function retryDocumentVersions(documentId: string) {
+        setVersionsError(null);
+        setVersionsLoading(true);
+        try {
+            const result = await listDocumentVersions(documentId);
+            setDocumentVersions(result.versions.map((version) => ({ id: version.id, version_number: version.version_number, source: version.source, created_at: version.created_at, filename: version.filename })));
+        } catch {
+            setVersionsError("Não foi possível carregar as versões deste documento.");
+        } finally {
+            setVersionsLoading(false);
+        }
+    }
     async function downloadDocument(documentId: string, filename: string) {
         if (downloadState.documentId) return;
         setDownloadState({ documentId, error: null });
@@ -608,7 +620,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
             <button type="button" className="dz23-link-button" onClick={() => void downloadDocument(document.id, document.filename)} disabled={downloadState.documentId !== null}>{downloadState.documentId === document.id ? "Baixando…" : "Baixar arquivo"}</button>
             <button type="button" className="dz23-link-button" onClick={() => void toggleDocumentVersions(document.id)}>{selectedDocumentId === document.id ? "Ocultar versões" : "Ver versões"}</button>
             {downloadState.error && downloadState.documentId === null && <span className="dz23-error" role="alert">{downloadState.error}</span>}
-            {selectedDocumentId === document.id && <div className="dz23-document-versions" aria-live="polite">{versionsLoading && <span className="dz23-muted">Carregando versões…</span>}{versionsError && <span className="dz23-error" role="alert">{versionsError}</span>}{!versionsLoading && !versionsError && documentVersions.length === 0 && <span className="dz23-muted">Nenhuma versão retornada para este documento.</span>}{documentVersions.map((version) => <span key={version.id}>Versão {version.version_number ?? "sem número"} · {version.source} · {new Date(version.created_at).toLocaleDateString("pt-BR")}</span>)}</div>}
+            {selectedDocumentId === document.id && <div className="dz23-document-versions" aria-live="polite">{versionsLoading && <span className="dz23-muted">Carregando versões…</span>}{versionsError && <><span className="dz23-error" role="alert">{versionsError}</span><button type="button" className="dz23-link-button" onClick={() => void retryDocumentVersions(document.id)} disabled={versionsLoading}>Tentar novamente</button></>}{!versionsLoading && !versionsError && documentVersions.length === 0 && <span className="dz23-muted">Nenhuma versão retornada para este documento.</span>}{documentVersions.map((version) => <span key={version.id}>Versão {version.version_number ?? "sem número"} · {version.source} · {new Date(version.created_at).toLocaleDateString("pt-BR")}</span>)}</div>}
         </div>
     ));
     if (isInventoryStage(activeStage)) {

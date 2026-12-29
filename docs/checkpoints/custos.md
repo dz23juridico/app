@@ -47,3 +47,4 @@
 | AP-19b recuperação de Debate e Fontes | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Nova tentativa sobre contratos existentes de conversas e citações; sem novo provedor, dado real ou segredo. |
 | AP-19b recuperação de Memória e Quadro | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Nova tentativa sobre contratos existentes de memória e pessoas; sem novo provedor, dado real ou segredo. |
 | AP-19b recuperação da Revisão tabular | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Nova tentativa sobre o catálogo existente de revisões; sem novo provedor, dado real ou segredo. |
+| AP-19b recuperação do histórico de versões | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Nova tentativa sobre `listDocumentVersions`; sem novo provedor, dado real ou segredo. |

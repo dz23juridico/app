@@ -446,6 +446,24 @@ describe("DZ23ProgramShell", () => {
         expect(listDocumentVersions).toHaveBeenCalledWith("doc-version-1");
     });
 
+    it("permite tentar novamente o histórico de versões após falha", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-versions-retry-1", name: "Caso versões retry" }]);
+        getProjectDirectoryLevel.mockResolvedValue({ documents: [{ id: "doc-version-retry-1", filename: "contrato-retry.pdf", status: "ready", page_count: 3, textless_page_count: 0, file_type: "pdf" }], folders: [], documentsHasMore: false });
+        listDocumentVersions
+            .mockRejectedValueOnce(new Error("falha transitória"))
+            .mockResolvedValueOnce({ current_version_id: "version-retry-1", versions: [{ id: "version-retry-1", version_number: 1, source: "upload", created_at: "2026-12-07T00:00:00Z", filename: "contrato-retry.pdf" }] });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("button", { name: "Ver versões" }));
+        await user.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+
+        expect(await screen.findByText(/Versão 1 · upload/)).toBeInTheDocument();
+        expect(listDocumentVersions).toHaveBeenCalledTimes(2);
+    });
+
     it("baixa o arquivo autorizado pelo contrato do Mike", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-download-1", name: "Caso com arquivo" }]);
