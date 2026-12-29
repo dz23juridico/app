@@ -151,8 +151,19 @@ async function readCurrent(paths) {
   try {
     const manifest = JSON.parse(await fsp.readFile(paths.current, "utf8"));
     const snapshot = path.join(paths.snapshots, manifest.commit);
-    if (manifest.formatVersion === 1 && /^[0-9a-f]{40}$/.test(manifest.commit)
-      && manifest.repository === DEFAULT_CORPUS.repository && await fsp.stat(snapshot).then((s) => s.isDirectory(), () => false)) {
+    const statusIsValid = manifest.contentStatus === "corpus" || manifest.contentStatus === "license-only";
+    const countsAreValid = manifest.files === undefined ||
+      (Number.isInteger(manifest.files) && manifest.files >= 1 &&
+        Number.isInteger(manifest.entries) && manifest.entries >= manifest.files &&
+        Number.isInteger(manifest.expandedBytes) && manifest.expandedBytes >= 0 &&
+        manifest.contentStatus === (manifest.files > 1 ? "corpus" : "license-only"));
+    const archiveHashIsValid = manifest.archiveSha256 === undefined || /^[0-9a-f]{64}$/.test(manifest.archiveSha256);
+    const directoryIsCanonical = manifest.directory === undefined ||
+      path.resolve(manifest.directory) === path.resolve(snapshot);
+    if (manifest.formatVersion === 1 && manifest.state === "ready" && /^[0-9a-f]{40}$/.test(manifest.commit)
+      && manifest.repository === DEFAULT_CORPUS.repository && statusIsValid && countsAreValid
+      && archiveHashIsValid && directoryIsCanonical
+      && await fsp.stat(snapshot).then((s) => s.isDirectory(), () => false)) {
       return { state: "ready", ...manifest, directory: snapshot };
     }
   } catch { /* absent or invalid state is repaired by a new atomic snapshot */ }

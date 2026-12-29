@@ -714,3 +714,27 @@ aceite aplicável permanecem pendentes.
 Evidência local: `git diff --check` e `npm.cmd run check:plano` devem ser
 executados no SHA do commit desta preparação. Revisão independente e CI ainda
 não foram atribuídos a este arquivo.
+
+## Checkpoint AP-21 / FON-14 — validação do manifesto contra adulteração — 30/12/2026
+
+Foi corrigida a fronteira de leitura de `programa/desktop/src/local/legal-knowledge.cjs`:
+o manifesto `current.json` agora exige estado válido, hash de arquivo válido,
+contagens coerentes com `contentStatus` e caminho canônico dentro do snapshot
+fixado. Um manifesto que declara `corpus` para uma pasta contendo apenas
+`LICENSE`, ou que aponta para uma pasta externa, passa a ser tratado como
+inválido e não libera consulta local.
+
+Arquivos: `programa/desktop/src/local/legal-knowledge.cjs` e
+`programa/desktop/src/local/legal-knowledge.test.cjs`. Foram acrescentados dois
+testes de falha de adulteração; eles não usam leis reais nem alteram o estado
+do repositório externo.
+
+Evidências locais: `node --check` PASS; testes focados `12/12 PASS`; suíte
+desktop `110 PASS, 5 skips previstos, 0 FAIL`; `git diff --check` PASS;
+`npm.cmd run check:plano` PASS (`8/8`); `npm.cmd run check:matrizes` PASS
+(`7/7`). Estado: `IMPLEMENTED/LOCAL_VERIFIED`; o CI desta alteração e a
+revisão independente ainda precisam ser registrados pelo orquestrador.
+
+O repositório `dz23juridico/leis-do-brasil` continua no commit
+`3d3b51d7f45f8b6f8e0b4891da1c811fead495a5` e a consulta continua
+`LICENSE_ONLY`/indisponível até existir corpus real e licença avaliada.

@@ -65,6 +65,41 @@ test("o acervo license-only não aparece como fonte consultável", async () => {
   await fs.rm(root, { recursive: true, force: true });
 });
 
+test("o manifesto adulterado não promove um arquivo de licença a corpus", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "dz23-law-manifest-") );
+  const base = path.join(root, "knowledge", "leis-do-brasil");
+  const commit = "a".repeat(40);
+  const snapshot = path.join(base, "snapshots", commit);
+  await fs.mkdir(snapshot, { recursive: true });
+  await fs.writeFile(path.join(snapshot, "LICENSE"), "MIT");
+  await fs.writeFile(path.join(base, "current.json"), JSON.stringify({
+    formatVersion: 1, state: "ready", repository: "https://github.com/dz23juridico/leis-do-brasil",
+    commit, archiveSha256: "b".repeat(64), contentStatus: "corpus", files: 1, entries: 1,
+    expandedBytes: 3, directory: snapshot,
+  }));
+  const loaded = await readLegalKnowledge(root);
+  assert.equal(loaded.state, "unavailable");
+  assert.equal(loaded.reason, "snapshot_missing");
+  await fs.rm(root, { recursive: true, force: true });
+});
+
+test("o manifesto não pode apontar para uma pasta fora do snapshot fixado", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "dz23-law-directory-") );
+  const base = path.join(root, "knowledge", "leis-do-brasil");
+  const commit = "c".repeat(40);
+  const snapshot = path.join(base, "snapshots", commit);
+  await fs.mkdir(snapshot, { recursive: true });
+  await fs.writeFile(path.join(snapshot, "lei.txt"), "conteúdo sintético");
+  await fs.writeFile(path.join(base, "current.json"), JSON.stringify({
+    formatVersion: 1, state: "ready", repository: "https://github.com/dz23juridico/leis-do-brasil",
+    commit, archiveSha256: "d".repeat(64), contentStatus: "corpus", files: 2, entries: 2,
+    expandedBytes: 20, directory: path.join(root, "fora-do-snapshot"),
+  }));
+  const loaded = await readLegalKnowledge(root);
+  assert.equal(loaded.state, "unavailable");
+  await fs.rm(root, { recursive: true, force: true });
+});
+
 test("a consulta local retorna somente trechos do snapshot corpus", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "dz23-law-corpus-"));
   const base = path.join(root, "knowledge", "leis-do-brasil");
