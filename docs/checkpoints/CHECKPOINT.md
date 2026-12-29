@@ -809,3 +809,31 @@ aceitas, conforme a matriz vigente; a prévia demo não altera esses numeradores
 Estimativa: AP-19b começa após este checkpoint; a conclusão da casca real não tem
 previsão confiável antes da comparação e revisão das 217 telas. Risco principal:
 não confundir o instalador demo fiel com o programa real integrado.
+
+## Checkpoint AP-19b — casca DZ23 substitui a moldura do Mike — 29/12/2026
+
+Na rota principal `/dz23-program`, a autenticação e o motor permanecem os do
+Mike, mas `MikeLayout` não monta mais `DesktopTitlebar` nem `AppSidebar`. A
+interface entregue ao usuário é exclusivamente `DZ23ProgramShell`, com a marca,
+menu, busca, ajuda, tema, Sofia, casos e fluxo de documentos do DZ23. A casca
+usa o cliente real `programa/frontend/src/app/lib/mikeApi.ts`, com gateway
+autenticado same-origin `/api` e cookie HttpOnly; não foi criada API paralela ou
+mock de produção.
+
+Arquivos alterados: `programa/frontend/src/app/(pages)/layout.tsx` e este
+checkpoint. Evidências locais: `npm.cmd run typecheck` — PASS; ESLint focal nos
+dois arquivos — PASS; teste focal `DZ23ProgramShell.test.tsx` — 6/6 PASS; build
+Next — PASS, 50 páginas geradas; inspeção de código confirmou os contratos
+`listProjects`, `createProject`, `getProjectDirectoryLevel` e
+`uploadProjectDocuments` na casca. O teste visual autenticado contra o servidor
+local não foi homologado porque a sessão/backend de teste estava indisponível e
+respondeu `Couldn't check your session`; isso é `NOT_VERIFIED`, não PASS.
+
+Estado: `IMPLEMENTED/LOCAL_VERIFIED`, não homologado visualmente. A demonstração
+continua 217/217 endereços navegáveis e separada; o programa real continua
+`0/217` telas aceitas como completas. Percentual oficial: `0/207 (0%)` do
+produto e `0/45 (0%)` das telas aceitas. Estimativa: a próxima fatia deve
+validar a casca em sessão autenticada e comparar as telas principais com a
+prévia; prazo restante não é confiável sem essa sessão. Risco principal:
+homologação visual autenticada e integração do restante das telas sem reabrir a
+moldura legada.

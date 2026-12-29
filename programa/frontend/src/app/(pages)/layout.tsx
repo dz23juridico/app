@@ -38,6 +38,10 @@ export default function MikeLayout({
     }, []);
     const router = useRouter();
     const pathname = usePathname();
+    // The DZ23 program is the product shell. Do not wrap it in Mike's legacy
+    // title bar/sidebar: the shell still consumes Mike's real same-origin API
+    // contracts, but its navigation and visual identity belong to DZ23.
+    const isDz23Program = pathname === "/dz23-program";
     const isChatPage =
         /^\/assistant\/chat\/[^/]+\/?$/.test(pathname) ||
         /^\/projects\/[^/]+\/assistant\/chat\/[^/]+\/?$/.test(pathname);
@@ -101,6 +105,10 @@ export default function MikeLayout({
     }
 
     if (!isAuthenticated) return null;
+
+    if (isDz23Program) {
+        return <>{children}</>;
+    }
 
     return (
         <WorkspaceProvider>
