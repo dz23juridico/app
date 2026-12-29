@@ -238,16 +238,27 @@ export function DZ23ProgramShell() {
 }
 
 function HomeScreen({ onNavigate, message, setMessage, caseCreated }: { onNavigate: (screen: Screen) => void; message: string; setMessage: (value: string) => void; caseCreated: boolean }) {
+    const startRows = [
+        ["Conectar a sua IA", "ChatGPT, Claude ou chave de API", "Conectar", () => onNavigate("ia")],
+        ["Abrir um caso e anexar os autos", "De uma página até 20 mil", "Anexar", () => onNavigate("novo")],
+        ["Ver a análise", "Provas, riscos e o que falta", "Ver exemplo", () => onNavigate("casos")],
+        ["Escrever e aprovar a peça", "A IA escreve. Quem aprova é você", "Ver exemplo", () => onNavigate("aprovacoes")],
+    ] as const;
     return <div className="dz23-home-grid">
-        <div className="dz23-panel dz23-welcome">
-            <p className="dz23-kicker">PRIMEIRO USO</p>
-            <h2>Olá. Vamos preparar seu espaço de trabalho.</h2>
-            <p>O DZ23 funciona neste computador por padrão. Você poderá conectar um servidor do escritório depois, em Configurações.</p>
-            <div className="dz23-actions"><button type="button" className="dz23-primary" onClick={() => onNavigate("novo")}>Abrir caso novo</button><button type="button" className="dz23-secondary" onClick={() => onNavigate("ia")}>Conectar minha IA</button></div>
-        </div>
-        <div className="dz23-panel dz23-sofia-card"><div className="dz23-card-heading"><div className="dz23-icon-tile"><Bot size={21} /></div><div><p className="dz23-kicker">SOFIA IA</p><h2>Como posso ajudar?</h2></div></div><p>Organize autos, evidências e próximos passos. Nenhuma ação sensível é executada sem sua confirmação.</p><label className="dz23-field"><span className="sr-only">Mensagem para a Sofia</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Escreva uma mensagem para a Sofia" rows={3} /></label><div className="dz23-actions"><button type="button" className="dz23-primary" onClick={() => setMessage(message.trim() ? "Mensagem recebida. A Sofia aguardará a conexão autorizada para responder." : "Escreva uma mensagem antes de enviar.")}>Enviar</button><button type="button" className="dz23-secondary" onClick={() => onNavigate("casos")}>Ver casos</button></div></div>
-        <div className="dz23-panel dz23-empty-panel"><FolderOpen size={22} /><div><h2>Seus casos</h2><p>{caseCreated ? "Há um caso criado neste computador." : "Nenhum caso foi criado neste computador."}</p></div><button type="button" className="dz23-link-button" onClick={() => onNavigate("casos")}>Abrir casos <ChevronRight size={16} /></button></div>
-        <div className="dz23-governance"><ShieldCheck size={20} /><div><strong>Controle explícito</strong><p>Dados e permissões seguem a identidade autenticada. A demonstração não entra no programa real.</p></div></div>
+        <section className="dz23-home-intro" aria-labelledby="dz23-home-title">
+            <div className="dz23-home-greeting"><Image src="/dz23-logo.png" alt="" width={48} height={48} priority /><h2 id="dz23-home-title">Olá. Vamos começar.</h2></div>
+            <div className="dz23-home-compose">
+                <label className="dz23-field"><span className="sr-only">Mensagem para a Sofia</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Pergunte sobre um caso, peça uma minuta ou anexe documentos" rows={3} /></label>
+                <div className="dz23-compose-footer"><div className="dz23-actions"><button type="button" className="dz23-secondary" onClick={() => onNavigate("novo")}>＋ Anexar documentos</button><button type="button" className="dz23-secondary" onClick={() => setMessage("A Sofia usará o modo automático somente quando uma conexão autorizada estiver disponível.")}>Automático</button></div><button type="button" className="dz23-primary dz23-send-button" aria-label="Enviar mensagem para a Sofia" onClick={() => setMessage(message.trim() ? "Mensagem recebida. A Sofia aguardará a conexão autorizada para responder." : "Escreva uma mensagem antes de enviar.")}>→</button></div>
+            </div>
+            <p className="dz23-home-disclaimer">A IA pode errar. Confira as páginas citadas antes de usar.</p>
+            <div className="dz23-quick-actions" aria-label="Ações rápidas">{[["Abrir caso novo", "novo"], ["Montar pedidos", "caso"], ["Escrever a peça", "estudio"], ["Conferir citações", "revisao"], ["Debater uma tese", "tribunal"], ["Comparar documentos", "biblioteca"]].map(([label, target]) => <button type="button" className="dz23-quick-chip" key={label} onClick={() => onNavigate(target as Screen)}>{label}</button>)}</div>
+        </section>
+        <section className="dz23-panel dz23-start-panel" aria-labelledby="dz23-start-title">
+            <div className="dz23-start-heading"><div><p className="dz23-kicker">PRIMEIROS PASSOS</p><h2 id="dz23-start-title">Por onde começar</h2></div><span className="dz23-planning">Programa em implantação</span></div>
+            {startRows.map(([title, description, action, onClick], index) => <div className="dz23-start-row" key={title}><div><strong>{index + 1}. {title}</strong><p>{description}</p></div><button type="button" className="dz23-secondary" onClick={onClick}>{action}</button></div>)}
+            <p className="dz23-notice"><ShieldCheck size={18} aria-hidden="true" /><span>{caseCreated ? "Há casos criados neste computador." : "O DZ23 começa vazio neste computador e só mostra dados autorizados."} A decisão final continua com o advogado.</span></p>
+        </section>
     </div>;
 }
 

@@ -868,3 +868,24 @@ oficial permanece `0/207 (0%)` do produto e `0/45 (0%)` das telas aceitas. A
 comparação pixel a pixel, responsividade, zoom, axe e revisão independente ainda
 estão pendentes. Risco principal: a estrutura visual está mais próxima da
 prévia, mas ainda não prova equivalência completa de todas as 217 telas.
+
+## Checkpoint AP-19b — superfície inicial alinhada à prévia — 29/12/2026
+
+A tela inicial real foi reestruturada para a composição da prévia oficial:
+saudação com marca DZ23, caixa de conversa da Sofia, ações rápidas em pílulas e
+painel “Por onde começar” com quatro passos. As ações continuam ligadas à casca
+real e aos contratos do Mike ou mostram o estado de planejamento; não foi
+copiado dado de demonstração para o programa real.
+
+Arquivos: `DZ23ProgramShell.tsx`, `DZ23ProgramShell.test.tsx` e
+`programa/frontend/src/app/globals.css`. Evidências deste lote: typecheck PASS;
+ESLint focal PASS; teste focal 7/7 PASS; build Next PASS com 50 páginas;
+`git diff --check` PASS. O modo responsivo inclui reflow da composição e dos
+passos em telas estreitas, mas ainda não substitui homologação manual em
+desktop/tablet/celular.
+
+Estado: `IMPLEMENTED/LOCAL_VERIFIED`, não homologado visualmente. Telas reais
+aceitas permanecem 0/217; demonstração 217/217 endereços navegáveis. Percentual
+oficial: `0/207 (0%)` do produto e `0/45 (0%)` das telas aceitas. Próxima
+verificação: comparar a tela inicial e a navegação em sessão autenticada,
+incluindo foco, zoom, contraste e estados de erro/vazio.

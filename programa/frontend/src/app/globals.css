@@ -701,3 +701,36 @@
     --tw-ring-shadow: 0 0 #0000;
     --tw-ring-offset-shadow: 0 0 #0000;
 }
+
+/* DZ23 home surface: mirrors the official preview while keeping all actions
+   backed by the real Mike contracts or an explicit planning state. */
+.dz23-home-grid { grid-template-columns: minmax(0, 1fr); max-width: 800px; margin: 0 auto; gap: 22px; }
+.dz23-home-intro { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.dz23-home-greeting { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.dz23-home-greeting img { width: 48px; height: 48px; object-fit: contain; }
+.dz23-home-greeting h2 { margin: 0; color: var(--dz23-ink); font-size: clamp(30px, 4vw, 42px); letter-spacing: -.045em; }
+.dz23-home-compose { width: min(100%, 800px); border: 1px solid var(--dz23-line); border-radius: 15px; background: var(--dz23-panel); padding: 13px 14px 10px; box-shadow: 0 7px 20px rgb(16 38 58 / 7%); text-align: left; }
+.dz23-home-compose .dz23-field textarea { border: 0; box-shadow: none; min-height: 66px; padding: 5px 4px; }
+.dz23-home-compose .dz23-field textarea:focus { box-shadow: none; }
+.dz23-compose-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dz23-send-button { width: 40px; min-width: 40px; padding: 0; font-size: 20px; }
+.dz23-home-disclaimer { margin: 0; color: var(--dz23-muted); font-size: 13px; }
+.dz23-quick-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+.dz23-quick-chip { min-height: 36px; border: 1px solid var(--dz23-line); border-radius: 999px; padding: 0 14px; background: var(--dz23-panel); color: var(--dz23-ink); cursor: pointer; font-size: 13px; }
+.dz23-quick-chip:hover { border-color: var(--dz23-accent); color: var(--dz23-accent); }
+.dz23-start-panel { padding: 19px; }
+.dz23-start-heading { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+.dz23-start-heading h2 { margin: 6px 0 0; font-size: 20px; letter-spacing: -.03em; }
+.dz23-start-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--dz23-line); padding: 16px 0; }
+.dz23-start-row:first-of-type { margin-top: 12px; }
+.dz23-start-row strong { font-size: 14px; }
+.dz23-start-row p { margin: 4px 0 0; color: var(--dz23-muted); font-size: 13px; }
+.dz23-start-panel .dz23-notice { margin: 11px 0 0; }
+
+@media (max-width: 600px) {
+    .dz23-home-greeting h2 { font-size: 30px; }
+    .dz23-start-heading, .dz23-start-row { align-items: flex-start; flex-direction: column; }
+    .dz23-start-row .dz23-secondary { width: 100%; }
+    .dz23-compose-footer { align-items: stretch; flex-direction: column; }
+    .dz23-send-button { align-self: flex-end; }
+}

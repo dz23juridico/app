@@ -24,7 +24,7 @@ describe("DZ23ProgramShell", () => {
         const user = userEvent.setup();
         render(<DZ23ProgramShell />);
 
-        expect(screen.getByRole("heading", { name: "Olá. Vamos preparar seu espaço de trabalho." })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Olá. Vamos começar." })).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Abrir caso novo" }));
         expect(screen.getByRole("heading", { name: "Novo caso", level: 2 })).toBeInTheDocument();
         await user.type(screen.getByPlaceholderText("Nome da cliente ou do cliente"), "Cliente de teste");
@@ -48,7 +48,7 @@ describe("DZ23ProgramShell", () => {
         await user.click(screen.getByRole("button", { name: "Buscar" }));
         expect(screen.getByRole("dialog", { name: "Buscar" })).toBeInTheDocument();
         await user.type(screen.getByPlaceholderText("Digite uma tela ou ação"), "IA");
-        expect(screen.getAllByRole("button", { name: "Conectar minha IA" }).length).toBeGreaterThanOrEqual(2);
+        expect(screen.getAllByRole("button", { name: "Conectar minha IA" })).toHaveLength(1);
         await user.click(screen.getByRole("button", { name: "Fechar" }));
 
         await user.click(screen.getByRole("button", { name: "Como usar esta tela" }));
