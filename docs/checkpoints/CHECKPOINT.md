@@ -520,3 +520,15 @@ O commit `0530d1e` passou no workflow aplicável de [Backend gates run
 com os jobs de API e Plano/GOAL concluídos com `success`. Os workflows nativos
 não foram acionados por esta alteração de frontend conforme os filtros do CI;
 o build Next local é a evidência de compilação da rota.
+
+## Checkpoint AP-21 — F0A-03/F0A-05/F0A-06 — 30/12/2026
+
+Foram adicionados os documentos de preparação `docs/f0/F0A03_CUSTO_QUALIDADE_FONTES.md`,
+`docs/f0/F0A05_ROPA_FLUXO_DADOS.md` e `docs/f0/F0A06_MODELO_AMEACAS_LOCAL.md`.
+Eles registram critérios de custo/qualidade, inventário inicial de tratamento
+e fronteiras/ameaças do programa local sem inventar preço, licença, cobertura,
+base legal ou conformidade. O snapshot de leis continua `LICENSE_ONLY`.
+
+Estado: `IMPLEMENTED/STATIC`; F0A-01, F0A-03, F0A-05 e F0A-06 ainda exigem
+revisão independente, assessoria quando aplicável, evidência externa e
+atualização após LOC-0 antes de qualquer aceite de AP-21 ou G-APP-2.
