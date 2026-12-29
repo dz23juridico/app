@@ -7,8 +7,9 @@ homologada.
 
 O programa registra um baseline bruto e reproduzível da máquina e do pacote por
 meio de `programa/desktop/scripts/dz23/loc0-probe.mjs`. O resultado contém
-plataforma, versão do sistema, arquitetura, número de CPUs, memória total e
-livre, tamanho do pacote, espaço do diretório de dados e presença dos
+plataforma, versão do sistema, arquitetura, modelo e número de CPUs, versão do
+Node, memória total e livre, tamanho do pacote, espaço do diretório de dados,
+quantidade de workers quando fornecida explicitamente e presença dos
 componentes locais. O arquivo é escrito de forma atômica quando um caminho de
 saída é informado.
 
@@ -33,7 +34,10 @@ disco, tempo p95 e falhas por página.
 - Testes unitários do coletor cobrem medição de diretório, baseline explícito e
   ausência de limiares inventados.
 - O comando `npm run loc0:probe --prefix programa/desktop` imprime o JSON bruto
-  e aceita `appDir`, `dataDir` e arquivo de saída como argumentos posicionais.
+  e aceita `appDir`, `dataDir`, arquivo de saída e quantidade de workers como
+  argumentos posicionais. O quinto argumento permanece `null` quando não há
+  medição fornecida; o coletor não assume que a quantidade de CPUs equivale aos
+  workers do produto.
 - A prova de 1.000/5.000/20.000 páginas e a validação em máquina Windows limpa
   continuam `NOT_TESTED`/`BLOQUEADO_POR_DONO` até haver as máquinas e o corpus
   sintético aprovados.

@@ -34,14 +34,18 @@ function diskSnapshot(target) {
   };
 }
 
-function readSystemSnapshot({ appDir = process.cwd(), dataDir = appDir } = {}) {
+function readSystemSnapshot({ appDir = process.cwd(), dataDir = appDir, workerCount = null } = {}) {
+  const cpu = os.cpus();
   return {
     schemaVersion: 1,
     measuredAt: new Date().toISOString(),
     platform: process.platform,
     release: os.release(),
     architecture: process.arch,
-    cpuCount: os.cpus().length,
+    cpuCount: cpu.length,
+    cpuModel: cpu[0]?.model || null,
+    nodeVersion: process.version,
+    workerCount: Number.isInteger(workerCount) && workerCount > 0 ? workerCount : null,
     totalMemoryBytes: os.totalmem(),
     freeMemoryBytes: os.freemem(),
     appDir,

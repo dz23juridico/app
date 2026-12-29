@@ -8,8 +8,9 @@ const repo = path.resolve(desktop, "..");
 const appDir = path.resolve(process.argv[2] ?? desktop);
 const dataDir = path.resolve(process.argv[3] ?? path.join(desktop, "loc0-data"));
 const output = process.argv[4] ? path.resolve(process.argv[4]) : null;
+const requestedWorkers = process.argv[5] ? Number(process.argv[5]) : null;
 
-const snapshot = readSystemSnapshot({ appDir, dataDir });
+const snapshot = readSystemSnapshot({ appDir, dataDir, workerCount: requestedWorkers });
 snapshot.components = {
   nativePostgres: fs.existsSync(path.join(desktop, "local-stack", "bin", "pg")),
   postgrest: fs.existsSync(path.join(desktop, "local-stack", "bin", "postgrest.exe"))

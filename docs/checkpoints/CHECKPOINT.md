@@ -532,3 +532,18 @@ base legal ou conformidade. O snapshot de leis continua `LICENSE_ONLY`.
 Estado: `IMPLEMENTED/STATIC`; F0A-01, F0A-03, F0A-05 e F0A-06 ainda exigem
 revisão independente, assessoria quando aplicável, evidência externa e
 atualização após LOC-0 antes de qualquer aceite de AP-21 ou G-APP-2.
+
+## Checkpoint AP-20 — rastreabilidade do baseline LOC-0 — 30/12/2026
+
+O coletor `loc0-probe` passou a registrar modelo da CPU, versão do Node e a
+quantidade de workers somente quando ela é fornecida pelo ensaio. Quando o
+ensaio não informa workers, o campo fica `null`; não há inferência a partir do
+número de CPUs. Isso prepara a evidência exigida pelo Plano Mestre sem declarar
+capacidade, máquina mínima ou desempenho.
+
+Evidências locais: `node --test programa/desktop/src/local/capacity.test.js`
+PASS (3/3); `npm.cmd test --prefix programa/desktop` PASS (108 passed, 5
+skips previstos); `node --check` dos módulos alterados PASS; `git diff --check`
+PASS. A medição em Windows limpo com 1.000, 5.000 e
+20.000 páginas, três repetições, p95 e taxa de falhas continua
+`NOT_TESTED`; AP-20 e G-APP-2 permanecem abertos.

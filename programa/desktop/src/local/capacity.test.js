@@ -18,13 +18,21 @@ test("measures a directory without following symlinked directories", () => {
 });
 
 test("returns an explicit raw baseline without inventing capacity limits", () => {
-  const snapshot = readSystemSnapshot({ appDir: __dirname, dataDir: os.tmpdir() });
+  const snapshot = readSystemSnapshot({ appDir: __dirname, dataDir: os.tmpdir(), workerCount: 2 });
   assert.equal(snapshot.schemaVersion, 1);
   assert.equal(typeof snapshot.totalMemoryBytes, "number");
   assert.equal(typeof snapshot.freeMemoryBytes, "number");
+  assert.equal(typeof snapshot.cpuModel, "string");
+  assert.equal(typeof snapshot.nodeVersion, "string");
+  assert.equal(snapshot.workerCount, 2);
   assert.equal(snapshot.dataDirExists, true);
   assert.equal(typeof snapshot.appBytes, "number");
   assert.equal(typeof snapshot.disk.supported, "boolean");
   assert.equal(Object.hasOwn(snapshot, "minimumMachine"), false);
   assert.equal(Object.hasOwn(snapshot, "recommendedMachine"), false);
+});
+
+test("does not turn an absent worker measurement into a claim", () => {
+  const snapshot = readSystemSnapshot({ appDir: __dirname, dataDir: os.tmpdir() });
+  assert.equal(snapshot.workerCount, null);
 });
