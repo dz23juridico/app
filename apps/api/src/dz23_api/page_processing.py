@@ -48,11 +48,16 @@ def enqueue_page_processing(
         INSERT INTO f208_page_processing_jobs (id, tenant_id, page_id, mode)
         VALUES (%s, %s, %s, 'ocr')
         ON CONFLICT (tenant_id, page_id)
-        DO UPDATE SET page_id = EXCLUDED.page_id
+        DO NOTHING
         RETURNING id
         """,
         (job_id, tenant_id, page_id),
     ).fetchone()
+    if row is None:
+        row = connection.execute(
+            "SELECT id FROM f208_page_processing_jobs WHERE tenant_id = %s AND page_id = %s",
+            (tenant_id, page_id),
+        ).fetchone()
     if row is None:
         raise ValueError("tarefa de leitura não encontrada após enfileiramento")
     return row[0]

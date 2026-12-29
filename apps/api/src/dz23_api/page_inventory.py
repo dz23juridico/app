@@ -162,12 +162,20 @@ def enumerate_page_inventory(
                     INSERT INTO f201_document_pages
                         (id, tenant_id, document_id, page_number, status)
                     VALUES (%s, %s, %s, %s, 'pendente')
-                    ON CONFLICT (document_id, page_number)
-                    DO UPDATE SET page_number = EXCLUDED.page_number
+                    ON CONFLICT (document_id, page_number) DO NOTHING
                     RETURNING id
                     """,
                     (uuid.uuid4(), tenant_id, job.document_id, page_number),
                 ).fetchone()
+                # Em READ COMMITTED, este SELECT é uma nova instrução: depois
+                # de um conflito concorrente, ele observa a linha confirmada
+                # sem executar um UPDATE artificial e gerar WAL/lock exclusivo.
+                if page is None:
+                    page = connection.execute(
+                        "SELECT id FROM f201_document_pages "
+                        "WHERE tenant_id = %s AND document_id = %s AND page_number = %s",
+                        (tenant_id, job.document_id, page_number),
+                    ).fetchone()
                 if page is None:
                     raise ValueError("página não encontrada ao criar tarefa de leitura")
                 enqueue_page_processing(connection, tenant_id, page[0])
