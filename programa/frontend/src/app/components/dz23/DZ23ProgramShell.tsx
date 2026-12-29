@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, listTabularReviews, searchProjectDirectory, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { downloadDocumentFile } from "@/app/lib/downloadDocument";
 import { readSseFrames } from "@/app/lib/sse";
 
 type LocalCase = { id: string; name: string };
@@ -458,6 +459,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     const [documentVersions, setDocumentVersions] = useState<Array<{ id: string; version_number: number | null; source: string; created_at: string; filename: string | null }>>([]);
     const [versionsLoading, setVersionsLoading] = useState(false);
     const [versionsError, setVersionsError] = useState<string | null>(null);
+    const [downloadState, setDownloadState] = useState<{ documentId: string | null; error: string | null }>({ documentId: null, error: null });
     const [tabularState, setTabularState] = useState<{ caseId: string; reviews: Array<{ id: string; title: string | null; is_running?: boolean; is_complete?: boolean; updated_at: string }>; error: string | null }>({ caseId: "", reviews: [], error: null });
     const [documentsLoading, setDocumentsLoading] = useState(false);
     const [documentsError, setDocumentsError] = useState<string | null>(null);
@@ -546,6 +548,17 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
             setVersionsLoading(false);
         }
     }
+    async function downloadDocument(documentId: string, filename: string) {
+        if (downloadState.documentId) return;
+        setDownloadState({ documentId, error: null });
+        try {
+            await downloadDocumentFile(documentId, undefined, filename);
+        } catch {
+            setDownloadState({ documentId: null, error: "Não foi possível baixar este documento autorizado." });
+            return;
+        }
+        setDownloadState({ documentId: null, error: null });
+    }
     if (!hasCase || !caseId) return <div className="dz23-empty-state"><FolderOpen size={28} /><h3>Nenhum caso selecionado</h3><p>Crie um caso antes de abrir os autos.</p></div>;
     const documentRows = documents.map((document) => (
         <div className="dz23-document-row" key={document.id}>
@@ -560,7 +573,9 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
                     : `${document.pageCount} página(s)${document.textlessPages ? ` · ${document.textlessPages} sem texto` : ""}`}
                 {document.fileType ? ` · ${document.fileType.toUpperCase()}` : ""}
             </small>
+            <button type="button" className="dz23-link-button" onClick={() => void downloadDocument(document.id, document.filename)} disabled={downloadState.documentId !== null}>{downloadState.documentId === document.id ? "Baixando…" : "Baixar arquivo"}</button>
             <button type="button" className="dz23-link-button" onClick={() => void toggleDocumentVersions(document.id)}>{selectedDocumentId === document.id ? "Ocultar versões" : "Ver versões"}</button>
+            {downloadState.error && downloadState.documentId === null && <span className="dz23-error" role="alert">{downloadState.error}</span>}
             {selectedDocumentId === document.id && <div className="dz23-document-versions" aria-live="polite">{versionsLoading && <span className="dz23-muted">Carregando versões…</span>}{versionsError && <span className="dz23-error" role="alert">{versionsError}</span>}{!versionsLoading && !versionsError && documentVersions.length === 0 && <span className="dz23-muted">Nenhuma versão retornada para este documento.</span>}{documentVersions.map((version) => <span key={version.id}>Versão {version.version_number ?? "sem número"} · {version.source} · {new Date(version.created_at).toLocaleDateString("pt-BR")}</span>)}</div>}
         </div>
     ));

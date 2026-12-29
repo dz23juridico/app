@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, listTabularReviews, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), getProjectPeople: vi.fn(), listChats: vi.fn(), listDocumentVersions: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), listTabularReviews: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
+const { createProject, downloadDocumentFile, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, listTabularReviews, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), downloadDocumentFile: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), getProjectPeople: vi.fn(), listChats: vi.fn(), listDocumentVersions: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), listTabularReviews: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
     getChat,
@@ -19,6 +19,7 @@ vi.mock("@/app/lib/mikeApi", () => ({
     uploadProjectDocuments: vi.fn(),
 }));
 vi.mock("@/app/lib/sse", () => ({ readSseFrames }));
+vi.mock("@/app/lib/downloadDocument", () => ({ downloadDocumentFile }));
 
 describe("DZ23ProgramShell", () => {
     beforeEach(() => {
@@ -41,6 +42,8 @@ describe("DZ23ProgramShell", () => {
         listDocumentVersions.mockResolvedValue({ current_version_id: null, versions: [] });
         listTabularReviews.mockReset();
         listTabularReviews.mockResolvedValue([]);
+        downloadDocumentFile.mockReset();
+        downloadDocumentFile.mockResolvedValue(undefined);
         createProject.mockResolvedValue({ id: "case-local-1", name: "Cliente de teste contra Parte de teste" });
         streamChat.mockReset();
         readSseFrames.mockReset();
@@ -382,6 +385,19 @@ describe("DZ23ProgramShell", () => {
 
         expect(await screen.findByText(/Versão 2 · upload/)).toBeInTheDocument();
         expect(listDocumentVersions).toHaveBeenCalledWith("doc-version-1");
+    });
+
+    it("baixa o arquivo autorizado pelo contrato do Mike", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-download-1", name: "Caso com arquivo" }]);
+        getProjectDirectoryLevel.mockResolvedValue({ documents: [{ id: "doc-download-1", filename: "autos.pdf", status: "ready", page_count: 4, textless_page_count: 0, file_type: "pdf" }], folders: [], documentsHasMore: false });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("button", { name: "Baixar arquivo" }));
+
+        expect(downloadDocumentFile).toHaveBeenCalledWith("doc-download-1", undefined, "autos.pdf");
     });
 
     it("lista as revisões tabulares reais vinculadas ao caso", async () => {

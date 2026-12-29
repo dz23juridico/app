@@ -1192,3 +1192,20 @@ reais completas `0/217`; demonstração separada `217/217`. Progresso estimado d
 meta “casca DZ23 + motor Mike”: `87%`; estimativa restante `2–5 dias úteis`,
 confiança baixa/média. Principal risco: provas estruturadas, debate, peça,
 citações validadas e aprovação humana continuam sem fluxo de domínio completo.
+
+## Checkpoint AP-19b — download autorizado dos autos — 29/12/2026
+
+A lista de documentos do caso agora expõe `Baixar arquivo`, usando o contrato
+existente `downloadDocumentFile`/`getDocumentFile` do Mike. O download é por
+documento autorizado, impede dois downloads simultâneos na casca, informa
+carregamento e exibe falha explícita; não foi criado visualizador nem rota nova.
+Evidências locais: teste focal `21/21 PASS`; typecheck `PASS`; build Next
+`PASS` com 50 páginas; `git diff --check PASS`. O lint global permanece
+`FAIL` por 99 erros preexistentes fora da fatia; não foi mascarado. CI e revisão
+independente desta alteração ainda estão pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `89%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: provas estruturadas, debate, peça,
+citações validadas e aprovação humana continuam sem fluxo de domínio completo.

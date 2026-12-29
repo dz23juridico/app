@@ -34,3 +34,4 @@
 | AP-19b fontes da Sofia | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Leitura das citações já retornadas pelo chat; sem nova API ou provedor externo. |
 | AP-19b histórico de versões | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Consulta ao endpoint de versões já existente no Mike; sem download, provedor externo ou dado real. |
 | AP-19b revisões tabulares | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Consulta ao catálogo de revisões do Mike filtrada por caso; sem geração, provedor externo ou dado real. |
+| AP-19b download autorizado dos autos | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Reutilização de `getDocumentFile` do Mike; sem novo provedor, dado real ou segredo. |
