@@ -926,3 +926,28 @@ endereços navegáveis. Estimativa: não é confiável calcular dias para 100% s
 fechar a homologação autenticada e decompor as 217 telas reais; próximo passo é
 validar visualmente a casca em sessão autenticada e continuar a substituição
 por tela, sem reintroduzir a moldura do Mike.
+
+## Checkpoint AP-19b — Sofia ligada ao motor Mike — 29/12/2026
+
+A caixa de mensagem da tela inicial deixou de produzir uma confirmação local.
+Ela agora chama o contrato real `streamChat` de `mikeApi.ts`, envia a mensagem
+como entrada do usuário e consome os `content_delta` pelo leitor SSE existente
+`readSseFrames`. A casca mostra carregamento, resposta recebida e erro seguro;
+nenhuma chave ou segredo é enviado pelo frontend e nenhuma API paralela foi
+criada.
+
+Arquivos alterados: `programa/frontend/src/app/components/dz23/DZ23ProgramShell.tsx`
+e `DZ23ProgramShell.test.tsx`. Evidências: teste focal `DZ23ProgramShell.test.tsx`
+9/9 PASS; ESLint focal PASS; typecheck PASS; build Next PASS com 50 páginas;
+`git diff --check` PASS. A suíte completa permanece `NOT_VERIFIED` porque não
+concluiu no ambiente após mais de 30 segundos e foi interrompida; isso não
+rebaixa os checks focais, mas impede declarar regressão global PASS.
+
+O CI remoto do checkpoint anterior `c590ef7` ficou verde: Secret scan,
+Inventário, Dependency security, Backend gates e CodeQL concluídos com
+`success`. Estado desta fatia: `IMPLEMENTED/LOCAL_VERIFIED`; homologação visual
+autenticada e teste de resposta contra backend real continuam pendentes.
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas reais
+completas `0/217`; demonstração separada `217/217`. A próxima fatia deve
+integrar a conversa persistida e os estados de sessão/erro no shell, depois
+validar a composição visual em runtime autenticado.

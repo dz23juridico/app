@@ -3,13 +3,15 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, getProjectDirectoryLevel, listProjects } = vi.hoisted(() => ({ createProject: vi.fn(), getProjectDirectoryLevel: vi.fn(), listProjects: vi.fn() }));
+const { createProject, getProjectDirectoryLevel, listProjects, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getProjectDirectoryLevel: vi.fn(), listProjects: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
     getProjectDirectoryLevel,
     listProjects,
+    streamChat,
     uploadProjectDocuments: vi.fn(),
 }));
+vi.mock("@/app/lib/sse", () => ({ readSseFrames }));
 
 describe("DZ23ProgramShell", () => {
     beforeEach(() => {
@@ -19,6 +21,8 @@ describe("DZ23ProgramShell", () => {
         getProjectDirectoryLevel.mockReset();
         getProjectDirectoryLevel.mockResolvedValue({ documents: [], folders: [], documentsHasMore: false });
         createProject.mockResolvedValue({ id: "case-local-1", name: "Cliente de teste contra Parte de teste" });
+        streamChat.mockReset();
+        readSseFrames.mockReset();
     });
     it("navega do primeiro uso até o fluxo do caso e mantém travas humanas", async () => {
         const user = userEvent.setup();
@@ -53,6 +57,24 @@ describe("DZ23ProgramShell", () => {
 
         await user.click(screen.getByRole("button", { name: "Como usar esta tela" }));
         expect(screen.getByRole("dialog", { name: "Sofia" })).toBeInTheDocument();
+    });
+
+    it("envia a mensagem da Sofia pelo contrato real de streaming do Mike", async () => {
+        const user = userEvent.setup();
+        streamChat.mockResolvedValue(new Response(null, { status: 200 }));
+        readSseFrames.mockImplementation(async function* () {
+            yield { type: "content_delta", text: "Resposta do motor Mike." };
+        });
+        render(<DZ23ProgramShell />);
+
+        await user.type(screen.getByPlaceholderText("Pergunte sobre um caso, peça uma minuta ou anexe documentos"), "Analise este caso");
+        await user.click(screen.getByRole("button", { name: "Enviar mensagem para a Sofia" }));
+
+        expect(streamChat).toHaveBeenCalledWith(expect.objectContaining({
+            messages: [{ role: "user", content: "Analise este caso" }],
+            signal: expect.any(AbortSignal),
+        }));
+        expect(await screen.findByText("Resposta do motor Mike.")).toBeInTheDocument();
     });
 
     it("mantém a navegação da prévia DZ23 e permite mostrar só o essencial", async () => {

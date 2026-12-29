@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     Bot,
     CheckCircle2,
@@ -20,7 +20,8 @@ import {
     X,
 } from "lucide-react";
 import Image from "next/image";
-import { createProject, getProjectDirectoryLevel, listProjects, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { createProject, getProjectDirectoryLevel, listProjects, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { readSseFrames } from "@/app/lib/sse";
 
 type LocalCase = { id: string; name: string };
 
@@ -98,6 +99,10 @@ export function DZ23ProgramShell() {
     const [casesLoading, setCasesLoading] = useState(true);
     const [casesError, setCasesError] = useState<string | null>(null);
     const [essentialOnly, setEssentialOnly] = useState(false);
+    const [assistantResponse, setAssistantResponse] = useState("");
+    const [assistantLoading, setAssistantLoading] = useState(false);
+    const [assistantError, setAssistantError] = useState<string | null>(null);
+    const assistantAbortRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -141,6 +146,42 @@ export function DZ23ProgramShell() {
         setCases((current) => [...current.filter((item) => item.id !== project.id), { id: project.id, name: project.name }]);
         setCaseStage("documentos");
         go("caso");
+    };
+
+    const sendToSofia = async () => {
+        const trimmed = message.trim();
+        if (!trimmed || assistantLoading) {
+            if (!trimmed) setAssistantError("Escreva uma mensagem antes de enviar.");
+            return;
+        }
+        assistantAbortRef.current?.abort();
+        const controller = new AbortController();
+        assistantAbortRef.current = controller;
+        setAssistantLoading(true);
+        setAssistantError(null);
+        setAssistantResponse("");
+        try {
+            const response = await streamChat({
+                messages: [{ role: "user", content: trimmed }],
+                signal: controller.signal,
+            });
+            if (!response.ok) throw new Error("Não foi possível iniciar a conversa com a Sofia.");
+            for await (const frame of readSseFrames(response, { signal: controller.signal })) {
+                const data = frame as { type?: string; text?: string; message?: string; safe_to_display?: boolean };
+                if (data.type === "content_delta" && typeof data.text === "string") {
+                    setAssistantResponse((current) => current + data.text);
+                } else if (data.type === "error") {
+                    setAssistantError(data.safe_to_display && data.message ? data.message : "A Sofia não conseguiu concluir esta resposta.");
+                }
+            }
+        } catch (error) {
+            if (!controller.signal.aborted) {
+                setAssistantError(error instanceof Error ? error.message : "A Sofia não conseguiu responder.");
+            }
+        } finally {
+            if (assistantAbortRef.current === controller) assistantAbortRef.current = null;
+            setAssistantLoading(false);
+        }
     };
 
     return (
@@ -218,7 +259,7 @@ export function DZ23ProgramShell() {
                 </header>
 
                 <section className="dz23-content" aria-live="polite">
-                    {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} caseCreated={caseCreated} />}
+                    {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} caseCreated={caseCreated} onSendMessage={() => void sendToSofia()} assistantResponse={assistantResponse} assistantLoading={assistantLoading} assistantError={assistantError} />}
                     {screen === "conversa" && <CatalogScreen screen={screen} />}
                     {screen === "casos" && <CasesScreen onNavigate={go} cases={cases} loading={casesLoading} error={casesError} onOpen={openCase} />}
                     {screen === "novo" && <NewCaseScreen onNavigate={go} onCreate={createCase} />}
@@ -236,7 +277,7 @@ export function DZ23ProgramShell() {
     );
 }
 
-function HomeScreen({ onNavigate, message, setMessage, caseCreated }: { onNavigate: (screen: Screen) => void; message: string; setMessage: (value: string) => void; caseCreated: boolean }) {
+function HomeScreen({ onNavigate, message, setMessage, caseCreated, onSendMessage, assistantResponse, assistantLoading, assistantError }: { onNavigate: (screen: Screen) => void; message: string; setMessage: (value: string) => void; caseCreated: boolean; onSendMessage: () => void; assistantResponse: string; assistantLoading: boolean; assistantError: string | null }) {
     const startRows = [
         ["Conectar a sua IA", "ChatGPT, Claude ou chave de API", "Conectar", () => onNavigate("ia")],
         ["Abrir um caso e anexar os autos", "De uma página até 20 mil", "Anexar", () => onNavigate("novo")],
@@ -248,8 +289,10 @@ function HomeScreen({ onNavigate, message, setMessage, caseCreated }: { onNaviga
             <div className="dz23-home-greeting"><Image src="/dz23-logo.png" alt="" width={48} height={48} priority /><h2 id="dz23-home-title">Olá. Vamos começar.</h2></div>
             <div className="dz23-home-compose">
                 <label className="dz23-field"><span className="sr-only">Mensagem para a Sofia</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Pergunte sobre um caso, peça uma minuta ou anexe documentos" rows={3} /></label>
-                <div className="dz23-compose-footer"><div className="dz23-actions"><button type="button" className="dz23-secondary" onClick={() => onNavigate("novo")}>＋ Anexar documentos</button><button type="button" className="dz23-secondary" onClick={() => setMessage("A Sofia usará o modo automático somente quando uma conexão autorizada estiver disponível.")}>Automático</button></div><button type="button" className="dz23-primary dz23-send-button" aria-label="Enviar mensagem para a Sofia" onClick={() => setMessage(message.trim() ? "Mensagem recebida. A Sofia aguardará a conexão autorizada para responder." : "Escreva uma mensagem antes de enviar.")}>→</button></div>
+                <div className="dz23-compose-footer"><div className="dz23-actions"><button type="button" className="dz23-secondary" onClick={() => onNavigate("novo")}>＋ Anexar documentos</button><button type="button" className="dz23-secondary" onClick={() => { if (!message) setMessage("Modo automático selecionado — a conexão autorizada será escolhida pelo servidor."); }}>Automático</button></div><button type="button" className="dz23-primary dz23-send-button" aria-label="Enviar mensagem para a Sofia" onClick={onSendMessage} disabled={assistantLoading} aria-busy={assistantLoading}>{assistantLoading ? "…" : "→"}</button></div>
             </div>
+            {assistantError && <p className="dz23-error" role="alert">{assistantError}</p>}
+            {assistantResponse && <div className="dz23-panel dz23-sofia-response" aria-live="polite"><strong>Sofia IA</strong><p>{assistantResponse}</p></div>}
             <p className="dz23-home-disclaimer">A IA pode errar. Confira as páginas citadas antes de usar.</p>
             <div className="dz23-quick-actions" aria-label="Ações rápidas">{[["Abrir caso novo", "novo"], ["Montar pedidos", "caso"], ["Escrever a peça", "estudio"], ["Conferir citações", "revisao"], ["Debater uma tese", "tribunal"], ["Comparar documentos", "biblioteca"]].map(([label, target]) => <button type="button" className="dz23-quick-chip" key={label} onClick={() => onNavigate(target as Screen)}>{label}</button>)}</div>
         </section>
