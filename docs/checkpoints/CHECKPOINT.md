@@ -1050,3 +1050,22 @@ reais completas `0/217`; demonstração separada `217/217`. Progresso estimado d
 meta “casca DZ23 + motor Mike”: `60%`; estimativa restante `3–6 dias úteis`,
 confiança baixa/média. Principal risco: a maior parte das telas internas ainda
 precisa ser migrada para a casca e homologada visualmente.
+
+## Checkpoint AP-19b — Sofia vinculada ao contexto do caso — 29/12/2026
+
+A etapa “Sofia do caso” deixou de ser um placeholder. Ao abrir um caso, a
+conversa envia `project_id` para o contrato real `streamChat`, mantém um
+`chat_id` próprio do caso e consome os deltas SSE. O shell não mistura a
+conversa global da Sofia com o contexto de outro processo.
+
+Arquivos alterados: `programa/frontend/src/app/components/dz23/DZ23ProgramShell.tsx`
+e `DZ23ProgramShell.test.tsx`. Evidências: teste focal 13/13 PASS; typecheck
+PASS; ESLint focal PASS; build Next PASS com 50 páginas; `git diff --check`
+PASS. Uma resposta contra backend autenticado real ainda não foi homologada.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `65%`; estimativa restante `3–6 dias úteis`,
+confiança baixa/média. Principal risco: inventário, provas, debate, peça e
+aprovação ainda precisam de contratos reais e homologação, e várias telas
+legadas continuam fora da casca canônica.

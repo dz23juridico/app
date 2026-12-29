@@ -50,6 +50,31 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText(/Nenhuma peça pronta existe neste caso/)).toBeInTheDocument();
     });
 
+    it("envia a conversa da Sofia com o escopo do caso no motor Mike", async () => {
+        const user = userEvent.setup();
+        streamChat.mockResolvedValue(new Response(null, { status: 200 }));
+        readSseFrames.mockImplementation(async function* () {
+            yield { type: "chat_id", chatId: "case-chat-1" };
+            yield { type: "content_delta", text: "Resposta vinculada ao caso." };
+        });
+        render(<DZ23ProgramShell />);
+
+        await user.click(screen.getByRole("button", { name: "Abrir caso novo" }));
+        await user.type(screen.getByPlaceholderText("Nome da cliente ou do cliente"), "Cliente");
+        await user.type(screen.getByPlaceholderText("Nome da parte contrária"), "Parte");
+        await user.selectOptions(screen.getByRole("combobox", { name: "Área do Direito" }), "Cível");
+        await user.click(screen.getByRole("button", { name: "Criar caso" }));
+        await user.click(screen.getByRole("tab", { name: "Sofia do caso" }));
+        await user.type(screen.getByPlaceholderText("Pergunte sobre os autos deste caso"), "Quais documentos devo conferir?");
+        await user.click(screen.getByRole("button", { name: "Enviar para a Sofia" }));
+
+        expect(streamChat).toHaveBeenCalledWith(expect.objectContaining({
+            project_id: "case-local-1",
+            messages: [{ role: "user", content: "Quais documentos devo conferir?" }],
+        }));
+        expect(await screen.findByText("Resposta vinculada ao caso.")).toBeInTheDocument();
+    });
+
     it("oferece busca, ajuda e tema sem inserir segredo ou chamar rede", async () => {
         const user = userEvent.setup();
         render(<DZ23ProgramShell />);

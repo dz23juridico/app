@@ -458,7 +458,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
             setNotice("Não foi possível enviar os arquivos. Nenhum documento foi considerado confirmado.");
         } finally { setUploading(false); }
     }
-    if (!hasCase) return <div className="dz23-empty-state"><FolderOpen size={28} /><h3>Nenhum caso selecionado</h3><p>Crie um caso antes de abrir os autos.</p></div>;
+    if (!hasCase || !caseId) return <div className="dz23-empty-state"><FolderOpen size={28} /><h3>Nenhum caso selecionado</h3><p>Crie um caso antes de abrir os autos.</p></div>;
     const documentRows = documents.map((document) => (
         <div className="dz23-document-row" key={document.id}>
             <FileText size={17} aria-hidden="true" />
@@ -478,7 +478,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
         return <InventorySummary stage={activeStage} onStageChange={onStageChange} documents={documents} loading={documentsLoading} error={documentsError} onRefresh={() => void refreshDocuments()} />;
     }
     if (activeStage === "provas") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Provas" description="Vincule cada afirmação a uma fonte dos autos. Esta casca não inventa provas nem conclusões." blocks={["Afirmações sem prova", "Matriz de provas", "Origem e estado de conferência"]} />;
-    if (activeStage === "sofia") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Sofia do caso" description="A Sofia organiza o contexto do caso, mas não substitui a análise nem a decisão do advogado." blocks={["Resumo do caso", "Perguntas em aberto", "Próximos passos"]} />;
+    if (activeStage === "sofia") return <CaseSofiaSurface stage={activeStage} onStageChange={onStageChange} caseId={caseId} />;
     if (activeStage === "angulos") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Ângulos" description="Compare perspectivas possíveis sem apresentar uma conclusão jurídica automática." blocks={["Fatos relevantes", "Teses a comparar", "Pontos de atenção"]} />;
     if (activeStage === "quadro") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Quadro" description="Organize pessoas, fatos, documentos e relações com origem rastreável." blocks={["Partes e relações", "Linha do tempo", "Itens para confirmar"]} />;
     if (activeStage === "debate") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Debate multi-IA" description="A Sala de Debate será habilitada quando houver autos, fontes e conexão autorizada de IA." blocks={["Defesa", "Crítico", "Avaliador", "Auditor"]} />;
@@ -502,6 +502,47 @@ function InventorySummary({ stage, onStageChange, documents, loading, error, onR
 
 function CaseStageSurface({ stage, onStageChange, title, description, status = "Aguardando motor jurídico", blocks }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; title: string; description: string; status?: string; blocks: string[] }) {
     return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · ANÁLISE</p><h2>{title}</h2><p>{description}</p></div><span className="dz23-planning">{status}</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{blocks.map((block) => <div className="dz23-stage-block" key={block}><strong>{block}</strong><span>Será exibido após a validação dos autos e das fontes.</span></div>)}<p className="dz23-notice">Nenhuma informação jurídica foi inventada nesta tela. A intervenção e a decisão continuam humanas.</p></div></div>;
+}
+
+function CaseSofiaSurface({ stage, onStageChange, caseId }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; caseId: string }) {
+    const [message, setMessage] = useState("");
+    const [responseText, setResponseText] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [chatId, setChatId] = useState<string | null>(null);
+    const abortRef = useRef<AbortController | null>(null);
+    useEffect(() => () => abortRef.current?.abort(), []);
+
+    async function send() {
+        const trimmed = message.trim();
+        if (!trimmed || busy) {
+            if (!trimmed) setError("Escreva uma pergunta para a Sofia do caso.");
+            return;
+        }
+        abortRef.current?.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
+        setBusy(true);
+        setError(null);
+        setResponseText("");
+        try {
+            const response = await streamChat({ project_id: caseId, chat_id: chatId ?? undefined, messages: [{ role: "user", content: trimmed }], signal: controller.signal });
+            if (!response.ok) throw new Error("Não foi possível iniciar a conversa deste caso.");
+            for await (const frame of readSseFrames(response, { signal: controller.signal })) {
+                const data = frame as { type?: string; chatId?: string; text?: string; message?: string; safe_to_display?: boolean };
+                if (data.type === "chat_id" && typeof data.chatId === "string") setChatId(data.chatId);
+                else if (data.type === "content_delta" && typeof data.text === "string") setResponseText((current) => current + data.text);
+                else if (data.type === "error") setError(data.safe_to_display && data.message ? data.message : "A Sofia não conseguiu concluir esta resposta.");
+            }
+        } catch (caught) {
+            if (!controller.signal.aborted) setError(caught instanceof Error ? caught.message : "A Sofia não conseguiu responder.");
+        } finally {
+            if (abortRef.current === controller) abortRef.current = null;
+            setBusy(false);
+        }
+    }
+
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · SOFIA IA</p><h2>Sofia do caso</h2><p>A conversa usa o contexto autorizado deste caso. A Sofia organiza; o advogado confere e decide.</p></div><span className="dz23-planning">Revisão humana</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-conversation-panel"><label className="dz23-field"><span>Pergunta para a Sofia do caso</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Pergunte sobre os autos deste caso" rows={5} /></label><div className="dz23-actions"><button type="button" className="dz23-primary" onClick={() => void send()} disabled={busy} aria-busy={busy}>{busy ? "Consultando…" : "Enviar para a Sofia"}</button></div>{error && <p className="dz23-error" role="alert">{error}</p>}{responseText ? <div className="dz23-sofia-response" aria-live="polite"><strong>Sofia IA · Caso</strong><p>{responseText}</p></div> : <p className="dz23-muted">A resposta ficará vinculada a este caso depois que o motor responder.</p>}</div></div>;
 }
 
 function ConnectAiScreen() { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CONEXÕES</p><h2>Conectar minha IA</h2><p>O motor Mike já possui o gerenciamento seguro de provedores. OAuth direto para contas de modelos só será mostrado depois de existir contrato e homologação correspondentes.</p></div><a className="dz23-primary" href="/settings/byok">Abrir conexões do motor</a></div><div className="dz23-ai-grid">{[{ name: "ChatGPT / OpenAI", provider: "OpenAI" }, { name: "Claude", provider: "Anthropic" }, { name: "OpenRouter", provider: "OpenRouter" }].map(({ name, provider }) => <div className="dz23-panel" key={name}><div className="dz23-card-heading"><div className="dz23-icon-tile"><Bot size={19} /></div><h3>{name}</h3></div><p>{provider}: configuração da conexão é feita na área segura do motor Mike, sem expor a chave nesta casca.</p><span className="dz23-planning">Gerenciar no motor</span><a className="dz23-secondary" href="/settings/byok">Gerenciar conexão</a></div>)}</div><div className="dz23-notice"><ShieldCheck size={18} aria-hidden="true" /><span>O programa nunca pede sua senha da conta da IA nem exibe uma chave guardada. Nenhum OAuth indisponível é anunciado como operacional.</span></div></div>; }
