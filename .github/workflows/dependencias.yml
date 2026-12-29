@@ -45,8 +45,6 @@ jobs:
             dir: programa
           - workspace: backend
             dir: programa/backend
-          - workspace: demo
-            dir: programa/demo
           - workspace: desktop
             dir: programa/desktop
           - workspace: frontend
