@@ -51,23 +51,25 @@ jobs:
       - name: Prepare pinned Windows native services
         shell: powershell
         run: |
-          $prepared = Join-Path $env:RUNNER_TEMP 'dz23-prepared-services'
+          $build = Join-Path $env:GITHUB_WORKSPACE 'build'
+          New-Item -ItemType Directory -Path $build -Force | Out-Null
+          $prepared = Join-Path $build 'dz23-prepared-services'
           $cache = Join-Path $env:RUNNER_TEMP 'dz23-service-cache'
           python -B programa/desktop/scripts/dz23/prepare-windows-services.py --destination $prepared --cache $cache
 
       - name: Build pinned GoTrue for Windows
         shell: powershell
         run: |
-          $prepared = Join-Path $env:RUNNER_TEMP 'dz23-prepared-services'
+          $prepared = Join-Path $env:GITHUB_WORKSPACE 'build/dz23-prepared-services'
           $cache = Join-Path $env:RUNNER_TEMP 'dz23-service-cache'
-          $auth = Join-Path $env:RUNNER_TEMP 'dz23-gotrue-windows'
+          $auth = Join-Path $env:GITHUB_WORKSPACE 'build/dz23-gotrue-windows'
           powershell -NoProfile -ExecutionPolicy Bypass -File programa/desktop/scripts/dz23/build-windows-auth.ps1 -Prepared $prepared -Cache $cache -Destination $auth
 
       - name: Stage Windows native services
         shell: powershell
         run: |
-          $prepared = Join-Path $env:RUNNER_TEMP 'dz23-prepared-services'
-          $auth = Join-Path $env:RUNNER_TEMP 'dz23-gotrue-windows'
+          $prepared = Join-Path $env:GITHUB_WORKSPACE 'build/dz23-prepared-services'
+          $auth = Join-Path $env:GITHUB_WORKSPACE 'build/dz23-gotrue-windows'
           $stack = Join-Path $env:GITHUB_WORKSPACE 'programa/desktop/local-stack'
           powershell -NoProfile -ExecutionPolicy Bypass -File programa/desktop/scripts/dz23/stage-windows-services.ps1 -Prepared $prepared -Auth $auth -Destination $stack
           node programa/desktop/scripts/fetch-windows-service-notices.mjs (Join-Path $stack 'bin/notices')
