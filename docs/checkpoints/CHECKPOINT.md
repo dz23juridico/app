@@ -1301,6 +1301,23 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — isolamento ao trocar de caso — 29/12/2026
+
+A casca agora remonta `CaseFlow` quando o `caseId` muda e inicia o novo caso em
+estado de carregamento, evitando que autos, versões, erros ou download do caso
+anterior permaneçam visíveis enquanto o diretório autorizado do novo caso é
+consultado. O teste troca entre dois casos sintéticos e confirma que o arquivo
+do primeiro não permanece na tela. Evidências locais: teste focal `28/28 PASS`;
+typecheck `PASS`; lint focal `PASS` após corrigir a primeira implementação;
+build Next `PASS` com 50 páginas; `git diff --check` pendente até o commit.
+Revisão independente e homologação autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — estados de carregamento em Ângulos — 29/12/2026
 
 A tela Ângulos agora diferencia carregamento, erro e vazio das revisões

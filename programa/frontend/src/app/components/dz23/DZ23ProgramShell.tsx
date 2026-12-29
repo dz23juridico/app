@@ -323,7 +323,7 @@ export function DZ23ProgramShell() {
                     {screen === "casos" && <CasesScreen onNavigate={go} cases={cases} loading={casesLoading} error={casesError} onOpen={openCase} />}
                     {screen === "novo" && <NewCaseScreen onNavigate={go} onCreate={createCase} />}
                     {(["biblioteca", "tabela", "estudio", "roteiros", "aprovacoes", "pronta", "escritorio", "tribunal", "areas", "contratos", "revisao"] as CatalogScreenId[]).includes(screen as CatalogScreenId) && <CatalogScreen screen={screen as CatalogScreenId} />}
-                    {screen === "caso" && <CaseFlow stage={caseStage} onStageChange={setCaseStage} hasCase={caseCreated} caseId={caseId} />}
+                    {screen === "caso" && <CaseFlow key={caseId ?? "nenhum-caso"} stage={caseStage} onStageChange={setCaseStage} hasCase={caseCreated} caseId={caseId} />}
                     {screen === "ia" && <ConnectAiScreen />}
                     {screen === "config" && <ConfigScreen onNavigate={go} />}
                 </section>
@@ -461,7 +461,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     const [versionsError, setVersionsError] = useState<string | null>(null);
     const [downloadState, setDownloadState] = useState<{ documentId: string | null; error: string | null }>({ documentId: null, error: null });
     const [tabularState, setTabularState] = useState<{ caseId: string; reviews: Array<{ id: string; title: string | null; is_running?: boolean; is_complete?: boolean; updated_at: string }>; error: string | null }>({ caseId: "", reviews: [], error: null });
-    const [documentsLoading, setDocumentsLoading] = useState(false);
+    const [documentsLoading, setDocumentsLoading] = useState(Boolean(caseId));
     const [documentsError, setDocumentsError] = useState<string | null>(null);
     const [peopleState, setPeopleState] = useState<{ caseId: string; data: Awaited<ReturnType<typeof getProjectPeople>> | null; error: string | null }>({ caseId: "", data: null, error: null });
     const [memoryState, setMemoryState] = useState<{ caseId: string; data: Awaited<ReturnType<typeof getProjectMemory>> | null; error: string | null }>({ caseId: "", data: null, error: null });
@@ -512,6 +512,9 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
             })
             .catch(() => {
                 if (active) setDocumentsError("Não foi possível carregar os documentos deste caso.");
+            })
+            .finally(() => {
+                if (active) setDocumentsLoading(false);
             });
         return () => { active = false; };
     }, [caseId]);

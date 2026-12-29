@@ -315,6 +315,29 @@ describe("DZ23ProgramShell", () => {
         expect(listProjects).toHaveBeenCalledTimes(1);
     });
 
+    it("limpa os autos anteriores antes de abrir outro caso", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([
+            { id: "case-a", name: "Caso A" },
+            { id: "case-b", name: "Caso B" },
+        ]);
+        getProjectDirectoryLevel.mockImplementation(async (projectId: string) => ({
+            documents: [{ id: `${projectId}-doc`, filename: `${projectId}.pdf`, status: "ready", page_count: 1, textless_page_count: 0, file_type: "pdf" }],
+            folders: [],
+            documentsHasMore: false,
+        }));
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getAllByRole("button", { name: "Abrir caso" })[0]);
+        expect(await screen.findByText("case-a.pdf")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Casos" }));
+        await user.click(screen.getAllByRole("button", { name: "Abrir caso" })[1]);
+
+        expect(await screen.findByText("case-b.pdf")).toBeInTheDocument();
+        expect(screen.queryByText("case-a.pdf")).not.toBeInTheDocument();
+    });
+
     it("exibe os documentos devolvidos pelo diretório autorizado do caso", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-doc-1", name: "Caso com documento" }]);
