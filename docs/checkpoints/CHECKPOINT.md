@@ -385,3 +385,28 @@ calcular dias restantes de forma confiável enquanto a homologação local, o
 corpus jurídico, o indexador e o motor jurídico permanecerem abertos. Risco
 principal: o instalador precisa ser aberto e exercitado em Windows pelo
 proprietário antes de qualquer afirmação de release.
+## Checkpoint AP-20 — baseline inicial da LOC-0 — 30/12/2026
+
+Foi criado o coletor `programa/desktop/scripts/dz23/loc0-probe.mjs`, com o
+módulo testável `src/local/capacity.js`. Ele registra plataforma, versão do
+sistema, arquitetura, CPUs, memória, tamanho da aplicação, presença dos
+componentes locais e espaço do volume do diretório de dados. A saída pode ser
+salva atomicamente em JSON. Diretório de dados inexistente não causa falha nem
+é criado artificialmente: o probe mede o volume ancestral e informa
+`dataDirExists: false`.
+
+Evidências no worktree: `node --check` dos dois módulos PASS; suíte desktop
+`npm.cmd test --prefix programa/desktop` PASS (`100 passed`, `0 failed`, `5
+skips previstos`); `npm.cmd run audit:terms --prefix programa/desktop` PASS;
+`git diff --check` PASS; `npm.cmd run loc0:probe --prefix programa/desktop`
+PASS no Windows atual, registrando `win32`, `x64`, 6 CPUs, 68.549.345.280 bytes
+de memória total, 191.375.953.920 bytes disponíveis em disco e
+`limitStatus: "NOT_DEFINED"`.
+
+O ADR [ADR-023](../adr/ADR-023-loc0-capacidade-e-maquina.md) deixa explícito
+que isso é somente baseline bruto. A prova exigida pela LOC-0 — 1.000, 5.000 e
+20.000 páginas sintéticas, três repetições, workers, p95, memória, disco e
+falhas por página em Windows limpo — continua `NOT_TESTED` e depende de
+máquinas/corpus aprovados. Não foi inventado um requisito de memória, disco ou
+desempenho. Estado: IMPLEMENTED/LOCAL_VERIFIED para o coletor; AP-20 e G-APP-2
+continuam abertos.
