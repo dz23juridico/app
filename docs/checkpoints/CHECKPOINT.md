@@ -656,3 +656,31 @@ Estado: `IMPLEMENTED/LOCAL_VERIFIED`; falta CI e revisão independente para
 `CI_VERIFIED`. O acervo local de leis permanece preparado no programa, mas o
 repositório fixado ainda está em `license-only`; portanto não há corpus
 consultável até o dono publicar leis e atualizar commit/SHA com conteúdo real.
+
+## Checkpoint AP-33 — aceite explícito de lacunas do inventário — 30/12/2026
+
+A auditoria comparou o endpoint de inventário com §12.3 e encontrou que
+`falhou`/`ilegivel` eram contados automaticamente. A correção criou a migração
+`015_f2_10_inventory_acceptance`, com tabela `f209_inventory_acceptances`, RLS,
+unicidade por documento/página, vínculo tenant-scoped com caso e trigger que
+recusa aceite apontando para outro caso. A página `retirada por sigilo` passou a
+ser um estado explícito. O endpoint só conta páginas falhas, ilegíveis ou
+retiradas quando existe aceite; páginas `pronta` continuam contabilizadas sem
+aceite. A escrita de aceite por rota da API não foi inventada: permanece
+reservada à AP-23, que fornecerá o step-up MFA real.
+
+Arquivos: `apps/api/migrations/015_f2_10_inventory_acceptance.up.sql`,
+`015_f2_10_inventory_acceptance.down.sql`, `apps/api/src/dz23_api/inventory.py`
+e `apps/api/tests/integration/test_f2_01_inventory_api.py`.
+
+Evidências locais: testes direcionados `13/13 PASS`; Ruff e formatação PASS;
+Plano `8/8 PASS`; Matrizes `7/7 PASS`; testes do acervo de leis `10/10 PASS`;
+`git diff --check` PASS. O primeiro CI `52603205072` falhou por falta da
+chave composta `(tenant_id, id)` usada pela FK da página; o commit `98280b7`
+adicionou a chave de modo idempotente. O CI corrigido
+[52603546495](https://github.com/dz23juridico/app/actions/runs/52603546495)
+ficou verde, incluindo PostgreSQL RLS (`128 passed`).
+
+Estado: `IMPLEMENTED/CI_VERIFIED` no escopo da contagem de inventário e da
+migração. A AP-33 completa ainda depende dos limites de capacidade de RQ-17,
+dos cenários completos de RQ-20 e da escrita de aceite com MFA da AP-23.
