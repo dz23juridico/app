@@ -607,3 +607,22 @@ escopo futuro da AP-30b o limite de tentativas e dead-letter; isso não foi
 promovido artificialmente nesta fatia. Estado: `IMPLEMENTED/CI_VERIFIED` no
 escopo da AP-30a; AP-30b, teste de integração local com PostgreSQL e o portão
 G-APP-2 continuam abertos.
+## Checkpoint AP-31 — contrato seguro do OCR local — 30/12/2026
+
+O adapter `apps/api/src/dz23_api/ocr.py` já executava o Tesseract com caminho
+absoluto, `shell=False`, timeout, limite de saída e parsing TSV. A AP-31 recebeu
+testes explícitos para esses contratos: rejeição de binário relativo, argumentos
+sem shell, timeout encaminhado, parsing de confiança e recusa de saída acima do
+limite. O comportamento de baixa confiança continua marcado como `ilegível` no
+processamento de página; não é promovido a leitura automática.
+
+Evidências locais no SHA `beffb3c`: Ruff PASS; recorte OCR/processamento/fila
+`7/7 PASS`; suíte de testes da API coletada sem falhas, com integrações
+PostgreSQL `skip` neste ambiente por falta de `DZ23_TEST_DATABASE_URL`; `git
+diff --check` PASS. CI [Backend gates run 52600977352](https://github.com/dz23juridico/app/actions/runs/52600977352)
+PASS, incluindo os testes unitários no runner Linux.
+
+Estado: `IMPLEMENTED/CI_VERIFIED` para o contrato e os testes do adapter.
+Ainda não fecha AP-31 nem G-APP-2: falta executar Tesseract real no Windows
+limpo, comprovar o OCR em página escaneada em português e integrar a medição
+LOC-0. A revisão jurídica e os limiares de aceite permanecem os do plano.
