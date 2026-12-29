@@ -44,10 +44,11 @@ def test_tesseract_invocation_is_bounded_and_does_not_use_shell(tmp_path, monkey
 
     monkeypatch.setattr(ocr.subprocess, "run", fake_run)
 
-    result = TesseractOcrEngine("C:/tools/tesseract.exe", timeout_seconds=7).recognize(image)
+    binary = str(tmp_path / "tesseract.exe")
+    result = TesseractOcrEngine(binary, timeout_seconds=7).recognize(image)
 
     assert result.text == "lei"
-    assert calls[0][0] == ["C:/tools/tesseract.exe", str(image), "stdout", "--psm", "3", "tsv"]
+    assert calls[0][0] == [binary, str(image), "stdout", "--psm", "3", "tsv"]
     assert calls[0][1]["shell"] is False
     assert calls[0][1]["timeout"] == 7
     assert calls[0][1]["cwd"] == image.parent
@@ -63,4 +64,4 @@ def test_tesseract_rejects_output_above_limit(tmp_path, monkeypatch):
     )
 
     with pytest.raises(OcrUnavailable, match="limite configurado"):
-        TesseractOcrEngine("C:/tools/tesseract.exe", max_output_bytes=4).recognize(image)
+        TesseractOcrEngine(str(tmp_path / "tesseract.exe"), max_output_bytes=4).recognize(image)
