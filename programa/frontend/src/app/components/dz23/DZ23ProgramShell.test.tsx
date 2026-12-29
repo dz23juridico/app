@@ -437,6 +437,23 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText(/não inventa uma sala de debate/i)).toBeInTheDocument();
     });
 
+    it("reúne materiais reais nos ângulos sem criar conclusão jurídica", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-angles-1", name: "Caso para comparar" }]);
+        listProjectChats.mockResolvedValue([{ id: "chat-angle-1", title: "Conversas do caso", updated_at: "2026-12-06T00:00:00Z" }]);
+        listTabularReviews.mockResolvedValue([{ id: "review-angle-1", title: "Quadro comparativo", is_complete: true, updated_at: "2026-12-06T00:00:00Z" }]);
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("tab", { name: "Ângulos" }));
+
+        expect(await screen.findByRole("heading", { name: "Materiais para análise" })).toBeInTheDocument();
+        expect(screen.getByText("Conversas do caso")).toBeInTheDocument();
+        expect(screen.getByText("Quadro comparativo")).toBeInTheDocument();
+        expect(screen.getByText(/não escolhe tese nem apresenta conclusão automática/i)).toBeInTheDocument();
+    });
+
     it("atualiza os estados dos autos pelo contrato de status do Mike", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-status-1", name: "Caso com status" }]);

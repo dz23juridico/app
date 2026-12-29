@@ -39,3 +39,4 @@
 | AP-19b conversas persistidas no Debate | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Reutilização de `listProjectChats` do Mike; sem novo provedor, dado real ou segredo. |
 | AP-19b atualização dos estados dos autos | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Reutilização de `getDocumentStatuses` do Mike; sem novo provedor, dado real ou segredo. |
 | AP-19b fontes citadas para conferência | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Reutilização de `listProjectChats` e `getChat` do Mike; sem novo provedor, dado real ou segredo. |
+| AP-19b materiais reais para Ângulos | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Reutilização de conversas e revisões tabulares do Mike; sem novo provedor, dado real ou segredo. |

@@ -1282,3 +1282,21 @@ reais completas `0/217`; demonstração separada `217/217`. Progresso estimado d
 meta “casca DZ23 + motor Mike”: `89%`; estimativa restante `2–5 dias úteis`,
 confiança baixa/média. Principal risco: provas estruturadas, debate, peça,
 citações validadas e aprovação humana continuam sem fluxo de domínio completo.
+
+## Checkpoint AP-19b — materiais reais para Ângulos — 29/12/2026
+
+A etapa Ângulos deixou de exibir blocos genéricos: agora reúne conversas
+persistidas e revisões tabulares já vinculadas ao caso, usando somente
+`listProjectChats(caseId)` e o catálogo real de revisões carregado pelo shell.
+Os links abrem os materiais autorizados do Mike; a interface informa que eles
+não são prova confirmada nem conclusão jurídica. Pedidos, Peça e Aprovações
+continuam sem implementação de domínio porque não foi encontrado contrato real
+correspondente no Mike. Evidências locais: teste focal `26/26 PASS`; typecheck
+`PASS`; lint focal `PASS`; build Next `PASS` com 50 páginas; `git diff --check`
+`PASS`. Revisão independente e homologação autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.

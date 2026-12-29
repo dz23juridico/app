@@ -610,7 +610,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     }
     if (activeStage === "provas") return <CaseEvidenceSurface stage={activeStage} onStageChange={onStageChange} caseId={caseId} />;
     if (activeStage === "sofia") return <CaseSofiaSurface stage={activeStage} onStageChange={onStageChange} caseId={caseId} />;
-    if (activeStage === "angulos") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Ângulos" description="Compare perspectivas possíveis sem apresentar uma conclusão jurídica automática." blocks={["Fatos relevantes", "Teses a comparar", "Pontos de atenção"]} />;
+    if (activeStage === "angulos") return <CaseAnglesSurface stage={activeStage} onStageChange={onStageChange} caseId={caseId} reviews={tabularState.caseId === caseId ? tabularState.reviews : []} />;
     if (activeStage === "quadro") return <CasePeopleSurface stage={activeStage} onStageChange={onStageChange} people={peopleState.caseId === caseId ? peopleState.data : null} loading={Boolean(caseId && peopleState.caseId !== caseId)} error={peopleState.caseId === caseId ? peopleState.error : null} />;
     if (activeStage === "debate") return <CaseDebateSurface stage={activeStage} onStageChange={onStageChange} caseId={caseId} />;
     if (activeStage === "pedidos") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Pedidos" description="Organize pedidos somente depois de relacioná-los aos fatos e às evidências confirmadas." blocks={["Pedidos identificados", "Evidências relacionadas", "Pontos para revisão"]} />;
@@ -649,6 +649,21 @@ function CaseDebateSurface({ stage, onStageChange, caseId }: { stage: CaseStage;
     const chats = chatState.caseId === caseId ? chatState.chats : [];
     const error = chatState.caseId === caseId ? chatState.error : null;
     return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · DEBATE</p><h2>Debate multi-IA</h2><p>Conversas persistidas deste caso, retornadas pelo motor Mike. Papéis, argumentos e referências só aparecem quando o contrato os fornecer.</p></div><span className="dz23-planning">Conversas do motor</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando conversas…</p>}{error && <p className="dz23-error" role="alert">{error}</p>}{!loading && !error && chats.length === 0 && <p className="dz23-muted">Nenhuma conversa persistida foi encontrada neste caso.</p>}{chats.map((chat) => <div className="dz23-stage-block" key={chat.id}><strong>{chat.title || "Conversa sem título"}</strong><span>{chat.updated_at ? `Atualizada em ${new Date(chat.updated_at).toLocaleDateString("pt-BR")}` : "Data não informada"}</span><a className="dz23-link-button" href={`/assistant/chat/${encodeURIComponent(chat.id)}`}>Abrir conversa</a></div>)}<p className="dz23-notice">Esta etapa não inventa uma sala de debate, argumentos ou citações. A aprovação e a decisão permanecem humanas.</p></div></div>;
+}
+
+function CaseAnglesSurface({ stage, onStageChange, caseId, reviews }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; caseId: string; reviews: Array<{ id: string; title: string | null; is_running?: boolean; is_complete?: boolean; updated_at: string }> }) {
+    const [chatState, setChatState] = useState<{ caseId: string; chats: Array<{ id: string; title?: string | null; updated_at?: string | null }>; error: string | null }>({ caseId: "", chats: [], error: null });
+    useEffect(() => {
+        let active = true;
+        listProjectChats(caseId)
+            .then((result) => { if (active) setChatState({ caseId, chats: result.map((chat) => ({ id: chat.id, title: chat.title, updated_at: chat.updated_at })), error: null }); })
+            .catch(() => { if (active) setChatState({ caseId, chats: [], error: "Não foi possível carregar os materiais autorizados deste caso." }); });
+        return () => { active = false; };
+    }, [caseId]);
+    const loading = chatState.caseId !== caseId;
+    const chats = chatState.caseId === caseId ? chatState.chats : [];
+    const error = chatState.caseId === caseId ? chatState.error : null;
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · ÂNGULOS</p><h2>Materiais para análise</h2><p>Reúna conversas e revisões já existentes para comparar perspectivas. O programa não escolhe tese nem apresenta conclusão automática.</p></div><span className="dz23-planning">Leitura controlada</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando materiais…</p>}{error && <p className="dz23-error" role="alert">{error}</p>}{!loading && !error && chats.length === 0 && reviews.length === 0 && <p className="dz23-muted">Nenhum material persistido foi encontrado neste caso.</p>}{chats.map((chat) => <div className="dz23-stage-block" key={`chat-${chat.id}`}><strong>{chat.title || "Conversa sem título"}</strong><span>Conversa persistida{chat.updated_at ? ` · atualizada em ${new Date(chat.updated_at).toLocaleDateString("pt-BR")}` : ""}</span><a className="dz23-link-button" href={`/assistant/chat/${encodeURIComponent(chat.id)}`}>Abrir material</a></div>)}{reviews.map((review) => <div className="dz23-stage-block" key={`review-${review.id}`}><strong>{review.title || "Revisão tabular sem título"}</strong><span>Revisão {review.is_running ? "em execução" : review.is_complete ? "concluída" : "aguardando dados"}</span><a className="dz23-link-button" href={`/tabular-reviews/${encodeURIComponent(review.id)}`}>Abrir revisão</a></div>)}<p className="dz23-notice">Conversas e revisões são materiais de trabalho, não prova confirmada nem orientação jurídica. A comparação e a decisão continuam sob responsabilidade humana.</p></div></div>;
 }
 
 function CaseEvidenceSurface({ stage, onStageChange, caseId }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; caseId: string }) {
