@@ -282,7 +282,7 @@ export function DZ23ProgramShell() {
 
                 <section className="dz23-content" aria-live="polite">
                     {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} caseCreated={caseCreated} onSendMessage={() => void sendToSofia()} assistantResponse={assistantResponse} assistantLoading={assistantLoading} assistantError={assistantError} />}
-                    {screen === "conversa" && <CatalogScreen screen={screen} />}
+                    {screen === "conversa" && <SofiaConversationScreen message={message} setMessage={setMessage} onSendMessage={() => void sendToSofia()} assistantResponse={assistantResponse} assistantLoading={assistantLoading} assistantError={assistantError} />}
                     {screen === "casos" && <CasesScreen onNavigate={go} cases={cases} loading={casesLoading} error={casesError} onOpen={openCase} />}
                     {screen === "novo" && <NewCaseScreen onNavigate={go} onCreate={createCase} />}
                     {(["biblioteca", "tabela", "estudio", "roteiros", "aprovacoes", "pronta", "escritorio", "tribunal", "areas", "contratos", "revisao"] as CatalogScreenId[]).includes(screen as CatalogScreenId) && <CatalogScreen screen={screen as CatalogScreenId} />}
@@ -340,6 +340,10 @@ const catalogContent: Record<CatalogScreenId, { kicker: string; description: str
     contratos: { kicker: "CONSULTIVO", description: "Organize contratos e pareceres com premissas, versões e posições contrárias.", blocks: ["Contratos", "Pareceres", "Comparação de versões"] },
     revisao: { kicker: "REVISÃO", description: "Compare documentos autorizados em tabela, preservando a origem de cada informação.", blocks: ["Pergunta comum", "Documentos selecionados", "Resultados para conferir"] },
 };
+
+function SofiaConversationScreen({ message, setMessage, onSendMessage, assistantResponse, assistantLoading, assistantError }: { message: string; setMessage: (value: string) => void; onSendMessage: () => void; assistantResponse: string; assistantLoading: boolean; assistantError: string | null }) {
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">SOFIA IA</p><h2>Conversa</h2><p>Continue a conversa persistida com o motor Mike. A resposta depende da conexão autorizada e deve ser revisada.</p></div><span className="dz23-planning">Revisão humana</span></div><div className="dz23-panel dz23-conversation-panel"><label className="dz23-field"><span>Mensagem para a Sofia</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Pergunte sobre um caso ou peça o próximo passo" rows={6} /></label><div className="dz23-actions"><button type="button" className="dz23-primary" onClick={onSendMessage} disabled={assistantLoading} aria-busy={assistantLoading}>{assistantLoading ? "Consultando…" : "Enviar para a Sofia"}</button></div>{assistantError && <p className="dz23-error" role="alert">{assistantError}</p>}{assistantResponse ? <div className="dz23-sofia-response" aria-live="polite"><strong>Resposta da Sofia</strong><p>{assistantResponse}</p></div> : <p className="dz23-muted">A conversa será exibida aqui depois que o motor responder.</p>}</div></div>;
+}
 
 const officeSections = [
     ["prazos", "Prazos", ["Prazos confirmados", "Sugestões para revisar", "Calendário do caso"]],

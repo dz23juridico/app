@@ -144,6 +144,19 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByRole("button", { name: "Mostrar tudo" })).toHaveAttribute("aria-pressed", "true");
     });
 
+    it("abre a conversa real da Sofia pela busca da casca", async () => {
+        const user = userEvent.setup();
+        render(<DZ23ProgramShell />);
+
+        await user.click(screen.getByRole("button", { name: "Buscar em tudo" }));
+        await user.type(screen.getByPlaceholderText("Digite uma tela ou ação"), "Conversa");
+        await user.click(screen.getByRole("button", { name: "Conversa" }));
+
+        expect(screen.getByRole("heading", { name: "Conversa", level: 2 })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Enviar para a Sofia" })).toBeInTheDocument();
+        expect(screen.getByText(/motor Mike/)).toBeInTheDocument();
+    });
+
     it("expõe os grupos principais da casca oficial sem declarar módulos indisponíveis como ativos", async () => {
         const user = userEvent.setup();
         render(<DZ23ProgramShell />);

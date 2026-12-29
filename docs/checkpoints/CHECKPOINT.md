@@ -992,3 +992,22 @@ reais completas `0/217`; demonstração separada `217/217`. Progresso estimado d
 meta específica “casca DZ23 + motor Mike”: `45%`; estimativa restante `3–6 dias
 úteis`, confiança baixa/média. CI do commit ainda será iniciado após o push;
 revisão multiagente está em execução e não foi usada como aprovação.
+
+## Checkpoint AP-19b — tela Conversa ligada à Sofia — 29/12/2026
+
+A entrada “Conversa” deixou de ser um catálogo estático. Pela busca da casca,
+ela abre uma superfície de conversa real que reutiliza o `chat_id`, chama
+`streamChat` e exibe os deltas SSE e os estados de erro/carregamento. A tela
+mantém o aviso de revisão humana e não apresenta conteúdo jurídico inventado.
+
+Arquivos alterados: `programa/frontend/src/app/components/dz23/DZ23ProgramShell.tsx`
+e `DZ23ProgramShell.test.tsx`. Evidências: teste focal 11/11 PASS; typecheck
+PASS; ESLint focal PASS; build Next PASS com 50 páginas; `git diff --check`
+PASS. A integração ainda não foi homologada contra backend autenticado real.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `50%`; estimativa restante `3–6 dias úteis`,
+confiança baixa/média. Risco principal: as demais telas jurídicas e de
+escritório ainda são estados de planejamento e a casca legada continua presente
+fora de `/dz23-program`.
