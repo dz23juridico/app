@@ -338,6 +338,19 @@ describe("DZ23ProgramShell", () => {
         expect(screen.queryByText("case-a.pdf")).not.toBeInTheDocument();
     });
 
+    it("expõe o carregamento dos autos para tecnologia assistiva", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-loading-1", name: "Caso carregando" }]);
+        getProjectDirectoryLevel.mockImplementation(() => new Promise(() => undefined));
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+
+        expect(screen.getByText("Carregando documentos…")).toBeInTheDocument();
+        expect(document.querySelector(".dz23-case-panel")).toHaveAttribute("aria-busy", "true");
+    });
+
     it("exibe os documentos devolvidos pelo diretório autorizado do caso", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-doc-1", name: "Caso com documento" }]);

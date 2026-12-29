@@ -1301,6 +1301,22 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — acessibilidade do carregamento dos autos — 29/12/2026
+
+O painel do caso agora expõe `aria-busy` enquanto o diretório autorizado dos
+autos está sendo consultado. O estado visual “Carregando documentos…” e o
+estado sem conteúdo permanecem separados, permitindo que leitores de tela
+identifiquem que a consulta ainda não terminou. Evidências locais: teste focal
+`29/29 PASS`; typecheck `PASS`; lint focal `PASS`; build Next `PASS` com 50
+páginas; `git diff --check` pendente até o commit. Revisão independente e
+homologação autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — isolamento ao trocar de caso — 29/12/2026
 
 A casca agora remonta `CaseFlow` quando o `caseId` muda e inicia o novo caso em
