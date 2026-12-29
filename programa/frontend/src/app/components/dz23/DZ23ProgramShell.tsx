@@ -208,12 +208,11 @@ export function DZ23ProgramShell() {
             <main className="dz23-main">
                 <header className="dz23-header">
                     <div>
-                        <p className="dz23-kicker">DZ23 JURÍDICO.IA</p>
                         <h1>{help[screen].title}</h1>
                     </div>
                     <div className="dz23-header-actions">
-                        <button type="button" className="dz23-icon-button" onClick={() => setSearchOpen(true)} aria-label="Buscar" title="Buscar (Ctrl K)"><Search size={18} /></button>
-                        <button type="button" className="dz23-icon-button" onClick={() => setHelpOpen(true)} aria-label="Como usar esta tela" title="Como usar esta tela"><CircleHelp size={18} /></button>
+                        <button type="button" className="dz23-header-text-button" onClick={() => setHelpOpen(true)}><CircleHelp size={17} aria-hidden="true" /> Como usar esta tela</button>
+                        <button type="button" className="dz23-header-text-button" onClick={() => setSearchOpen(true)} aria-label="Buscar" title="Buscar (Ctrl K)"><Search size={17} aria-hidden="true" /> Buscar</button>
                         <button type="button" className="dz23-icon-button" onClick={() => setDark((value) => !value)} aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title="Trocar tema">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
                     </div>
                 </header>

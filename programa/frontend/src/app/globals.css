@@ -705,6 +705,8 @@
 /* DZ23 home surface: mirrors the official preview while keeping all actions
    backed by the real Mike contracts or an explicit planning state. */
 .dz23-home-grid { grid-template-columns: minmax(0, 1fr); max-width: 800px; margin: 0 auto; gap: 22px; }
+.dz23-header-text-button { min-height: 38px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--dz23-line); border-radius: 9px; padding: 0 12px; background: var(--dz23-panel); color: var(--dz23-ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+.dz23-header-text-button:hover { border-color: var(--dz23-accent); color: var(--dz23-accent); }
 .dz23-home-intro { display: grid; justify-items: center; gap: 14px; text-align: center; }
 .dz23-home-greeting { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .dz23-home-greeting img { width: 48px; height: 48px; object-fit: contain; }

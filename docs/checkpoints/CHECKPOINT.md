@@ -889,3 +889,18 @@ aceitas permanecem 0/217; demonstração 217/217 endereços navegáveis. Percent
 oficial: `0/207 (0%)` do produto e `0/45 (0%)` das telas aceitas. Próxima
 verificação: comparar a tela inicial e a navegação em sessão autenticada,
 incluindo foco, zoom, contraste e estados de erro/vazio.
+
+## Checkpoint AP-19b — cabeçalho da casca alinhado — 29/12/2026
+
+O cabeçalho do programa real passou a seguir a prévia: mostra o título da tela
+atual e ações textuais `Como usar esta tela` e `Buscar`, mantendo o alternador de
+tema acessível. A mudança é apenas de apresentação; ajuda, busca e tema continuam
+funcionais e não alteram os contratos do motor Mike.
+
+Evidências: `DZ23ProgramShell.test.tsx` 7/7 PASS; ESLint focal PASS; typecheck
+PASS; build Next PASS com 50 páginas; `git diff --check` PASS. Estado
+`IMPLEMENTED/LOCAL_VERIFIED`; homologação visual autenticada ainda pendente.
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas reais
+completas `0/217`. Risco principal: a equivalência visual foi melhorada em
+Sofia, navegação, início e cabeçalho, mas as demais telas ainda precisam da
+comparação oficial contra a prévia.
