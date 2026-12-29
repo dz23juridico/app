@@ -410,3 +410,24 @@ falhas por página em Windows limpo — continua `NOT_TESTED` e depende de
 máquinas/corpus aprovados. Não foi inventado um requisito de memória, disco ou
 desempenho. Estado: IMPLEMENTED/LOCAL_VERIFIED para o coletor; AP-20 e G-APP-2
 continuam abertos.
+## Checkpoint AP-20 — CI Windows verde após o baseline LOC-0 — 30/12/2026
+
+O commit `6434e13` passou nos três workflows do repositório `dz23juridico/app`:
+[Backend gates run 52574316846](https://github.com/dz23juridico/app/actions/runs/52574316846),
+[Serviços nativos Windows run 52574316769](https://github.com/dz23juridico/app/actions/runs/52574316769)
+e [Windows desktop run 52574317080](https://github.com/dz23juridico/app/actions/runs/52574317080),
+todos com conclusão `success`. O job Windows comprovou testes desktop, preparação
+dos serviços fixados, compilação do GoTrue, stage da pilha, criação do instalador
+NSIS, auditoria de marca, auditoria de termos e upload do instalador.
+
+O artefato `dz23-juridico-windows-local-installer` do run desktop foi publicado;
+a validação anterior do mesmo pipeline encontrou o executável
+`DZ23 Jurídico.IA Setup 0.1.0.exe`. Isso comprova o pacote e o CI, não a
+homologação em uma máquina do proprietário.
+
+Estado: `IMPLEMENTED/LOCAL_VERIFIED` para o coletor de baseline e para a cadeia
+de empacotamento Windows, com CI verde. A LOC-0 continua aberta: ainda faltam a
+prova em Windows limpo com 1.000, 5.000 e 20.000 páginas sintéticas, três
+repetições, memória, disco, p95, workers e taxa de falha por página; também não
+há limiares aprovados para máquina mínima/recomendada. Percentual oficial
+indisponível até AP-10; G-APP-2 permanece aberto.
