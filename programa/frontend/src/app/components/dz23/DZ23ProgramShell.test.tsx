@@ -3,11 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, downloadDocumentFile, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, listTabularReviews, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), downloadDocumentFile: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), getProjectPeople: vi.fn(), listChats: vi.fn(), listDocumentVersions: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), listTabularReviews: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
+const { createProject, downloadDocumentFile, getChat, getProjectDirectoryLevel, getProjectMemory, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, listTabularReviews, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), downloadDocumentFile: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), getProjectMemory: vi.fn(), getProjectPeople: vi.fn(), listChats: vi.fn(), listDocumentVersions: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), listTabularReviews: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
     getChat,
     getProjectDirectoryLevel,
+    getProjectMemory,
     getProjectPeople,
     listDocumentVersions,
     listChats,
@@ -36,6 +37,8 @@ describe("DZ23ProgramShell", () => {
         getChat.mockResolvedValue({ chat: { id: "chat-default" }, messages: [] });
         getProjectDirectoryLevel.mockReset();
         getProjectDirectoryLevel.mockResolvedValue({ documents: [], folders: [], documentsHasMore: false });
+        getProjectMemory.mockReset();
+        getProjectMemory.mockResolvedValue({ enabled: false, content: "", revision: 0, hash: null, updated_at: null, updated_by: null, source: null, status: "idle" });
         getProjectPeople.mockReset();
         getProjectPeople.mockResolvedValue({ owner: { display_name: "Advogada responsável", role: "owner" }, members: [] });
         listDocumentVersions.mockReset();
@@ -398,6 +401,21 @@ describe("DZ23ProgramShell", () => {
         await user.click(await screen.findByRole("button", { name: "Baixar arquivo" }));
 
         expect(downloadDocumentFile).toHaveBeenCalledWith("doc-download-1", undefined, "autos.pdf");
+    });
+
+    it("lê a memória autorizada vinculada ao caso", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-memory-1", name: "Caso com memória" }]);
+        getProjectMemory.mockResolvedValue({ enabled: true, content: "Fato autorizado do caso.", revision: 3, hash: "hash", updated_at: "2026-12-04T00:00:00Z", updated_by: "actor", source: "manual", status: "idle" });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("tab", { name: "Memória" }));
+
+        expect(await screen.findByText("Fato autorizado do caso.")).toBeInTheDocument();
+        expect(screen.getByText(/Revisão 3 · origem manual/)).toBeInTheDocument();
+        expect(getProjectMemory).toHaveBeenCalledWith("case-memory-1");
     });
 
     it("lista as revisões tabulares reais vinculadas ao caso", async () => {

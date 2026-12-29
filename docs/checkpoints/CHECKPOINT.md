@@ -1193,6 +1193,22 @@ meta “casca DZ23 + motor Mike”: `87%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: provas estruturadas, debate, peça,
 citações validadas e aprovação humana continuam sem fluxo de domínio completo.
 
+## Checkpoint AP-19b — leitura da memória autorizada do caso — 29/12/2026
+
+A etapa “Memória” agora consulta `getProjectMemory(caseId)` e exibe somente o
+estado real retornado pelo Mike: ativação, status, conteúdo, revisão, origem e
+data de atualização. A resposta fica associada ao caso atual; não há edição,
+persistência adicional ou fato inventado na casca. Evidências locais: teste
+focal `22/22 PASS`; typecheck `PASS`; lint focal `PASS`; build Next `PASS` com
+50 páginas; `git diff --check PASS`. A revisão independente e a homologação
+autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `91%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: provas estruturadas, debate, peça,
+citações validadas e aprovação humana ainda não têm fluxo de domínio completo.
+
 ## Checkpoint AP-19b — download autorizado dos autos — 29/12/2026
 
 A lista de documentos do caso agora expõe `Baixar arquivo`, usando o contrato
