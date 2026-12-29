@@ -8,6 +8,16 @@ ALTER TABLE f201_document_pages
     CHECK (status IN ('pendente', 'processando', 'pronta', 'falhou', 'ilegivel',
                       'retirada por sigilo'));
 
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'f201_pages_tenant_id_id_key'
+    ) THEN
+        ALTER TABLE f201_document_pages
+            ADD CONSTRAINT f201_pages_tenant_id_id_key UNIQUE (tenant_id, id);
+    END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS f209_inventory_acceptances (
     id uuid PRIMARY KEY,
     tenant_id uuid NOT NULL REFERENCES f102_tenants(id) ON DELETE RESTRICT,
