@@ -5,6 +5,8 @@
     "check:plano": "node scripts/plano/conferir-plano.mjs && node --test scripts/plano/conferir-plano.test.mjs",
     "check:matrizes": "node scripts/plano/gerar-matrizes-pc.mjs --check && node --test scripts/plano/gerar-matrizes-pc.test.mjs scripts/plano/calcular-progresso-pc.test.mjs",
     "progress:pc": "node scripts/plano/calcular-progresso-pc.mjs",
+    "security:inventory:test": "node --test scripts/seguranca/*.test.mjs",
+    "security:inventory": "node scripts/seguranca/inventario.mjs",
     "test": "npm run check:plano"
   }
 }

@@ -742,3 +742,24 @@ independente do requisito jurídico e a homologação do corpus continuam aberta
 O repositório `dz23juridico/leis-do-brasil` continua no commit
 `3d3b51d7f45f8b6f8e0b4891da1c811fead495a5` e a consulta continua
 `LICENSE_ONLY`/indisponível até existir corpus real e licença avaliada.
+
+## Checkpoint AP-10b — inventário e vínculo de SBOM em preparação — 30/12/2026
+
+Foi adicionada a primeira fatia verificável da NF-13: `scripts/seguranca/`
+passou a inventariar os cinco `package-lock.json` efetivamente versionados do
+programa e `apps/api/uv.lock`, sanitizar origens, preservar somente licenças
+SPDX reconhecidas e exportar CycloneDX 1.5. O manifesto exige que o inventário
+e o SBOM estejam vinculados ao SHA exato do checkout e registra o digest de
+cada artefato. O workflow `.github/workflows/inventario.yml` executa a suíte e
+guarda os artefatos temporários por sete dias.
+
+Arquivos principais: `scripts/seguranca/inventario.mjs`,
+`cyclonedx.mjs`, `manifesto-inventario.mjs`, `politica-ci.mjs`, testes
+correspondentes, `docs/seguranca/POLITICA_CI.md` e o workflow de inventário.
+
+Evidências locais: `npm.cmd run security:inventory:test` — `30/30 PASS`;
+exportação real de inventário/SBOM e manifesto — PASS no SHA avaliado;
+`git diff --check` — PASS. Estado: `IMPLEMENTED/LOCAL_VERIFIED` para
+inventário/SBOM/vínculo. A NF-13 continua aberta: SAST, SCA, varredura de
+segredos, verificação completa de licenças e revisão independente ainda não
+estão implementados nem são declarados por este checkpoint.
