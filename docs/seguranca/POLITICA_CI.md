@@ -8,7 +8,9 @@ O avaliador exige os cinco resultados, o SHA exato e o hash de cada evidência. 
 
 O inventário usa os lockfiles existentes. O arquivo CycloneDX JSON 1.5 inclui o SHA do commit no CI e os digests dos lockfiles. Os digests identificam os arquivos completos. Componentes são consolidados por ecossistema, nome, versão e origem sanitizada. Origens desconhecidas permanecem separadas por lockfile. Declarações conflitantes são identificadas sem atribuir uma licença única. Licenças ausentes precisam de revisão. A existência de uma licença declarada não constitui aprovação jurídica.
 
-SAST, SCA, segredos e política de licenças ainda precisam de resultados reais no CI e de verificação dos exemplos sintéticos exigidos pelo GOAL. A NF-13 permanece sem aprovação até a execução e revisão de todas as verificações no SHA entregue.
+O workflow raiz `.github/workflows/codeql.yml` agora executa SAST para JavaScript/TypeScript e Python nas branches de fase/fatia e em PRs. Isso comprova a preparação do SAST, mas não fecha a NF-13 sozinho: SCA, segredos, política de licenças, exemplos sintéticos e revisão independente ainda precisam de resultado no SHA entregue.
+
+O scanner histórico do Mike encontrou ocorrências já existentes no histórico do checkout. Elas não foram apagadas, reescritas nem transformadas em allowlist ampla. Até uma triagem individual e a rotação dos valores que forem credenciais reais, a varredura de segredos permanece bloqueadora e a NF-13 não pode ser marcada como verde.
 
 ## Verificação local
 

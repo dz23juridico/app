@@ -1,0 +1,65 @@
+name: Dependency security audit
+
+on:
+  push:
+    branches:
+      - main
+      - "fase/**"
+      - "fatia/**"
+  pull_request:
+    branches:
+      - main
+      - "fase/**"
+      - "fatia/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate-tests:
+    name: Audit gate self-tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Run fail-closed audit tests
+        run: node --test programa/scripts/audit-gate.test.mjs
+
+  dependency-audit:
+    name: Audit ${{ matrix.workspace }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - workspace: programa
+            dir: programa
+          - workspace: backend
+            dir: programa/backend
+          - workspace: demo
+            dir: programa/demo
+          - workspace: desktop
+            dir: programa/desktop
+          - workspace: frontend
+            dir: programa/frontend
+          - workspace: word-addin
+            dir: programa/word-addin
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Audit lockfile
+        working-directory: ${{ matrix.dir }}
+        run: node "$GITHUB_WORKSPACE/programa/scripts/audit-gate.mjs"

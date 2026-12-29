@@ -180,8 +180,12 @@ async function fetchJson(url, init, { attempts = 3, timeoutMs = 30_000 } = {}) {
 }
 
 async function loadNpmReport() {
-  const registry = execFileSync("npm", ["config", "get", "registry"], {
+  // Windows exposes npm through the .cmd shim; invoking the bare name with
+  // execFileSync fails before the advisory request is even attempted.
+  const npmExecutable = process.platform === "win32" ? "npm.cmd" : "npm";
+  const registry = execFileSync(npmExecutable, ["config", "get", "registry"], {
     encoding: "utf8",
+    shell: process.platform === "win32",
   }).trim().replace(/\/$/, "");
   const endpoint = `${registry}/-/npm/v1/security/advisories/bulk`;
   async function requestBatch(batch, requireCanary) {

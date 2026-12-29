@@ -763,3 +763,20 @@ exportação real de inventário/SBOM e manifesto — PASS no SHA avaliado;
 inventário/SBOM/vínculo. A NF-13 continua aberta: SAST, SCA, varredura de
 segredos, verificação completa de licenças e revisão independente ainda não
 estão implementados nem são declarados por este checkpoint.
+
+## Checkpoint AP-10b — SAST CodeQL preparado — 30/12/2026
+
+Foi adicionado `.github/workflows/codeql.yml` no repositório raiz. Ele usa
+ações fixadas por SHA, executa CodeQL em JavaScript/TypeScript e Python, e
+cobre `fatia/**`, `fase/**`, `main` e PRs direcionados a essas branches. O
+workflow não recebe segredo nem executa código de autos.
+
+Verificação local no SHA deste checkpoint: `git diff --check`, inventário
+`30/30 PASS`, auditor do lockfile `50/50 PASS`, `check:plano` `8/8 PASS` e
+`check:matrizes` `7/7 PASS`. O scanner Gitleaks encontrou
+15 ocorrências no histórico e ocorrências em fixtures sintéticas do checkout;
+nenhuma foi ignorada por caminho amplo. Portanto, este checkpoint é
+`IMPLEMENTED/LOCAL_VERIFIED`: SAST e SCA foram preparados e suas suítes locais
+passaram; NF-13, AP-10b e o portão G-APP-1 continuam abertos até o CI do SHA
+entregue confirmar SCA, segredos, licenças, exemplos de falha e revisão
+independente.
