@@ -361,6 +361,7 @@ async function startLocalStack(app, status = () => {}) {
         STORAGE_FS_ROOT: dirs.storage,
         MIKE_DESKTOP_BACKEND: "1",
         MIKE_DESKTOP_PI_JOURNAL_DIR: path.join(dirs.root, "pi-turn-journal"),
+        DZ23_LEGAL_KNOWLEDGE_DIR: dirs.legalKnowledge,
         BACKEND_PUBLIC_URL: BACKEND_URL,
         DOWNLOAD_SIGNING_SECRET: secrets.downloadSigningSecret,
         USER_API_KEYS_ENCRYPTION_SECRET: secrets.userApiKeysEncryptionSecret,

@@ -23,15 +23,16 @@ const BACKEND_URL = `http://localhost:${PORTS.backend}`;
 // repo checkout; the packaged app carries the same layout in resources.
 function stackPaths(app) {
   const repoRoot = path.resolve(__dirname, "..", "..", "..");
+  const executable = (name) => process.platform === "win32" ? `${name}.exe` : name;
   const base = app.isPackaged
     ? path.join(process.resourcesPath, "local-stack")
     : path.join(repoRoot, "desktop", "local-stack");
   return {
     bin: path.join(base, "bin"),
     pgBin: path.join(base, "bin", "pg", "bin"),
-    gotrue: path.join(base, "bin", "gotrue"),
+    gotrue: path.join(base, "bin", executable("gotrue")),
     gotrueMigrations: path.join(base, "bin", "gotrue-migrations"),
-    postgrest: path.join(base, "bin", "postgrest"),
+    postgrest: path.join(base, "bin", executable("postgrest")),
     backendDir: app.isPackaged
       ? path.join(base, "app", "backend")
       : path.join(repoRoot, "backend"),
@@ -55,6 +56,7 @@ function dataPaths(app) {
     storage: path.join(root, "storage"),
     logs: path.join(root, "logs"),
     secretsFile: path.join(root, "secrets.json"),
+    legalKnowledge: path.join(root, "knowledge", "leis-do-brasil"),
   };
 }
 

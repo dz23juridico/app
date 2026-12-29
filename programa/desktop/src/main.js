@@ -603,7 +603,8 @@ async function serverReachable(url) {
 }
 
 function localStackAvailable() {
-  if (!isMac || process.arch !== "arm64") return false;
+  if (isMac && process.arch !== "arm64") return false;
+  if (process.platform !== "darwin" && process.platform !== "win32") return false;
   try {
     const { stackPaths } = require("./local/config");
     return fs.existsSync(stackPaths(app).gotrue);
@@ -1029,6 +1030,15 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     buildMenu();
     setupDownloads();
+    // The legislation repository is installed as an immutable, verified data
+    // snapshot in userData. Network failure never blocks the desktop shell;
+    // the legal-search feature must report the unavailable state instead.
+    if (app.isPackaged || currentMode() === "local") {
+      const { ensureLegalKnowledge } = require("./local/legal-knowledge.cjs");
+      void ensureLegalKnowledge(app)
+        .then((manifest) => console.log(`[dz23] acervo local de leis pronto: ${manifest.commit} (${manifest.entries} entradas)`))
+        .catch((error) => console.error("[dz23] acervo local de leis indisponível:", error.message));
+    }
     createWindow();
 
     app.on("activate", () => {

@@ -329,3 +329,32 @@ Evidências locais no SHA `e0d81c2`: `node --check` dos três scripts JavaScript
 O commit foi enviado para o novo repositório do proprietário: `https://github.com/dz23juridico/app/tree/fatia/ap-19e-nuvem-celular`. O remoto anterior foi preservado localmente como `legacy-upstream`. A verificação de histórico antes do push encontrou `overlap_count=0` com `seguranca/auditoria-13`. Não foram enviados os quatro documentos concorrentes, `.qwen/`, `.runtime-dz23/` ou a alteração concorrente em `programa/frontend/AGENTS.md`.
 
 Estado: IMPLEMENTED/LOCAL_VERIFIED para a trilha de empacotamento e build da aplicação; o instalador Windows autocontido ainda aguarda execução do preparo dos artefatos nativos fixados no CI Windows e smoke/E2E do instalador. Telas funcionais reais permanecem `0/217`; a prévia demo `217/217` não conta. Percentual oficial indisponível até AP-10. A casca não é 100% fiel à `PREVIA_APP.html` e o programa não está HOMOLOGATED. Estimativa [H]: a referência da Etapa 0 continua em 10 dias úteis; dias restantes não são confiáveis enquanto G-BASE, CI do instalador, motor jurídico e homologação permanecerem abertos. Risco principal: o build local não valida sozinho binários Windows preparados, inicialização dos cinco serviços, primeira execução, upgrade, recuperação e E2E autenticado do instalador.
+
+## Checkpoint AP-19e — preparação do acervo local de legislação — 30/12/2026
+
+O programa passa a preparar o acervo público `dz23juridico/leis-do-brasil` como
+snapshot local versionado em `<userData>/knowledge/leis-do-brasil/`. O processo
+principal baixa apenas o tarball HTTPS de `codeload.github.com`, fixa o commit
+`3d3b51d7f45f8b6f8e0b4891da1c811fead495a5` e confere o SHA-256
+`e8a475f48b7a8d1e1396e42c93a853c4ab089ec800c5eb010828f0fb02e6519e`. A
+extração rejeita travessia, separadores Windows, links e tipos TAR não regulares;
+falha de rede não bloqueia a abertura do programa. O caminho é passado ao
+backend local por `DZ23_LEGAL_KNOWLEDGE_DIR`.
+
+Evidências locais: `node --check` nos módulos alterados PASS; teste do acervo
+`3/3` PASS; integração real contra o GitHub PASS (`state=ready`, SHA conferido,
+3 entradas TAR, 1 arquivo extraído, licença MIT); suíte Electron `98 PASS / 5
+skips previstos / 0 FAIL`. O repositório, no commit fixado, contém somente o
+`LICENSE`; o manifesto registra `contentStatus: "license-only"`. Portanto, a
+base de consulta jurídica ainda não está disponível: falta o corpus de leis ser
+publicado e falta o indexador/serviço de busca homologado.
+
+Estado: IMPLEMENTED/LOCAL_VERIFIED para download seguro, armazenamento e
+detecção honesta do conteúdo; NÃO HOMOLOGATED como base jurídica. O app não
+afirma vigência, completude ou validade normativa do conteúdo. Telas funcionais
+reais permanecem `0/217`; percentual oficial indisponível até AP-10. Estimativa
+[H]: a referência da Etapa 0 continua em 10 dias úteis; dias restantes não são
+confiáveis enquanto o corpus, indexação, motor jurídico, CI do instalador e
+homologação permanecerem abertos. Risco principal: atualizar o commit/SHA quando
+o corpus for publicado e testar novamente com arquivos jurídicos reais, incluindo
+licença, origem, vigência, busca e citações.
