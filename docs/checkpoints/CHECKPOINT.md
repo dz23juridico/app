@@ -581,3 +581,29 @@ AP-20/LOC-0 continua aberta porque ainda faltam os ensaios exigidos com 1.000,
 workers e taxa de falhas, além da abertura pelo proprietário. Percentual oficial
 continua `0/207` no produto e `0/45` nas telas verificáveis; G-BASE e G-APP-2
 permanecem abertos.
+
+## Checkpoint AP-30a — atomicidade e reconciliação das filas — 30/12/2026
+
+O commit `1bf5aa7` concluiu a correção focal da AP-30a sobre a base em
+`369800b`: inventário e processamento mantêm página, tarefa, lease e fencing
+token na mesma unidade transacional; repetição de enfileiramento preserva o
+registro existente; reconciliação exige contexto autenticado e membership de
+escrita; páginas alteradas depois do claim não são sobrescritas. O conflito de
+inserção usa `DO NOTHING` seguido de `SELECT` com filtro de tenant, evitando
+UPDATE artificial, lock exclusivo e WAL desnecessário; a decisão está
+comentada para preservar a premissa READ COMMITTED.
+
+Evidências locais: Ruff PASS; testes unitários do caminho de conflito `2/2
+PASS`; suíte `apps/api/tests` coletada sem falhas, mas os cenários de integração
+PostgreSQL ficaram `skip` por ausência de `DZ23_TEST_DATABASE_URL` neste
+ambiente; `git diff --check` PASS. CI do SHA `1bf5aa7` PASS em
+[Backend gates run 52599751315](https://github.com/dz23juridico/app/actions/runs/52599751315),
+incluindo Plano/GOAL e API/lint/contratos/RLS PostgreSQL.
+
+Revisão adversarial Qwen focalizada no SHA final: APROVADA, sem achado crítico
+ou alto; recomendação média de teste do caminho de conflito foi atendida pelo
+arquivo `apps/api/tests/test_page_queue_unit.py`. O parecer registra como
+escopo futuro da AP-30b o limite de tentativas e dead-letter; isso não foi
+promovido artificialmente nesta fatia. Estado: `IMPLEMENTED/CI_VERIFIED` no
+escopo da AP-30a; AP-30b, teste de integração local com PostgreSQL e o portão
+G-APP-2 continuam abertos.
