@@ -837,3 +837,11 @@ validar a casca em sessão autenticada e comparar as telas principais com a
 prévia; prazo restante não é confiável sem essa sessão. Risco principal:
 homologação visual autenticada e integração do restante das telas sem reabrir a
 moldura legada.
+
+Correção de robustez no mesmo checkpoint: a identificação da rota normaliza a
+barra final, evitando que `/dz23-program/` volte acidentalmente à moldura do
+Mike. Após a correção: typecheck PASS, ESLint focal PASS, `DZ23ProgramShell`
+6/6 PASS e build Next PASS (50 páginas). A revisão multiagente foi solicitada,
+mas não produziu parecer utilizável: os retornos chegaram truncados; Gemini
+exigiu cobrança, DeepSeek retornou conteúdo inválido e Qwen expirou. Portanto,
+revisão independente permanece `NOT_VERIFIED`.

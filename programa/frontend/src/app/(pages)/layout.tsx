@@ -41,7 +41,7 @@ export default function MikeLayout({
     // The DZ23 program is the product shell. Do not wrap it in Mike's legacy
     // title bar/sidebar: the shell still consumes Mike's real same-origin API
     // contracts, but its navigation and visual identity belong to DZ23.
-    const isDz23Program = pathname === "/dz23-program";
+    const isDz23Program = pathname.replace(/\/+$/, "") === "/dz23-program";
     const isChatPage =
         /^\/assistant\/chat\/[^/]+\/?$/.test(pathname) ||
         /^\/projects\/[^/]+\/assistant\/chat\/[^/]+\/?$/.test(pathname);
