@@ -557,3 +557,27 @@ migrações (diretório) e avisos das fontes. O artefato gerado antes desse port
 não é considerado instalador válido. O primeiro run Windows deste commit
 revelou e confirmou a correção necessária: as migrações são um diretório, não
 um arquivo.
+## Checkpoint AP-20 — instalador local Windows com pacote completo — 30/12/2026
+
+O commit `06d21b9` corrigiu o preflight para aceitar corretamente
+`gotrue-migrations` como diretório e passou nos três workflows do repositório
+`dz23juridico/app`: [Backend gates run 52592261322](https://github.com/dz23juridico/app/actions/runs/52592261322),
+[Serviços nativos Windows run 52592261041](https://github.com/dz23juridico/app/actions/runs/52592261041)
+e [Windows desktop run 52592261151](https://github.com/dz23juridico/app/actions/runs/52592261151),
+todos com conclusão `success`. O workflow desktop confirmou testes, preparação
+dos serviços nativos, compilação do aplicativo, criação do instalador NSIS,
+auditoria de marca, auditoria de termos e upload do artefato.
+
+O artefato `dz23-juridico-windows-local-installer` foi baixado e conferido:
+`DZ23 Jurídico.IA Setup 0.1.0-ci-06d21b9.exe`, 500.068.126 bytes, SHA-256
+`5600921A518F3C03AD39E21F394D0798527F768D4D1E1347BF077D61734569E1`. A
+inspeção do pacote confirmou os serviços locais, as migrações GoTrue, os avisos
+de fontes e a rota empacotada de pesquisa jurídica. Isso comprova o pacote e o
+CI, não a homologação em Windows limpo pelo proprietário.
+
+Estado: `IMPLEMENTED/CI_VERIFIED` para o preflight e a cadeia de empacotamento;
+AP-20/LOC-0 continua aberta porque ainda faltam os ensaios exigidos com 1.000,
+5.000 e 20.000 páginas sintéticas, três repetições, p95, memória, disco,
+workers e taxa de falhas, além da abertura pelo proprietário. Percentual oficial
+continua `0/207` no produto e `0/45` nas telas verificáveis; G-BASE e G-APP-2
+permanecem abertos.
