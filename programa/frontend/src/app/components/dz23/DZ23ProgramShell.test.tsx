@@ -454,6 +454,21 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText(/não escolhe tese nem apresenta conclusão automática/i)).toBeInTheDocument();
     });
 
+    it("informa falha ao carregar revisões nos ângulos sem apagar as conversas", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-angles-error-1", name: "Caso com falha" }]);
+        listProjectChats.mockResolvedValue([{ id: "chat-angle-error-1", title: "Conversa disponível" }]);
+        listTabularReviews.mockRejectedValue(new Error("indisponível"));
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("tab", { name: "Ângulos" }));
+
+        expect(await screen.findByText("Conversa disponível")).toBeInTheDocument();
+        expect(await screen.findByText(/não foi possível carregar as revisões deste caso/i)).toBeInTheDocument();
+    });
+
     it("atualiza os estados dos autos pelo contrato de status do Mike", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-status-1", name: "Caso com status" }]);

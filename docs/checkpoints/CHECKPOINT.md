@@ -1300,3 +1300,19 @@ reais completas `0/217`; demonstração separada `217/217`. Progresso estimado d
 meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
+
+## Checkpoint AP-19b — estados de carregamento em Ângulos — 29/12/2026
+
+A tela Ângulos agora diferencia carregamento, erro e vazio das revisões
+tabulares, sem esconder conversas disponíveis quando o catálogo de revisões
+falha. A correção usa o estado já carregado por `listTabularReviews` e mantém
+os materiais vinculados ao caso. Evidências locais: teste focal `27/27 PASS`;
+typecheck `PASS`; lint focal `PASS`; build Next `PASS` com 50 páginas;
+`git diff --check` pendente até o commit. Revisão independente e homologação
+autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
