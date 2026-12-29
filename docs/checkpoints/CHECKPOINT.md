@@ -1031,3 +1031,22 @@ reais completas `0/217`; demonstração separada `217/217`. Progresso estimado d
 meta “casca DZ23 + motor Mike”: `55%`; estimativa restante `3–6 dias úteis`,
 confiança baixa/média. Risco principal: homologação autenticada e substituição
 das superfícies legadas fora de `/dz23-program`.
+
+## Checkpoint AP-19b — alias `/dz23` direcionado à casca real — 29/12/2026
+
+O acesso direto a `/dz23` não reabre mais a antiga visão demonstrativa com
+dados sintéticos e moldura legada. A rota agora redireciona para
+`/dz23-program`, que é a entrada canônica da casca DZ23 integrada ao motor
+Mike. A demonstração isolada em `programa/demo` não foi alterada.
+
+Arquivo alterado: `programa/frontend/src/app/(pages)/dz23/page.tsx`. Evidências:
+typecheck PASS; ESLint focal PASS; build Next PASS com 50 páginas;
+`git diff --check` PASS. A validação de redirecionamento em navegador
+autenticado ainda precisa ser executada; o build confirma a rota, não a
+homologação de sessão.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `60%`; estimativa restante `3–6 dias úteis`,
+confiança baixa/média. Principal risco: a maior parte das telas internas ainda
+precisa ser migrada para a casca e homologada visualmente.
