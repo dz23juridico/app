@@ -25,3 +25,4 @@
 | AP-10 cálculo de aceite | Execução local | Não informado | Não consumido externamente neste checkpoint | Utilitário de progresso e testes unitários; nenhuma linha foi promovida para PASS/CI_VERIFIED. |
 | AP-21/FON-14 consulta local | Execução local | Não informado | Não consumido externamente neste checkpoint | Camada fail-closed e testes sintéticos; não habilita consulta do snapshot license-only. |
 | AP-21/FON-14 ponte IPC local | Execução local | Não informado | Não consumido externamente neste checkpoint | Preload e handler restritos por origem/modo/janela, limite de consultas e testes locais; revisor externo não executado. |
+| AP-21/FON-14 interface de pesquisa | Execução local | Não informado | Não consumido externamente neste checkpoint | Rota `/legal-research`, estados de indisponibilidade e resultados relativos; build e testes locais, sem revisão externa. |

@@ -17,6 +17,7 @@ import {
   ChevronDown,
   Loader2,
   LayoutDashboard,
+  Search,
 } from "lucide-react";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useUserProfile } from "@/app/contexts/UserProfileContext";
@@ -87,6 +88,7 @@ const NAV_ITEMS = [
     { href: "/ide", label: "Espaço de trabalho", icon: IdeSkeuoIcon },
     { href: "/projects", label: "Casos", icon: FolderSkeuoIcon },
     { href: "/library", label: "Autos e biblioteca", icon: LibrarySkeuoIcon },
+    { href: "/legal-research", label: "Pesquisa jurídica", icon: Search },
     {
         href: "/tabular-reviews",
         label: "Revisões",

@@ -499,3 +499,16 @@ Evidências no SHA desta fatia: suíte desktop `106 passed`, `0 failed`, `6
 skips previstos`; auditoria de termos PASS; `check:plano` PASS (8/8);
 `check:matrizes` PASS (7/7); `git diff --check` PASS. A consulta não é
 homologação jurídica, não valida vigência e não comprova corpus real.
+
+## Checkpoint AP-21/FON-14 — interface de pesquisa no programa — 30/12/2026
+
+Foi criada a rota autenticada `/legal-research` e adicionada ao menu lateral
+como `Pesquisa jurídica`. A tela chama a ponte local somente leitura, exibe
+loading, validação, indisponibilidade no navegador/origem remota, acervo
+`license-only`, vazio, erro, resultados e truncamento. Não abre aba externa,
+não promete vigência e mostra a necessidade de conferência em fonte oficial.
+
+Evidências: teste da tela `3/3 PASS`; typecheck frontend PASS; lint dos dois
+arquivos novos PASS; build Next PASS e listou `○ /legal-research`; o lint do
+`AppSidebar.tsx` completo continua com um achado preexistente em `setState`
+dentro do efeito na linha 293, fora da alteração funcional desta fatia.
