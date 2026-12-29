@@ -78,7 +78,7 @@ def reconcile_page_processing(
     o executor deve voltar a consultar em outro ciclo.
     """
     if type(batch_size) is not int or not 1 <= batch_size <= 1000:
-        raise ValueError("lote de reconciliação deve estar entre 1 e 1000")
+        raise ValueError("lote de reconciliação deve ser inteiro entre 1 e 1000")
     if "casos:write" not in context.scopes:
         raise PermissionError("reconciliação exige permissão de escrita no caso")
     connection = context.connection

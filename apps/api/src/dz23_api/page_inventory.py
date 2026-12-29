@@ -157,20 +157,22 @@ def enumerate_page_inventory(
             )
         else:
             for page_number in range(1, pages + 1):
-                connection.execute(
+                page = connection.execute(
                     """
                     INSERT INTO f201_document_pages
                         (id, tenant_id, document_id, page_number, status)
                     VALUES (%s, %s, %s, %s, 'pendente')
                     ON CONFLICT (document_id, page_number) DO NOTHING
+                    RETURNING id
                     """,
                     (uuid.uuid4(), tenant_id, job.document_id, page_number),
-                )
-                page = connection.execute(
-                    "SELECT id FROM f201_document_pages "
-                    "WHERE tenant_id = %s AND document_id = %s AND page_number = %s",
-                    (tenant_id, job.document_id, page_number),
                 ).fetchone()
+                if page is None:
+                    page = connection.execute(
+                        "SELECT id FROM f201_document_pages "
+                        "WHERE tenant_id = %s AND document_id = %s AND page_number = %s",
+                        (tenant_id, job.document_id, page_number),
+                    ).fetchone()
                 if page is None:
                     raise ValueError("página não encontrada ao criar tarefa de leitura")
                 enqueue_page_processing(connection, tenant_id, page[0])
