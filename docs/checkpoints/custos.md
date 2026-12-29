@@ -36,3 +36,4 @@
 | AP-19b revisões tabulares | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Consulta ao catálogo de revisões do Mike filtrada por caso; sem geração, provedor externo ou dado real. |
 | AP-19b download autorizado dos autos | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Reutilização de `getDocumentFile` do Mike; sem novo provedor, dado real ou segredo. |
 | AP-19b leitura da memória autorizada do caso | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Reutilização de `getProjectMemory` do Mike; sem novo provedor, dado real ou segredo. |
+| AP-19b conversas persistidas no Debate | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Reutilização de `listProjectChats` do Mike; sem novo provedor, dado real ou segredo. |

@@ -1209,6 +1209,24 @@ meta “casca DZ23 + motor Mike”: `91%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: provas estruturadas, debate, peça,
 citações validadas e aprovação humana ainda não têm fluxo de domínio completo.
 
+## Checkpoint AP-19b — conversas persistidas no Debate — 29/12/2026
+
+A etapa “Debate multi-IA” agora consulta `listProjectChats(caseId)` e lista as
+conversas persistidas autorizadas, com título, data e link para a conversa real
+do Mike. A casca não fabrica papéis, argumentos ou citações; informa essa
+limitação explicitamente. O estado é indexado pelo `caseId`, evitando exibir
+conversas de outro caso durante a troca. Evidências locais: teste focal
+`23/23 PASS`; typecheck `PASS`; lint focal `PASS`; build Next `PASS` com 50
+páginas; `git diff --check PASS`. Revisão independente e homologação
+autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `93%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: debate multi-IA estruturado, provas,
+peça, citações validadas e aprovação humana ainda não têm fluxo de domínio
+completo.
+
 ## Checkpoint AP-19b — download autorizado dos autos — 29/12/2026
 
 A lista de documentos do caso agora expõe `Baixar arquivo`, usando o contrato

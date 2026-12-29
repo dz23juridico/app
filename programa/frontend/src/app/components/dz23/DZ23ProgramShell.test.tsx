@@ -418,6 +418,22 @@ describe("DZ23ProgramShell", () => {
         expect(getProjectMemory).toHaveBeenCalledWith("case-memory-1");
     });
 
+    it("lista conversas persistidas do caso no debate sem inventar argumentos", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-debate-1", name: "Caso com debate" }]);
+        listProjectChats.mockResolvedValue([{ id: "chat-debate-1", title: "Análise inicial", updated_at: "2026-12-05T00:00:00Z" }]);
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("tab", { name: "Debate" }));
+
+        expect(await screen.findByText("Análise inicial")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Abrir conversa" })).toHaveAttribute("href", "/assistant/chat/chat-debate-1");
+        expect(listProjectChats).toHaveBeenCalledWith("case-debate-1");
+        expect(screen.getByText(/não inventa uma sala de debate/i)).toBeInTheDocument();
+    });
+
     it("lista as revisões tabulares reais vinculadas ao caso", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-table-1", name: "Caso com tabela" }]);
