@@ -43,3 +43,4 @@
 | AP-19b estados de carregamento em Ângulos | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Ajuste de estados da interface; sem novo provedor, dado real ou segredo. |
 | AP-19b isolamento ao trocar de caso | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Remount por identidade do caso; sem novo provedor, dado real ou segredo. |
 | AP-19b acessibilidade do carregamento dos autos | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Sinalização `aria-busy` no painel do caso; sem novo provedor, dado real ou segredo. |
+| AP-19b nova tentativa dos materiais de Ângulos | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Nova leitura do contrato existente de conversas; sem novo provedor, dado real ou segredo. |

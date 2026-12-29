@@ -505,6 +505,23 @@ describe("DZ23ProgramShell", () => {
         expect(await screen.findByText(/não foi possível carregar as revisões deste caso/i)).toBeInTheDocument();
     });
 
+    it("permite tentar novamente as conversas dos ângulos após uma falha", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-angles-retry-1", name: "Caso para tentar" }]);
+        listProjectChats
+            .mockRejectedValueOnce(new Error("falha transitória"))
+            .mockResolvedValueOnce([{ id: "chat-angle-retry-1", title: "Conversa recuperada" }]);
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("tab", { name: "Ângulos" }));
+        await user.click(await screen.findByRole("button", { name: "Tentar carregar conversas novamente" }));
+
+        expect(await screen.findByText("Conversa recuperada")).toBeInTheDocument();
+        expect(listProjectChats).toHaveBeenCalledTimes(2);
+    });
+
     it("atualiza os estados dos autos pelo contrato de status do Mike", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-status-1", name: "Caso com status" }]);
