@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not $IsWindows) { throw 'A compilação exige PowerShell no Windows.' }
+if ([System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT) { throw 'A compilação exige PowerShell no Windows.' }
 function Assert-LocalPathWithoutLinks([string]$Value) {
     $absolute = [IO.Path]::GetFullPath($Value)
     if ($absolute -notmatch '^[A-Za-z]:[\\/]') { throw 'Caminho local absoluto obrigatório.' }
