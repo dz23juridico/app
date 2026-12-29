@@ -57,7 +57,7 @@ jobs:
           set -euo pipefail
           fixture="$RUNNER_TEMP/dz23-gitleaks-fixture.js"
           prefix='sk-proj-'
-          suffix='planted-test-value-000000000000000000000000000000'
+          suffix="$(openssl rand -hex 32)"
           printf 'const secret = "%s%s";\n' "$prefix" "$suffix" > "$fixture"
           if ./gitleaks file "$fixture" --config programa/.gitleaks.toml --no-banner --redact; then
             echo 'Gitleaks não rejeitou o segredo sintético plantado' >&2
