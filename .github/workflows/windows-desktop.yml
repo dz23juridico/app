@@ -22,7 +22,7 @@ permissions:
 jobs:
   windows-desktop:
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -38,13 +38,49 @@ jobs:
         shell: powershell
         run: npm.cmd ci --prefix programa/desktop --no-audit --no-fund
 
+      - name: Install application dependencies
+        shell: powershell
+        run: |
+          npm.cmd ci --prefix programa/backend --no-audit --no-fund
+          npm.cmd ci --prefix programa/frontend --no-audit --no-fund
+
       - name: Run desktop tests
         shell: powershell
         run: npm.cmd test --prefix programa/desktop
 
-      - name: Build Windows installer
+      - name: Prepare pinned Windows native services
         shell: powershell
-        run: npm.cmd run dist:win --prefix programa/desktop
+        run: |
+          $prepared = Join-Path $env:RUNNER_TEMP 'dz23-prepared-services'
+          $cache = Join-Path $env:RUNNER_TEMP 'dz23-service-cache'
+          python -B programa/desktop/scripts/dz23/prepare-windows-services.py --destination $prepared --cache $cache
+
+      - name: Build pinned GoTrue for Windows
+        shell: powershell
+        run: |
+          $prepared = Join-Path $env:RUNNER_TEMP 'dz23-prepared-services'
+          $cache = Join-Path $env:RUNNER_TEMP 'dz23-service-cache'
+          $auth = Join-Path $env:RUNNER_TEMP 'dz23-gotrue-windows'
+          powershell -NoProfile -ExecutionPolicy Bypass -File programa/desktop/scripts/dz23/build-windows-auth.ps1 -Prepared $prepared -Cache $cache -Destination $auth
+
+      - name: Stage Windows native services
+        shell: powershell
+        run: |
+          $prepared = Join-Path $env:RUNNER_TEMP 'dz23-prepared-services'
+          $auth = Join-Path $env:RUNNER_TEMP 'dz23-gotrue-windows'
+          $stack = Join-Path $env:GITHUB_WORKSPACE 'programa/desktop/local-stack'
+          powershell -NoProfile -ExecutionPolicy Bypass -File programa/desktop/scripts/dz23/stage-windows-services.ps1 -Prepared $prepared -Auth $auth -Destination $stack
+          node programa/desktop/scripts/fetch-windows-service-notices.mjs (Join-Path $stack 'bin/notices')
+
+      - name: Build and stage self-contained application
+        shell: powershell
+        run: |
+          npm.cmd run local:build:cross --prefix programa/desktop
+          npm.cmd run local:stage:cross --prefix programa/desktop
+
+      - name: Build Windows self-contained installer
+        shell: powershell
+        run: npm.cmd run dist:local:win --prefix programa/desktop
 
       - name: Audit DZ23 brand and installer artifact
         shell: powershell
@@ -57,7 +93,7 @@ jobs:
       - name: Upload Windows installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: dz23-juridico-windows-installer
+          name: dz23-juridico-windows-local-installer
           path: programa/desktop/dist/*.exe
           if-no-files-found: error
           retention-days: 7
