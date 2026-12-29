@@ -255,3 +255,5 @@ apps/api/.build-artifacts/
 /mike-main.zip
 .npm-cache/
 /programa/demo/package-lock.json
+.qwen/
+.runtime-dz23/
