@@ -55,6 +55,26 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByRole("dialog", { name: "Sofia" })).toBeInTheDocument();
     });
 
+    it("mantém a navegação da prévia DZ23 e permite mostrar só o essencial", async () => {
+        const user = userEvent.setup();
+        render(<DZ23ProgramShell />);
+
+        expect(screen.getByRole("button", { name: "Sofia" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Buscar em tudo" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Tribunal Virtual" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Contratos e pareceres" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Configurações" })).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Mostrar só o essencial" }));
+        expect(screen.queryByRole("button", { name: "Tribunal Virtual" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Mostrar tudo" })).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Mostrar tudo" }));
+        await user.click(screen.getByRole("button", { name: "Tribunal Virtual" }));
+        expect(screen.getByRole("heading", { name: "Tribunal Virtual", level: 2 })).toBeInTheDocument();
+        expect(screen.getByText("Em planejamento")).toBeInTheDocument();
+    });
+
     it("expõe os grupos principais da casca oficial sem declarar módulos indisponíveis como ativos", async () => {
         const user = userEvent.setup();
         render(<DZ23ProgramShell />);

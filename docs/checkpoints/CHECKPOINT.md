@@ -845,3 +845,26 @@ Mike. Após a correção: typecheck PASS, ESLint focal PASS, `DZ23ProgramShell`
 mas não produziu parecer utilizável: os retornos chegaram truncados; Gemini
 exigiu cobrança, DeepSeek retornou conteúdo inválido e Qwen expirou. Portanto,
 revisão independente permanece `NOT_VERIFIED`.
+
+## Checkpoint AP-19b — navegação alinhada à prévia — 29/12/2026
+
+A navegação da casca real foi alinhada à estrutura visível da prévia oficial:
+Sofia, Casos, Buscar em tudo, Trabalho jurídico, Escritório, Casos recentes,
+Configurações e o controle Mostrar só o essencial. Tribunal Virtual, Áreas do
+Direito, Contratos e pareceres e Revisão em tabela agora têm superfícies próprias
+na casca e continuam marcadas como `Em planejamento`; nenhum desses botões
+declara processamento jurídico que ainda não existe.
+
+Arquivos: `programa/frontend/src/app/components/dz23/DZ23ProgramShell.tsx` e
+`DZ23ProgramShell.test.tsx`. Evidências: typecheck PASS; ESLint focal PASS;
+teste focal atualizado 7/7 PASS; build Next PASS no mesmo lote anterior (50
+páginas); `git diff --check` PASS. A demonstração e o programa real continuam
+separados, e a casca chama os contratos reais do `mikeApi` para casos e
+documentos.
+
+Estado: `IMPLEMENTED/LOCAL_VERIFIED`, sem homologação visual autenticada. Telas
+reais aceitas: 0/217; demonstração: 217/217 endereços navegáveis. Percentual
+oficial permanece `0/207 (0%)` do produto e `0/45 (0%)` das telas aceitas. A
+comparação pixel a pixel, responsividade, zoom, axe e revisão independente ainda
+estão pendentes. Risco principal: a estrutura visual está mais próxima da
+prévia, mas ainda não prova equivalência completa de todas as 217 telas.

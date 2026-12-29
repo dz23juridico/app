@@ -24,30 +24,44 @@ import { createProject, getProjectDirectoryLevel, listProjects, uploadProjectDoc
 
 type LocalCase = { id: string; name: string };
 
-type Screen = "inicio" | "conversa" | "casos" | "novo" | "biblioteca" | "tabela" | "estudio" | "roteiros" | "aprovacoes" | "pronta" | "escritorio" | "ia" | "config" | "caso";
-type CatalogScreenId = "conversa" | "biblioteca" | "tabela" | "estudio" | "roteiros" | "aprovacoes" | "pronta" | "escritorio";
+type Screen = "inicio" | "conversa" | "casos" | "novo" | "biblioteca" | "tabela" | "estudio" | "roteiros" | "aprovacoes" | "pronta" | "escritorio" | "ia" | "config" | "caso" | "tribunal" | "areas" | "contratos" | "revisao";
+type CatalogScreenId = "conversa" | "biblioteca" | "tabela" | "estudio" | "roteiros" | "aprovacoes" | "pronta" | "escritorio" | "tribunal" | "areas" | "contratos" | "revisao";
 type CaseStage = "documentos" | "sofia" | "inventario" | "provas" | "angulos" | "quadro" | "debate" | "pedidos" | "peca" | "tabela" | "tribunal" | "memoria" | "aprovacoes" | "pronta";
 
-const workNavigation: Array<{ id: Screen; label: string; icon: typeof Bot }> = [
+const primaryNavigation: Array<{ id: Screen; label: string; icon: typeof Bot }> = [
     { id: "inicio", label: "Sofia", icon: Bot },
-    { id: "conversa", label: "Conversa", icon: Bot },
     { id: "casos", label: "Casos", icon: FolderOpen },
-    { id: "novo", label: "Novo caso", icon: FilePlus2 },
-    { id: "biblioteca", label: "Biblioteca", icon: FolderOpen },
-    { id: "tabela", label: "Tabela", icon: ListChecks },
+];
+
+const legalNavigation: Array<{ id: Screen; label: string; icon: typeof Bot }> = [
+    { id: "tribunal", label: "Tribunal Virtual", icon: Gavel },
+    { id: "areas", label: "Áreas do Direito", icon: Grid2X2 },
+    { id: "contratos", label: "Contratos e pareceres", icon: FileText },
+    { id: "revisao", label: "Revisão em tabela", icon: ListChecks },
     { id: "estudio", label: "Estúdio", icon: FileText },
+    { id: "biblioteca", label: "Biblioteca", icon: FolderOpen },
     { id: "roteiros", label: "Roteiros", icon: ListChecks },
+];
+
+const officeNavigation: Array<{ id: Screen; label: string; icon: typeof Bot }> = [
     { id: "aprovacoes", label: "Aprovações", icon: ShieldCheck },
-    { id: "pronta", label: "Peça pronta", icon: CheckCircle2 },
     { id: "escritorio", label: "Escritório", icon: Grid2X2 },
 ];
 
 const programNavigation: Array<{ id: Screen; label: string; icon: typeof Bot }> = [
-    { id: "ia", label: "Conectar minha IA", icon: Grid2X2 },
     { id: "config", label: "Configurações", icon: Settings2 },
 ];
 
-const navigation = [...workNavigation, ...programNavigation];
+const navigation = [
+    ...primaryNavigation,
+    { id: "novo" as Screen, label: "Novo caso", icon: FilePlus2 },
+    { id: "conversa" as Screen, label: "Conversa", icon: Bot },
+    ...legalNavigation,
+    ...officeNavigation,
+    { id: "pronta" as Screen, label: "Peça pronta", icon: CheckCircle2 },
+    { id: "ia" as Screen, label: "Conectar minha IA", icon: Grid2X2 },
+    ...programNavigation,
+];
 
 const help: Record<Screen, { title: string; body: string }> = {
     inicio: { title: "Sofia", body: "Use esta tela para orientar o próximo passo do trabalho. A Sofia organiza informações; a decisão continua com você." },
@@ -64,6 +78,10 @@ const help: Record<Screen, { title: string; body: string }> = {
     ia: { title: "Conectar minha IA", body: "Escolha uma conexão oficial. O programa nunca pede a senha da sua conta nem mostra uma chave guardada." },
     config: { title: "Configurações", body: "Ajuste o programa, a segurança e as conexões do escritório. A tela não altera permissões sozinha." },
     caso: { title: "Caso", body: "Acompanhe documentos, evidências, debate, pedidos e aprovação. A peça só fica pronta depois das conferências exigidas." },
+    tribunal: { title: "Tribunal Virtual", body: "Prepare uma simulação de rito com dados controlados. A simulação não é decisão, voto nem previsão de resultado." },
+    areas: { title: "Áreas do Direito", body: "Consulte a cobertura prevista por área. A disponibilidade depende de fontes, contratos e homologação." },
+    contratos: { title: "Contratos e pareceres", body: "Organize análises consultivas com premissas e posições contrárias. Nenhum parecer é gerado sem revisão." },
+    revisao: { title: "Revisão em tabela", body: "Compare documentos autorizados com rastreabilidade. A tabela permanece vazia até receber dados do motor." },
 };
 
 export function DZ23ProgramShell() {
@@ -79,6 +97,7 @@ export function DZ23ProgramShell() {
     const [cases, setCases] = useState<LocalCase[]>([]);
     const [casesLoading, setCasesLoading] = useState(true);
     const [casesError, setCasesError] = useState<string | null>(null);
+    const [essentialOnly, setEssentialOnly] = useState(false);
 
     useEffect(() => {
         let active = true;
@@ -108,6 +127,13 @@ export function DZ23ProgramShell() {
         setMessage("");
     };
 
+    const openCase = (id: string) => {
+        setCaseId(id);
+        setCaseCreated(true);
+        setCaseStage("documentos");
+        go("caso");
+    };
+
     const createCase = async (name: string, area: string) => {
         const project = await createProject(name, undefined, area);
         setCaseId(project.id);
@@ -125,19 +151,53 @@ export function DZ23ProgramShell() {
                 </div>
                 <p className="dz23-nav-label">TRABALHO</p>
                 <nav className="dz23-nav">
-                    {workNavigation.map(({ id, label, icon: Icon }) => (
+                    {primaryNavigation.map(({ id, label, icon: Icon }) => (
                         <button key={id} type="button" className={screen === id ? "active" : ""} onClick={() => go(id)}>
                             <Icon aria-hidden="true" size={17} /> <span>{label}</span>
                         </button>
                     ))}
+                    <button type="button" onClick={() => setSearchOpen(true)}>
+                        <Search aria-hidden="true" size={17} /> <span>Buscar em tudo</span>
+                    </button>
                 </nav>
-                <p className="dz23-nav-label">CONEXÕES E PROGRAMA</p>
+                {!essentialOnly && <>
+                    <p className="dz23-nav-label">TRABALHO JURÍDICO</p>
+                    <nav className="dz23-nav">
+                        {legalNavigation.map(({ id, label, icon: Icon }) => (
+                            <button key={id} type="button" className={screen === id ? "active" : ""} onClick={() => go(id)}>
+                                <Icon aria-hidden="true" size={17} /> <span>{label}</span>
+                            </button>
+                        ))}
+                    </nav>
+                    <p className="dz23-nav-label">ESCRITÓRIO</p>
+                    <nav className="dz23-nav">
+                        {officeNavigation.map(({ id, label, icon: Icon }) => (
+                            <button key={id} type="button" className={screen === id ? "active" : ""} onClick={() => go(id)}>
+                                <Icon aria-hidden="true" size={17} /> <span>{label}</span>
+                            </button>
+                        ))}
+                    </nav>
+                    {cases.length > 0 && <>
+                        <p className="dz23-nav-label">CASOS RECENTES</p>
+                        <nav className="dz23-nav">
+                            {cases.slice(0, 5).map((item) => (
+                                <button key={item.id} type="button" onClick={() => openCase(item.id)}>
+                                    <FolderOpen aria-hidden="true" size={17} /> <span>{item.name}</span>
+                                </button>
+                            ))}
+                        </nav>
+                    </>}
+                </>}
+                <p className="dz23-nav-label">PROGRAMA</p>
                 <nav className="dz23-nav">
                     {programNavigation.map(({ id, label, icon: Icon }) => (
                         <button key={id} type="button" className={screen === id ? "active" : ""} onClick={() => go(id)}>
                             <Icon aria-hidden="true" size={17} /> <span>{label}</span>
                         </button>
                     ))}
+                    <button type="button" onClick={() => setEssentialOnly((value) => !value)} aria-pressed={essentialOnly}>
+                        <Settings2 aria-hidden="true" size={17} /> <span>{essentialOnly ? "Mostrar tudo" : "Mostrar só o essencial"}</span>
+                    </button>
                 </nav>
                 <div className="dz23-sidebar-footer">
                     <span className="dz23-status-dot" aria-hidden="true" /> Só neste computador
@@ -161,9 +221,9 @@ export function DZ23ProgramShell() {
                 <section className="dz23-content" aria-live="polite">
                     {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} caseCreated={caseCreated} />}
                     {screen === "conversa" && <CatalogScreen screen={screen} />}
-                    {screen === "casos" && <CasesScreen onNavigate={go} cases={cases} loading={casesLoading} error={casesError} onOpen={(id) => { setCaseId(id); setCaseCreated(true); setCaseStage("documentos"); go("caso"); }} />}
+                    {screen === "casos" && <CasesScreen onNavigate={go} cases={cases} loading={casesLoading} error={casesError} onOpen={openCase} />}
                     {screen === "novo" && <NewCaseScreen onNavigate={go} onCreate={createCase} />}
-                    {(["biblioteca", "tabela", "estudio", "roteiros", "aprovacoes", "pronta", "escritorio"] as CatalogScreenId[]).includes(screen as CatalogScreenId) && <CatalogScreen screen={screen as CatalogScreenId} />}
+                    {(["biblioteca", "tabela", "estudio", "roteiros", "aprovacoes", "pronta", "escritorio", "tribunal", "areas", "contratos", "revisao"] as CatalogScreenId[]).includes(screen as CatalogScreenId) && <CatalogScreen screen={screen as CatalogScreenId} />}
                     {screen === "caso" && <CaseFlow stage={caseStage} onStageChange={setCaseStage} hasCase={caseCreated} caseId={caseId} />}
                     {screen === "ia" && <ConnectAiScreen />}
                     {screen === "config" && <ConfigScreen onNavigate={go} />}
@@ -200,6 +260,10 @@ const catalogContent: Record<CatalogScreenId, { kicker: string; description: str
     aprovacoes: { kicker: "GOVERNANÇA", description: "Toda decisão final continua nas mãos do advogado responsável.", blocks: ["Itens pendentes", "Citações para conferir", "Histórico da aprovação"] },
     pronta: { kicker: "ENTREGA", description: "Só aparecem documentos que passaram pela aprovação humana.", blocks: ["Peças aprovadas", "Exportação DOCX/PDF", "Trilha de auditoria"] },
     escritorio: { kicker: "ESCRITÓRIO", description: "Módulos de escritório serão habilitados por etapa, sem prometer dados inexistentes.", blocks: ["Prazos e agenda", "Clientes e publicações", "Financeiro básico"] },
+    tribunal: { kicker: "ANÁLISE", description: "Prepare uma sessão simulada com papéis e limites claros, sem decisão ou previsão de resultado.", blocks: ["Escolha do rito", "Papéis e limites", "Sessão e ata simuladas"] },
+    areas: { kicker: "COBERTURA", description: "Veja as áreas previstas para o programa e o que ainda depende de fontes e homologação.", blocks: ["Áreas habilitadas", "Requisitos por área", "Fontes a validar"] },
+    contratos: { kicker: "CONSULTIVO", description: "Organize contratos e pareceres com premissas, versões e posições contrárias.", blocks: ["Contratos", "Pareceres", "Comparação de versões"] },
+    revisao: { kicker: "REVISÃO", description: "Compare documentos autorizados em tabela, preservando a origem de cada informação.", blocks: ["Pergunta comum", "Documentos selecionados", "Resultados para conferir"] },
 };
 
 const officeSections = [
