@@ -24,6 +24,17 @@ import { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, lis
 import { readSseFrames } from "@/app/lib/sse";
 
 type LocalCase = { id: string; name: string };
+type ShellCitation = { filename?: string | null; page?: number | null; quote?: string | null };
+
+function citationsFromChat(detail: Awaited<ReturnType<typeof getChat>>): ShellCitation[] {
+    const lastAssistant = [...detail.messages].reverse().find((item) => item.role === "assistant" && item.content);
+    return Array.isArray(lastAssistant?.citations)
+        ? lastAssistant.citations.map((citation) => {
+            const source = citation as unknown as { filename?: string | null; page?: number | null; quote?: string | null };
+            return { filename: source.filename, page: source.page, quote: source.quote };
+        })
+        : [];
+}
 
 type Screen = "inicio" | "conversa" | "casos" | "novo" | "biblioteca" | "tabela" | "estudio" | "roteiros" | "aprovacoes" | "pronta" | "escritorio" | "ia" | "config" | "caso" | "tribunal" | "areas" | "contratos" | "revisao";
 type CatalogScreenId = "conversa" | "biblioteca" | "tabela" | "estudio" | "roteiros" | "aprovacoes" | "pronta" | "escritorio" | "tribunal" | "areas" | "contratos" | "revisao";
@@ -106,6 +117,7 @@ export function DZ23ProgramShell() {
     const [assistantLoading, setAssistantLoading] = useState(false);
     const [assistantError, setAssistantError] = useState<string | null>(null);
     const [assistantChatId, setAssistantChatId] = useState<string | null>(null);
+    const [assistantCitations, setAssistantCitations] = useState<ShellCitation[]>([]);
     const assistantAbortRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
@@ -136,6 +148,7 @@ export function DZ23ProgramShell() {
                 if (!active) return;
                 const lastAssistantMessage = [...detail.messages].reverse().find((item) => item.role === "assistant" && item.content);
                 if (lastAssistantMessage) setAssistantResponse(lastAssistantMessage.content);
+                setAssistantCitations(citationsFromChat(detail));
             })
             .catch(() => {
                 if (active) setAssistantError("Não foi possível restaurar a conversa da Sofia neste computador.");
@@ -198,6 +211,8 @@ export function DZ23ProgramShell() {
         setAssistantLoading(true);
         setAssistantError(null);
         setAssistantResponse("");
+        setAssistantCitations([]);
+        let streamedChatId = assistantChatId;
         try {
             const response = await streamChat({
                 messages: [{ role: "user", content: trimmed }],
@@ -208,6 +223,7 @@ export function DZ23ProgramShell() {
             for await (const frame of readSseFrames(response, { signal: controller.signal })) {
                 const data = frame as { type?: string; chatId?: string; text?: string; message?: string; safe_to_display?: boolean };
                 if (data.type === "chat_id" && typeof data.chatId === "string") {
+                    streamedChatId = data.chatId;
                     setAssistantChatId(data.chatId);
                 } else if (data.type === "content_delta" && typeof data.text === "string") {
                     setAssistantResponse((current) => current + data.text);
@@ -215,6 +231,7 @@ export function DZ23ProgramShell() {
                     setAssistantError(data.safe_to_display && data.message ? data.message : "A Sofia não conseguiu concluir esta resposta.");
                 }
             }
+            if (streamedChatId) setAssistantCitations(citationsFromChat(await getChat(streamedChatId)));
         } catch (error) {
             if (!controller.signal.aborted) {
                 setAssistantError(error instanceof Error ? error.message : "A Sofia não conseguiu responder.");
@@ -300,8 +317,8 @@ export function DZ23ProgramShell() {
                 </header>
 
                 <section className="dz23-content" aria-live="polite">
-                    {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} caseCreated={caseCreated} onSendMessage={() => void sendToSofia()} assistantResponse={assistantResponse} assistantLoading={assistantLoading} assistantError={assistantError} />}
-                    {screen === "conversa" && <SofiaConversationScreen message={message} setMessage={setMessage} onSendMessage={() => void sendToSofia()} assistantResponse={assistantResponse} assistantLoading={assistantLoading} assistantError={assistantError} />}
+                    {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} caseCreated={caseCreated} onSendMessage={() => void sendToSofia()} assistantResponse={assistantResponse} assistantCitations={assistantCitations} assistantLoading={assistantLoading} assistantError={assistantError} />}
+                    {screen === "conversa" && <SofiaConversationScreen message={message} setMessage={setMessage} onSendMessage={() => void sendToSofia()} assistantResponse={assistantResponse} assistantCitations={assistantCitations} assistantLoading={assistantLoading} assistantError={assistantError} />}
                     {screen === "casos" && <CasesScreen onNavigate={go} cases={cases} loading={casesLoading} error={casesError} onOpen={openCase} />}
                     {screen === "novo" && <NewCaseScreen onNavigate={go} onCreate={createCase} />}
                     {(["biblioteca", "tabela", "estudio", "roteiros", "aprovacoes", "pronta", "escritorio", "tribunal", "areas", "contratos", "revisao"] as CatalogScreenId[]).includes(screen as CatalogScreenId) && <CatalogScreen screen={screen as CatalogScreenId} />}
@@ -318,7 +335,7 @@ export function DZ23ProgramShell() {
     );
 }
 
-function HomeScreen({ onNavigate, message, setMessage, caseCreated, onSendMessage, assistantResponse, assistantLoading, assistantError }: { onNavigate: (screen: Screen) => void; message: string; setMessage: (value: string) => void; caseCreated: boolean; onSendMessage: () => void; assistantResponse: string; assistantLoading: boolean; assistantError: string | null }) {
+function HomeScreen({ onNavigate, message, setMessage, caseCreated, onSendMessage, assistantResponse, assistantCitations, assistantLoading, assistantError }: { onNavigate: (screen: Screen) => void; message: string; setMessage: (value: string) => void; caseCreated: boolean; onSendMessage: () => void; assistantResponse: string; assistantCitations: ShellCitation[]; assistantLoading: boolean; assistantError: string | null }) {
     const startRows = [
         ["Conectar a sua IA", "ChatGPT, Claude ou chave de API", "Conectar", () => onNavigate("ia")],
         ["Abrir um caso e anexar os autos", "De uma página até 20 mil", "Anexar", () => onNavigate("novo")],
@@ -333,7 +350,7 @@ function HomeScreen({ onNavigate, message, setMessage, caseCreated, onSendMessag
                 <div className="dz23-compose-footer"><div className="dz23-actions"><button type="button" className="dz23-secondary" onClick={() => onNavigate("novo")}>＋ Anexar documentos</button><button type="button" className="dz23-secondary" onClick={() => { if (!message) setMessage("Modo automático selecionado — a conexão autorizada será escolhida pelo servidor."); }}>Automático</button></div><button type="button" className="dz23-primary dz23-send-button" aria-label="Enviar mensagem para a Sofia" onClick={onSendMessage} disabled={assistantLoading} aria-busy={assistantLoading}>{assistantLoading ? "…" : "→"}</button></div>
             </div>
             {assistantError && <p className="dz23-error" role="alert">{assistantError}</p>}
-            {assistantResponse && <div className="dz23-panel dz23-sofia-response" aria-live="polite"><strong>Sofia IA</strong><p>{assistantResponse}</p></div>}
+            {assistantResponse && <div className="dz23-panel dz23-sofia-response" aria-live="polite"><strong>Sofia IA</strong><p>{assistantResponse}</p><CitationNote citations={assistantCitations} /></div>}
             <p className="dz23-home-disclaimer">A IA pode errar. Confira as páginas citadas antes de usar.</p>
             <div className="dz23-quick-actions" aria-label="Ações rápidas">{[["Abrir caso novo", "novo"], ["Montar pedidos", "caso"], ["Escrever a peça", "estudio"], ["Conferir citações", "revisao"], ["Debater uma tese", "tribunal"], ["Comparar documentos", "biblioteca"]].map(([label, target]) => <button type="button" className="dz23-quick-chip" key={label} onClick={() => onNavigate(target as Screen)}>{label}</button>)}</div>
         </section>
@@ -360,8 +377,12 @@ const catalogContent: Record<CatalogScreenId, { kicker: string; description: str
     revisao: { kicker: "REVISÃO", description: "Compare documentos autorizados em tabela, preservando a origem de cada informação.", blocks: ["Pergunta comum", "Documentos selecionados", "Resultados para conferir"] },
 };
 
-function SofiaConversationScreen({ message, setMessage, onSendMessage, assistantResponse, assistantLoading, assistantError }: { message: string; setMessage: (value: string) => void; onSendMessage: () => void; assistantResponse: string; assistantLoading: boolean; assistantError: string | null }) {
-    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">SOFIA IA</p><h2>Conversa</h2><p>Continue a conversa persistida com o motor Mike. A resposta depende da conexão autorizada e deve ser revisada.</p></div><span className="dz23-planning">Revisão humana</span></div><div className="dz23-panel dz23-conversation-panel"><label className="dz23-field"><span>Mensagem para a Sofia</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Pergunte sobre um caso ou peça o próximo passo" rows={6} /></label><div className="dz23-actions"><button type="button" className="dz23-primary" onClick={onSendMessage} disabled={assistantLoading} aria-busy={assistantLoading}>{assistantLoading ? "Consultando…" : "Enviar para a Sofia"}</button></div>{assistantError && <p className="dz23-error" role="alert">{assistantError}</p>}{assistantResponse ? <div className="dz23-sofia-response" aria-live="polite"><strong>Resposta da Sofia</strong><p>{assistantResponse}</p></div> : <p className="dz23-muted">A conversa será exibida aqui depois que o motor responder.</p>}</div></div>;
+function SofiaConversationScreen({ message, setMessage, onSendMessage, assistantResponse, assistantCitations, assistantLoading, assistantError }: { message: string; setMessage: (value: string) => void; onSendMessage: () => void; assistantResponse: string; assistantCitations: ShellCitation[]; assistantLoading: boolean; assistantError: string | null }) {
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">SOFIA IA</p><h2>Conversa</h2><p>Continue a conversa persistida com o motor Mike. A resposta depende da conexão autorizada e deve ser revisada.</p></div><span className="dz23-planning">Revisão humana</span></div><div className="dz23-panel dz23-conversation-panel"><label className="dz23-field"><span>Mensagem para a Sofia</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Pergunte sobre um caso ou peça o próximo passo" rows={6} /></label><div className="dz23-actions"><button type="button" className="dz23-primary" onClick={onSendMessage} disabled={assistantLoading} aria-busy={assistantLoading}>{assistantLoading ? "Consultando…" : "Enviar para a Sofia"}</button></div>{assistantError && <p className="dz23-error" role="alert">{assistantError}</p>}{assistantResponse ? <div className="dz23-sofia-response" aria-live="polite"><strong>Resposta da Sofia</strong><p>{assistantResponse}</p><CitationNote citations={assistantCitations} /></div> : <p className="dz23-muted">A conversa será exibida aqui depois que o motor responder.</p>}</div></div>;
+}
+
+function CitationNote({ citations }: { citations: ShellCitation[] }) {
+    return <div className="dz23-citation-note"><strong>Fontes da resposta</strong>{citations.length > 0 ? <ul>{citations.map((citation, index) => <li key={`${citation.filename ?? "fonte"}-${citation.page ?? index}`}>{citation.filename || "Fonte do caso"}{citation.page != null ? ` · fls. ${citation.page}` : ""}</li>)}</ul> : <span>Nenhuma página foi retornada pelo motor para esta resposta.</span>}</div>;
 }
 
 const officeSections = [
@@ -546,6 +567,7 @@ function CaseStageSurface({ stage, onStageChange, title, description, status = "
 function CaseSofiaSurface({ stage, onStageChange, caseId }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; caseId: string }) {
     const [message, setMessage] = useState("");
     const [responseText, setResponseText] = useState("");
+    const [citations, setCitations] = useState<ShellCitation[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [chatId, setChatId] = useState<string | null>(null);
@@ -562,6 +584,7 @@ function CaseSofiaSurface({ stage, onStageChange, caseId }: { stage: CaseStage; 
                 if (!active) return;
                 const lastAssistantMessage = [...detail.messages].reverse().find((item) => item.role === "assistant" && item.content);
                 if (lastAssistantMessage) setResponseText(lastAssistantMessage.content);
+                setCitations(citationsFromChat(detail));
             })
             .catch(() => {
                 if (active) setError("Não foi possível restaurar a conversa deste caso.");
@@ -581,15 +604,18 @@ function CaseSofiaSurface({ stage, onStageChange, caseId }: { stage: CaseStage; 
         setBusy(true);
         setError(null);
         setResponseText("");
+        setCitations([]);
+        let streamedChatId = chatId;
         try {
             const response = await streamChat({ project_id: caseId, chat_id: chatId ?? undefined, messages: [{ role: "user", content: trimmed }], signal: controller.signal });
             if (!response.ok) throw new Error("Não foi possível iniciar a conversa deste caso.");
             for await (const frame of readSseFrames(response, { signal: controller.signal })) {
                 const data = frame as { type?: string; chatId?: string; text?: string; message?: string; safe_to_display?: boolean };
-                if (data.type === "chat_id" && typeof data.chatId === "string") setChatId(data.chatId);
+                if (data.type === "chat_id" && typeof data.chatId === "string") { streamedChatId = data.chatId; setChatId(data.chatId); }
                 else if (data.type === "content_delta" && typeof data.text === "string") setResponseText((current) => current + data.text);
                 else if (data.type === "error") setError(data.safe_to_display && data.message ? data.message : "A Sofia não conseguiu concluir esta resposta.");
             }
+            if (streamedChatId) setCitations(citationsFromChat(await getChat(streamedChatId)));
         } catch (caught) {
             if (!controller.signal.aborted) setError(caught instanceof Error ? caught.message : "A Sofia não conseguiu responder.");
         } finally {
@@ -598,7 +624,7 @@ function CaseSofiaSurface({ stage, onStageChange, caseId }: { stage: CaseStage; 
         }
     }
 
-    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · SOFIA IA</p><h2>Sofia do caso</h2><p>A conversa usa o contexto autorizado deste caso. A Sofia organiza; o advogado confere e decide.</p></div><span className="dz23-planning">Revisão humana</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-conversation-panel"><label className="dz23-field"><span>Pergunta para a Sofia do caso</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Pergunte sobre os autos deste caso" rows={5} /></label><div className="dz23-actions"><button type="button" className="dz23-primary" onClick={() => void send()} disabled={busy} aria-busy={busy}>{busy ? "Consultando…" : "Enviar para a Sofia"}</button></div>{error && <p className="dz23-error" role="alert">{error}</p>}{responseText ? <div className="dz23-sofia-response" aria-live="polite"><strong>Sofia IA · Caso</strong><p>{responseText}</p></div> : <p className="dz23-muted">A resposta ficará vinculada a este caso depois que o motor responder.</p>}</div></div>;
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · SOFIA IA</p><h2>Sofia do caso</h2><p>A conversa usa o contexto autorizado deste caso. A Sofia organiza; o advogado confere e decide.</p></div><span className="dz23-planning">Revisão humana</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-conversation-panel"><label className="dz23-field"><span>Pergunta para a Sofia do caso</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Pergunte sobre os autos deste caso" rows={5} /></label><div className="dz23-actions"><button type="button" className="dz23-primary" onClick={() => void send()} disabled={busy} aria-busy={busy}>{busy ? "Consultando…" : "Enviar para a Sofia"}</button></div>{error && <p className="dz23-error" role="alert">{error}</p>}{responseText ? <div className="dz23-sofia-response" aria-live="polite"><strong>Sofia IA · Caso</strong><p>{responseText}</p><CitationNote citations={citations} /></div> : <p className="dz23-muted">A resposta ficará vinculada a este caso depois que o motor responder.</p>}</div></div>;
 }
 
 function ConnectAiScreen() { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CONEXÕES</p><h2>Conectar minha IA</h2><p>O motor Mike já possui o gerenciamento seguro de provedores. OAuth direto para contas de modelos só será mostrado depois de existir contrato e homologação correspondentes.</p></div><a className="dz23-primary" href="/settings/byok">Abrir conexões do motor</a></div><div className="dz23-ai-grid">{[{ name: "ChatGPT / OpenAI", provider: "OpenAI" }, { name: "Claude", provider: "Anthropic" }, { name: "OpenRouter", provider: "OpenRouter" }].map(({ name, provider }) => <div className="dz23-panel" key={name}><div className="dz23-card-heading"><div className="dz23-icon-tile"><Bot size={19} /></div><h3>{name}</h3></div><p>{provider}: configuração da conexão é feita na área segura do motor Mike, sem expor a chave nesta casca.</p><span className="dz23-planning">Gerenciar no motor</span><a className="dz23-secondary" href="/settings/byok">Gerenciar conexão</a></div>)}</div><div className="dz23-notice"><ShieldCheck size={18} aria-hidden="true" /><span>O programa nunca pede sua senha da conta da IA nem exibe uma chave guardada. Nenhum OAuth indisponível é anunciado como operacional.</span></div></div>; }

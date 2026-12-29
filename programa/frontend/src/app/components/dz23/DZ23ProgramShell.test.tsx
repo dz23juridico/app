@@ -30,6 +30,7 @@ describe("DZ23ProgramShell", () => {
         listProjectChats.mockReset();
         listProjectChats.mockResolvedValue([]);
         getChat.mockReset();
+        getChat.mockResolvedValue({ chat: { id: "chat-default" }, messages: [] });
         getProjectDirectoryLevel.mockReset();
         getProjectDirectoryLevel.mockResolvedValue({ documents: [], folders: [], documentsHasMore: false });
         getProjectPeople.mockReset();
@@ -151,6 +152,10 @@ describe("DZ23ProgramShell", () => {
     it("envia a mensagem da Sofia pelo contrato real de streaming do Mike", async () => {
         const user = userEvent.setup();
         streamChat.mockResolvedValue(new Response(null, { status: 200 }));
+        getChat.mockResolvedValue({
+            chat: { id: "chat-sofia-1" },
+            messages: [{ role: "assistant", content: "Resposta do motor Mike.", citations: [{ filename: "autos-sinteticos.pdf", page: 7 }] }],
+        });
         readSseFrames.mockImplementation(async function* () {
             yield { type: "chat_id", chatId: "chat-sofia-1" };
             yield { type: "content_delta", text: "Resposta do motor Mike." };
@@ -165,6 +170,7 @@ describe("DZ23ProgramShell", () => {
             signal: expect.any(AbortSignal),
         }));
         expect(await screen.findByText("Resposta do motor Mike.")).toBeInTheDocument();
+        expect(screen.getByText("autos-sinteticos.pdf · fls. 7")).toBeInTheDocument();
 
         await user.clear(screen.getByPlaceholderText("Pergunte sobre um caso, peça uma minuta ou anexe documentos"));
         await user.type(screen.getByPlaceholderText("Pergunte sobre um caso, peça uma minuta ou anexe documentos"), "Continue a análise");

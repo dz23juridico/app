@@ -31,3 +31,4 @@
 | AP-19b busca de casos | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Integração com `searchProjectDirectory`; sem provedor externo, dado real ou segredo. |
 | AP-19b quadro de permissões | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Integração com `getProjectPeople`; dados apenas do contrato autenticado do Mike. |
 | AP-19b paginação do inventário | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Uso de paginação já prevista no contrato do diretório; sem provedor externo ou dado real. |
+| AP-19b fontes da Sofia | Execução local e CI já configurado | Não informado | Não consumido externamente neste checkpoint | Leitura das citações já retornadas pelo chat; sem nova API ou provedor externo. |
