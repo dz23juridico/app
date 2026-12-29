@@ -1201,8 +1201,10 @@ documento autorizado, impede dois downloads simultâneos na casca, informa
 carregamento e exibe falha explícita; não foi criado visualizador nem rota nova.
 Evidências locais: teste focal `21/21 PASS`; typecheck `PASS`; build Next
 `PASS` com 50 páginas; `git diff --check PASS`. O lint global permanece
-`FAIL` por 99 erros preexistentes fora da fatia; não foi mascarado. CI e revisão
-independente desta alteração ainda estão pendentes.
+`FAIL` por 99 erros preexistentes fora da fatia; não foi mascarado. O CI do SHA
+`0553682` está verde nos cinco workflows (Backend gates, Secret scan, CodeQL,
+auditoria de dependências e inventário de componentes). Revisão independente e
+homologação autenticada permanecem pendentes.
 
 Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
 reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
