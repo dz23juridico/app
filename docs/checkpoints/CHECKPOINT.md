@@ -547,3 +547,11 @@ skips previstos); `node --check` dos módulos alterados PASS; `git diff --check`
 PASS. A medição em Windows limpo com 1.000, 5.000 e
 20.000 páginas, três repetições, p95 e taxa de falhas continua
 `NOT_TESTED`; AP-20 e G-APP-2 permanecem abertos.
+
+O primeiro build local do instalador revelou que o `electron-builder` apenas
+avisava quando `programa/desktop/local-stack` estava ausente e ainda produzia
+um executável incompleto. O script
+`programa/desktop/scripts/dz23/verify-local-windows-package.mjs` agora bloqueia
+esse caso antes do empacotamento, exigindo PostgreSQL, PostgREST, GoTrue,
+migrações e avisos das fontes. O artefato gerado antes desse portão não é
+considerado instalador válido.
