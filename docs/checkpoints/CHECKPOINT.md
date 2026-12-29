@@ -1301,6 +1301,22 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — recuperação de Memória e Quadro — 29/12/2026
+
+As telas Memória do caso e Quadro agora mostram falha de leitura e oferecem
+nova tentativa. A repetição usa novamente `getProjectMemory(caseId)` ou
+`getProjectPeople(caseId)`, sem reutilizar resultado de outro caso e sem
+alterar permissões pela interface. Evidências locais: teste focal `34/34
+PASS`; typecheck `PASS`; lint focal `PASS`; build Next `PASS` com 50 páginas;
+`git diff --check` pendente até o commit. Revisão independente e homologação
+autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — recuperação de Debate e Fontes — 29/12/2026
 
 Debate e Fontes para conferir agora exibem erro explícito e permitem nova

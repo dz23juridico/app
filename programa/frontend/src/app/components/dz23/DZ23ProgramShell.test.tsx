@@ -397,6 +397,23 @@ describe("DZ23ProgramShell", () => {
         expect(getProjectPeople).toHaveBeenCalledWith("case-access-1");
     });
 
+    it("permite tentar novamente o quadro após falha de permissões", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-access-retry-1", name: "Caso acesso retry" }]);
+        getProjectPeople
+            .mockRejectedValueOnce(new Error("falha transitória"))
+            .mockResolvedValueOnce({ owner: { display_name: "Responsável recuperado", role: "owner" }, members: [] });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(screen.getByRole("tab", { name: "Quadro" }));
+        await user.click(await screen.findByRole("button", { name: "Tentar verificar novamente" }));
+
+        expect(await screen.findByText("Responsável recuperado · owner")).toBeInTheDocument();
+        expect(getProjectPeople).toHaveBeenCalledTimes(2);
+    });
+
     it("carrega a próxima página do diretório quando o Mike sinaliza mais documentos", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-pages-1", name: "Caso paginado" }]);
@@ -455,6 +472,23 @@ describe("DZ23ProgramShell", () => {
         expect(await screen.findByText("Fato autorizado do caso.")).toBeInTheDocument();
         expect(screen.getByText(/Revisão 3 · origem manual/)).toBeInTheDocument();
         expect(getProjectMemory).toHaveBeenCalledWith("case-memory-1");
+    });
+
+    it("permite tentar novamente a memória após falha transitória", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-memory-retry-1", name: "Caso memória retry" }]);
+        getProjectMemory
+            .mockRejectedValueOnce(new Error("falha transitória"))
+            .mockResolvedValueOnce({ enabled: true, content: "Memória recuperada.", revision: 1, hash: "hash", updated_at: null, updated_by: null, source: "manual", status: "idle" });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(screen.getByRole("tab", { name: "Memória" }));
+        await user.click(await screen.findByRole("button", { name: "Tentar carregar memória novamente" }));
+
+        expect(await screen.findByText("Memória recuperada.")).toBeInTheDocument();
+        expect(getProjectMemory).toHaveBeenCalledTimes(2);
     });
 
     it("lista conversas persistidas do caso no debate sem inventar argumentos", async () => {
