@@ -1227,6 +1227,25 @@ confiança baixa/média. Principal risco: debate multi-IA estruturado, provas,
 peça, citações validadas e aprovação humana ainda não têm fluxo de domínio
 completo.
 
+## Checkpoint AP-19b — fontes citadas para conferência — 29/12/2026
+
+A etapa “Provas” agora consulta as conversas persistidas do caso por
+`listProjectChats(caseId)` e `getChat(chatId)`, reunindo somente as citações
+retornadas pelo contrato do Mike. A interface mostra fonte, folha e trecho
+quando disponíveis, com link para a conversa e aviso explícito de que citação
+não é prova confirmada. O estado é associado ao `caseId`; nenhuma conclusão ou
+prova é inventada. Evidências locais: teste focal `25/25 PASS`; typecheck
+`PASS`; lint focal `PASS`; build Next `PASS` com 50 páginas;
+`git diff --check PASS`. Revisão independente e homologação autenticada
+permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: debate multi-IA estruturado, matriz de
+provas, peça, citações validadas e aprovação humana ainda não têm fluxo de
+domínio completo.
+
 ## Checkpoint AP-19b — atualização dos estados dos autos — 29/12/2026
 
 A etapa de documentos ganhou a ação explícita “Atualizar estados”, que chama

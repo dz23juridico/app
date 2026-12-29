@@ -336,8 +336,8 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByRole("cell", { name: "Diretório autorizado do caso" })).toBeInTheDocument();
         expect(screen.getByText(/inventário completo/i)).toBeInTheDocument();
         await user.click(screen.getByRole("tab", { name: "Provas" }));
-        expect(screen.getByRole("heading", { name: "Provas" })).toBeInTheDocument();
-        expect(screen.getByText("Aguardando motor jurídico")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Fontes para conferir" })).toBeInTheDocument();
+        expect(await screen.findByText("Nenhuma citação foi retornada pelas conversas deste caso.")).toBeInTheDocument();
         await user.click(screen.getByRole("tab", { name: "Debate" }));
         expect(screen.getByRole("heading", { name: "Debate multi-IA" })).toBeInTheDocument();
     });
@@ -452,6 +452,24 @@ describe("DZ23ProgramShell", () => {
         expect(await screen.findByText("Pronto para leitura")).toBeInTheDocument();
         expect(screen.getByText(/7 página\(s\) · 1 sem texto/)).toBeInTheDocument();
         expect(getDocumentStatuses).toHaveBeenCalledWith(["doc-status-1"]);
+    });
+
+    it("lista citações persistidas para conferência sem tratá-las como prova", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-evidence-1", name: "Caso com fontes" }]);
+        listProjectChats.mockResolvedValue([{ id: "chat-evidence-1", title: "Análise das fontes" }]);
+        getChat.mockResolvedValue({ chat: { id: "chat-evidence-1" }, messages: [{ role: "assistant", content: "Resumo", citations: [{ filename: "autos.pdf", page: 4, quote: "Trecho retornado para conferência." }] }] });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("tab", { name: "Provas" }));
+
+        expect(await screen.findByText("autos.pdf · fls. 4")).toBeInTheDocument();
+        expect(screen.getByText("Trecho retornado para conferência.")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Conferir conversa" })).toHaveAttribute("href", "/assistant/chat/chat-evidence-1");
+        expect(screen.getByText(/não é prova confirmada/i)).toBeInTheDocument();
+        expect(getChat).toHaveBeenCalledWith("chat-evidence-1");
     });
 
     it("lista as revisões tabulares reais vinculadas ao caso", async () => {

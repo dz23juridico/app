@@ -608,7 +608,7 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     if (isInventoryStage(activeStage)) {
         return <InventorySummary stage={activeStage} onStageChange={onStageChange} documents={documents} loading={documentsLoading} error={documentsError} onRefresh={() => void refreshDocuments()} />;
     }
-    if (activeStage === "provas") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Provas" description="Vincule cada afirmação a uma fonte dos autos. Esta casca não inventa provas nem conclusões." blocks={["Afirmações sem prova", "Matriz de provas", "Origem e estado de conferência"]} />;
+    if (activeStage === "provas") return <CaseEvidenceSurface stage={activeStage} onStageChange={onStageChange} caseId={caseId} />;
     if (activeStage === "sofia") return <CaseSofiaSurface stage={activeStage} onStageChange={onStageChange} caseId={caseId} />;
     if (activeStage === "angulos") return <CaseStageSurface stage={activeStage} onStageChange={onStageChange} title="Ângulos" description="Compare perspectivas possíveis sem apresentar uma conclusão jurídica automática." blocks={["Fatos relevantes", "Teses a comparar", "Pontos de atenção"]} />;
     if (activeStage === "quadro") return <CasePeopleSurface stage={activeStage} onStageChange={onStageChange} people={peopleState.caseId === caseId ? peopleState.data : null} loading={Boolean(caseId && peopleState.caseId !== caseId)} error={peopleState.caseId === caseId ? peopleState.error : null} />;
@@ -649,6 +649,25 @@ function CaseDebateSurface({ stage, onStageChange, caseId }: { stage: CaseStage;
     const chats = chatState.caseId === caseId ? chatState.chats : [];
     const error = chatState.caseId === caseId ? chatState.error : null;
     return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · DEBATE</p><h2>Debate multi-IA</h2><p>Conversas persistidas deste caso, retornadas pelo motor Mike. Papéis, argumentos e referências só aparecem quando o contrato os fornecer.</p></div><span className="dz23-planning">Conversas do motor</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando conversas…</p>}{error && <p className="dz23-error" role="alert">{error}</p>}{!loading && !error && chats.length === 0 && <p className="dz23-muted">Nenhuma conversa persistida foi encontrada neste caso.</p>}{chats.map((chat) => <div className="dz23-stage-block" key={chat.id}><strong>{chat.title || "Conversa sem título"}</strong><span>{chat.updated_at ? `Atualizada em ${new Date(chat.updated_at).toLocaleDateString("pt-BR")}` : "Data não informada"}</span><a className="dz23-link-button" href={`/assistant/chat/${encodeURIComponent(chat.id)}`}>Abrir conversa</a></div>)}<p className="dz23-notice">Esta etapa não inventa uma sala de debate, argumentos ou citações. A aprovação e a decisão permanecem humanas.</p></div></div>;
+}
+
+function CaseEvidenceSurface({ stage, onStageChange, caseId }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; caseId: string }) {
+    const [evidenceState, setEvidenceState] = useState<{ caseId: string; citations: Array<ShellCitation & { chatId: string }>; error: string | null }>({ caseId: "", citations: [], error: null });
+    useEffect(() => {
+        let active = true;
+        listProjectChats(caseId)
+            .then(async (chats) => {
+                const details = await Promise.all(chats.map(async (chat) => ({ chatId: chat.id, detail: await getChat(chat.id) })));
+                const citations = details.flatMap(({ chatId, detail }) => citationsFromChat(detail).map((citation) => ({ ...citation, chatId })));
+                if (active) setEvidenceState({ caseId, citations, error: null });
+            })
+            .catch(() => { if (active) setEvidenceState({ caseId, citations: [], error: "Não foi possível carregar as fontes citadas nas conversas deste caso." }); });
+        return () => { active = false; };
+    }, [caseId]);
+    const loading = evidenceState.caseId !== caseId;
+    const citations = evidenceState.caseId === caseId ? evidenceState.citations : [];
+    const error = evidenceState.caseId === caseId ? evidenceState.error : null;
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · PROVAS</p><h2>Fontes para conferir</h2><p>Citações retornadas pelas conversas persistidas deste caso. Elas precisam ser conferidas nos autos antes de qualquer uso.</p></div><span className="dz23-planning">Sem conclusão automática</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando fontes citadas…</p>}{error && <p className="dz23-error" role="alert">{error}</p>}{!loading && !error && citations.length === 0 && <p className="dz23-muted">Nenhuma citação foi retornada pelas conversas deste caso.</p>}{citations.map((citation, index) => <div className="dz23-stage-block" key={`${citation.chatId}-${index}`}><strong>{citation.filename || "Fonte sem nome"}{citation.page != null ? ` · fls. ${citation.page}` : ""}</strong><span>{citation.quote || "A conversa não retornou trecho textual."}</span><a className="dz23-link-button" href={`/assistant/chat/${encodeURIComponent(citation.chatId)}`}>Conferir conversa</a></div>)}<p className="dz23-notice">Uma citação retornada pela IA não é prova confirmada. A conferência humana, a origem e a página do documento continuam obrigatórias.</p></div></div>;
 }
 
 function CaseStageTabs({ stage, onStageChange }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void }) {
