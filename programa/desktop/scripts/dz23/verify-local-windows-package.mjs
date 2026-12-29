@@ -6,18 +6,19 @@ const desktop = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.
 const stack = path.join(desktop, "local-stack");
 
 const required = [
-  ["PostgreSQL", path.join(stack, "bin", "pg", "bin", "postgres.exe")],
-  ["PostgREST", path.join(stack, "bin", "postgrest.exe")],
-  ["GoTrue", path.join(stack, "bin", "gotrue.exe")],
-  ["migrações GoTrue", path.join(stack, "bin", "gotrue-migrations")],
-  ["avisos das fontes", path.join(stack, "bin", "notices", "sources.json")],
+  ["PostgreSQL", path.join(stack, "bin", "pg", "bin", "postgres.exe"), "file"],
+  ["PostgREST", path.join(stack, "bin", "postgrest.exe"), "file"],
+  ["GoTrue", path.join(stack, "bin", "gotrue.exe"), "file"],
+  ["migrações GoTrue", path.join(stack, "bin", "gotrue-migrations"), "directory"],
+  ["avisos das fontes", path.join(stack, "bin", "notices", "sources.json"), "file"],
 ];
 
 const missing = [];
-for (const [name, file] of required) {
+for (const [name, file, expectedType] of required) {
   try {
     const stat = await fs.stat(file);
-    if (!stat.isFile()) missing.push(`${name}: não é arquivo`);
+    const valid = expectedType === "directory" ? stat.isDirectory() : stat.isFile();
+    if (!valid) missing.push(`${name}: tipo inválido (esperado ${expectedType})`);
   } catch (error) {
     if (error.code === "ENOENT") missing.push(`${name}: ${file}`);
     else throw error;

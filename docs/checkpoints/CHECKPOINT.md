@@ -553,5 +553,7 @@ avisava quando `programa/desktop/local-stack` estava ausente e ainda produzia
 um executável incompleto. O script
 `programa/desktop/scripts/dz23/verify-local-windows-package.mjs` agora bloqueia
 esse caso antes do empacotamento, exigindo PostgreSQL, PostgREST, GoTrue,
-migrações e avisos das fontes. O artefato gerado antes desse portão não é
-considerado instalador válido.
+migrações (diretório) e avisos das fontes. O artefato gerado antes desse portão
+não é considerado instalador válido. O primeiro run Windows deste commit
+revelou e confirmou a correção necessária: as migrações são um diretório, não
+um arquivo.
