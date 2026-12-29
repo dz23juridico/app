@@ -20,7 +20,7 @@ import {
     X,
 } from "lucide-react";
 import Image from "next/image";
-import { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listProjectChats, listProjects, searchProjectDirectory, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, searchProjectDirectory, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
 import { readSseFrames } from "@/app/lib/sse";
 
 type LocalCase = { id: string; name: string };
@@ -454,6 +454,10 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
     const [uploading, setUploading] = useState(false);
     const [documents, setDocuments] = useState<Array<{ id: string; filename: string; status: string; fileType: string | null; pageCount: number | null; textlessPages: number | null }>>([]);
     const [documentsHasMore, setDocumentsHasMore] = useState(false);
+    const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(null);
+    const [documentVersions, setDocumentVersions] = useState<Array<{ id: string; version_number: number | null; source: string; created_at: string; filename: string | null }>>([]);
+    const [versionsLoading, setVersionsLoading] = useState(false);
+    const [versionsError, setVersionsError] = useState<string | null>(null);
     const [documentsLoading, setDocumentsLoading] = useState(false);
     const [documentsError, setDocumentsError] = useState<string | null>(null);
     const [peopleState, setPeopleState] = useState<{ caseId: string; data: Awaited<ReturnType<typeof getProjectPeople>> | null; error: string | null }>({ caseId: "", data: null, error: null });
@@ -513,6 +517,26 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
             setNotice("Não foi possível enviar os arquivos. Nenhum documento foi considerado confirmado.");
         } finally { setUploading(false); }
     }
+    async function toggleDocumentVersions(documentId: string) {
+        if (selectedDocumentId === documentId) {
+            setSelectedDocumentId(null);
+            setDocumentVersions([]);
+            setVersionsError(null);
+            return;
+        }
+        setSelectedDocumentId(documentId);
+        setDocumentVersions([]);
+        setVersionsError(null);
+        setVersionsLoading(true);
+        try {
+            const result = await listDocumentVersions(documentId);
+            setDocumentVersions(result.versions.map((version) => ({ id: version.id, version_number: version.version_number, source: version.source, created_at: version.created_at, filename: version.filename })));
+        } catch {
+            setVersionsError("Não foi possível carregar as versões deste documento.");
+        } finally {
+            setVersionsLoading(false);
+        }
+    }
     if (!hasCase || !caseId) return <div className="dz23-empty-state"><FolderOpen size={28} /><h3>Nenhum caso selecionado</h3><p>Crie um caso antes de abrir os autos.</p></div>;
     const documentRows = documents.map((document) => (
         <div className="dz23-document-row" key={document.id}>
@@ -527,6 +551,8 @@ function CaseFlow({ stage: activeStage, onStageChange, hasCase, caseId }: { stag
                     : `${document.pageCount} página(s)${document.textlessPages ? ` · ${document.textlessPages} sem texto` : ""}`}
                 {document.fileType ? ` · ${document.fileType.toUpperCase()}` : ""}
             </small>
+            <button type="button" className="dz23-link-button" onClick={() => void toggleDocumentVersions(document.id)}>{selectedDocumentId === document.id ? "Ocultar versões" : "Ver versões"}</button>
+            {selectedDocumentId === document.id && <div className="dz23-document-versions" aria-live="polite">{versionsLoading && <span className="dz23-muted">Carregando versões…</span>}{versionsError && <span className="dz23-error" role="alert">{versionsError}</span>}{!versionsLoading && !versionsError && documentVersions.length === 0 && <span className="dz23-muted">Nenhuma versão retornada para este documento.</span>}{documentVersions.map((version) => <span key={version.id}>Versão {version.version_number ?? "sem número"} · {version.source} · {new Date(version.created_at).toLocaleDateString("pt-BR")}</span>)}</div>}
         </div>
     ));
     if (isInventoryStage(activeStage)) {

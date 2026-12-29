@@ -3,12 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listProjectChats, listProjects, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), getProjectPeople: vi.fn(), listChats: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
+const { createProject, getChat, getProjectDirectoryLevel, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, searchProjectDirectory, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), getProjectPeople: vi.fn(), listChats: vi.fn(), listDocumentVersions: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), searchProjectDirectory: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
     getChat,
     getProjectDirectoryLevel,
     getProjectPeople,
+    listDocumentVersions,
     listChats,
     listProjectChats,
     listProjects,
@@ -35,6 +36,8 @@ describe("DZ23ProgramShell", () => {
         getProjectDirectoryLevel.mockResolvedValue({ documents: [], folders: [], documentsHasMore: false });
         getProjectPeople.mockReset();
         getProjectPeople.mockResolvedValue({ owner: { display_name: "Advogada responsável", role: "owner" }, members: [] });
+        listDocumentVersions.mockReset();
+        listDocumentVersions.mockResolvedValue({ current_version_id: null, versions: [] });
         createProject.mockResolvedValue({ id: "case-local-1", name: "Cliente de teste contra Parte de teste" });
         streamChat.mockReset();
         readSseFrames.mockReset();
@@ -361,5 +364,20 @@ describe("DZ23ProgramShell", () => {
 
         expect(await screen.findByText("pagina-2.pdf")).toBeInTheDocument();
         expect(getProjectDirectoryLevel).toHaveBeenLastCalledWith("case-pages-1", { limit: 100, offset: 1 });
+    });
+
+    it("expande o histórico real de versões de um documento", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-versions-1", name: "Caso com versões" }]);
+        getProjectDirectoryLevel.mockResolvedValue({ documents: [{ id: "doc-version-1", filename: "contrato.pdf", status: "ready", page_count: 3, textless_page_count: 0, file_type: "pdf" }], folders: [], documentsHasMore: false });
+        listDocumentVersions.mockResolvedValue({ current_version_id: "version-2", versions: [{ id: "version-1", version_number: 1, source: "upload", created_at: "2026-12-01T00:00:00Z", filename: "contrato.pdf" }, { id: "version-2", version_number: 2, source: "upload", created_at: "2026-12-02T00:00:00Z", filename: "contrato.pdf" }] });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        await user.click(await screen.findByRole("button", { name: "Ver versões" }));
+
+        expect(await screen.findByText(/Versão 2 · upload/)).toBeInTheDocument();
+        expect(listDocumentVersions).toHaveBeenCalledWith("doc-version-1");
     });
 });

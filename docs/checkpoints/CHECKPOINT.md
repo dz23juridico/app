@@ -1159,3 +1159,19 @@ meta “casca DZ23 + motor Mike”: `83%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: a maior parte de provas, debate, peça,
 citações validadas e aprovação humana ainda não está integrada como domínio
 operacional completo.
+
+## Checkpoint AP-19b — histórico de versões dos autos — 29/12/2026
+
+Cada documento do inventário agora pode expandir seu histórico real de versões
+por `listDocumentVersions(documentId)`. A casca mostra número, origem e data da
+versão, com carregamento e erro explícitos; não baixa, edita nem inventa uma
+versão. Evidências: teste focal `19/19 PASS`; typecheck `PASS`; ESLint focal
+`PASS`; build Next `PASS` com 50 páginas; `git diff --check PASS`. O CI do
+`614ddc4` ainda será aguardado para esta nova alteração. Revisão independente e
+homologação autenticada permanecem pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `85%`; estimativa restante `2–5 dias úteis`,
+confiança baixa/média. Principal risco: provas estruturadas, debate, peça,
+citações validadas e aprovação humana ainda não têm fluxo operacional completo.
