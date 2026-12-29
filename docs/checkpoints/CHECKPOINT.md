@@ -1069,3 +1069,22 @@ meta “casca DZ23 + motor Mike”: `65%`; estimativa restante `3–6 dias útei
 confiança baixa/média. Principal risco: inventário, provas, debate, peça e
 aprovação ainda precisam de contratos reais e homologação, e várias telas
 legadas continuam fora da casca canônica.
+
+## Checkpoint AP-19b — restauração da Sofia por caso — 29/12/2026
+
+Ao abrir a etapa “Sofia do caso”, a casca consulta `listProjectChats(caseId)`
+e restaura o chat mais recente com `getChat`. A última resposta é exibida no
+contexto daquele processo; falhas de restauração têm estado de erro explícito.
+O envio posterior continua usando o `project_id` e o `chat_id` do caso.
+
+Arquivos alterados: `programa/frontend/src/app/components/dz23/DZ23ProgramShell.tsx`
+e `DZ23ProgramShell.test.tsx`. Evidências: teste focal 14/14 PASS; typecheck
+PASS; ESLint focal PASS; build Next PASS com 50 páginas; `git diff --check`
+PASS. Backend autenticado real e homologação visual continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Progresso estimado da
+meta “casca DZ23 + motor Mike”: `70%`; estimativa restante `3–6 dias úteis`,
+confiança baixa/média. Principal risco: as etapas de provas, debate, peça,
+citações e aprovação ainda precisam ser ligadas a contratos reais e testadas
+com permissões/autos autorizados.

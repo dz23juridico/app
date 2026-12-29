@@ -3,12 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, getChat, getProjectDirectoryLevel, listChats, listProjects, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), listChats: vi.fn(), listProjects: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
+const { createProject, getChat, getProjectDirectoryLevel, listChats, listProjectChats, listProjects, streamChat, readSseFrames } = vi.hoisted(() => ({ createProject: vi.fn(), getChat: vi.fn(), getProjectDirectoryLevel: vi.fn(), listChats: vi.fn(), listProjectChats: vi.fn(), listProjects: vi.fn(), streamChat: vi.fn(), readSseFrames: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
     getChat,
     getProjectDirectoryLevel,
     listChats,
+    listProjectChats,
     listProjects,
     streamChat,
     uploadProjectDocuments: vi.fn(),
@@ -22,6 +23,8 @@ describe("DZ23ProgramShell", () => {
         listProjects.mockResolvedValue([]);
         listChats.mockReset();
         listChats.mockResolvedValue([]);
+        listProjectChats.mockReset();
+        listProjectChats.mockResolvedValue([]);
         getChat.mockReset();
         getProjectDirectoryLevel.mockReset();
         getProjectDirectoryLevel.mockResolvedValue({ documents: [], folders: [], documentsHasMore: false });
@@ -73,6 +76,30 @@ describe("DZ23ProgramShell", () => {
             messages: [{ role: "user", content: "Quais documentos devo conferir?" }],
         }));
         expect(await screen.findByText("Resposta vinculada ao caso.")).toBeInTheDocument();
+    });
+
+    it("restaura a conversa da Sofia do caso pelo chat persistido do projeto", async () => {
+        const user = userEvent.setup();
+        listProjectChats.mockResolvedValue([{ id: "case-chat-restored" }]);
+        getChat.mockResolvedValue({
+            chat: { id: "case-chat-restored" },
+            messages: [
+                { role: "user", content: "Pergunta do caso" },
+                { role: "assistant", content: "Resposta restaurada do caso." },
+            ],
+        });
+        render(<DZ23ProgramShell />);
+
+        await user.click(screen.getByRole("button", { name: "Abrir caso novo" }));
+        await user.type(screen.getByPlaceholderText("Nome da cliente ou do cliente"), "Cliente");
+        await user.type(screen.getByPlaceholderText("Nome da parte contrária"), "Parte");
+        await user.selectOptions(screen.getByRole("combobox", { name: "Área do Direito" }), "Cível");
+        await user.click(screen.getByRole("button", { name: "Criar caso" }));
+        await user.click(screen.getByRole("tab", { name: "Sofia do caso" }));
+
+        expect(await screen.findByText("Resposta restaurada do caso.")).toBeInTheDocument();
+        expect(listProjectChats).toHaveBeenCalledWith("case-local-1");
+        expect(getChat).toHaveBeenCalledWith("case-chat-restored");
     });
 
     it("oferece busca, ajuda e tema sem inserir segredo ou chamar rede", async () => {

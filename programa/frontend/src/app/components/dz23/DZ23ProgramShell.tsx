@@ -20,7 +20,7 @@ import {
     X,
 } from "lucide-react";
 import Image from "next/image";
-import { createProject, getChat, getProjectDirectoryLevel, listChats, listProjects, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { createProject, getChat, getProjectDirectoryLevel, listChats, listProjectChats, listProjects, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
 import { readSseFrames } from "@/app/lib/sse";
 
 type LocalCase = { id: string; name: string };
@@ -512,6 +512,23 @@ function CaseSofiaSurface({ stage, onStageChange, caseId }: { stage: CaseStage; 
     const [chatId, setChatId] = useState<string | null>(null);
     const abortRef = useRef<AbortController | null>(null);
     useEffect(() => () => abortRef.current?.abort(), []);
+    useEffect(() => {
+        let active = true;
+        listProjectChats(caseId)
+            .then(async (chats) => {
+                const latest = chats[0];
+                if (!latest || !active) return;
+                setChatId(latest.id);
+                const detail = await getChat(latest.id);
+                if (!active) return;
+                const lastAssistantMessage = [...detail.messages].reverse().find((item) => item.role === "assistant" && item.content);
+                if (lastAssistantMessage) setResponseText(lastAssistantMessage.content);
+            })
+            .catch(() => {
+                if (active) setError("Não foi possível restaurar a conversa deste caso.");
+            });
+        return () => { active = false; };
+    }, [caseId]);
 
     async function send() {
         const trimmed = message.trim();
