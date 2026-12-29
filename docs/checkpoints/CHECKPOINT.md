@@ -697,3 +697,20 @@ RQ-27b e daria evidência falsa de proteção.
 Estado: `NOT_IMPLEMENTED_BY_DESIGN_DEPENDENCY`. A implementação deve entrar
 com o gateway, envelope de conteúdo não confiável, limite de ferramentas e
 testes adversariais da AP-55; nenhum dado real ou modelo externo foi usado.
+
+## Checkpoint AP-21 / F0A-01 — preparação da revisão de licenças — 30/12/2026
+
+Foi criado `docs/f0/F0A01_REVISAO_LICENCAS.md` como registro factual de
+preparação. O documento separa licença de código, conteúdo/acervo,
+dependências transitivas, atribuição e redistribuição; fixa os commits já
+registrados no G1; marca `leis-do-brasil` como `LICENSE_ONLY`; e lista as
+verificações LIC-01 a LIC-06 que ainda precisam de evidência.
+
+Este checkpoint não atribui parecer independente, não fecha F0A-01/AP-21 e
+não habilita qualquer fonte ou componente. O G1 existente continua sendo
+`self-verified`; SBOM transitivo, inspeção do acervo, revisão independente e
+aceite aplicável permanecem pendentes.
+
+Evidência local: `git diff --check` e `npm.cmd run check:plano` devem ser
+executados no SHA do commit desta preparação. Revisão independente e CI ainda
+não foram atribuídos a este arquivo.
