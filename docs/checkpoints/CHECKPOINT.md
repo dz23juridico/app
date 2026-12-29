@@ -358,3 +358,30 @@ confiáveis enquanto o corpus, indexação, motor jurídico, CI do instalador e
 homologação permanecerem abertos. Risco principal: atualizar o commit/SHA quando
 o corpus for publicado e testar novamente com arquivos jurídicos reais, incluindo
 licença, origem, vigência, busca e citações.
+## Checkpoint AP-19e — CI verde do instalador Windows e acervo local — 30/12/2026
+
+O CI confirmou a cadeia Windows autocontida no commit `9b89ac7` da branch
+`fatia/ap-19e-nuvem-celular`. O workflow de serviços nativos concluiu com sucesso,
+incluindo a prova de PostgreSQL, GoTrue e PostgREST com dados sintéticos. O
+workflow desktop também concluiu com sucesso: testes desktop, preparação dos
+serviços, build/stage da aplicação, criação do instalador NSIS, auditoria da
+marca, auditoria de termos e upload do artefato.
+
+Evidências CI: [serviços Windows run 52569930075](https://github.com/dz23juridico/app/actions/runs/52569930075)
+e [Windows desktop run 52569930100](https://github.com/dz23juridico/app/actions/runs/52569930100),
+ambos `success`. O artefato `dz23-juridico-windows-local-installer` foi publicado
+com `497932557` bytes e baixado localmente para validação em
+`%TEMP%/dz23-installer-check-52569930100-9fd9824872714c7c8f158c7f163fb184/`;
+o executável é `DZ23 Jurídico.IA Setup 0.1.0.exe` com `500039160` bytes.
+
+Estado: IMPLEMENTED/LOCAL_VERIFIED para o empacotamento Windows e a preparação
+segura do snapshot de legislação; CI verde. O instalador ainda não é
+HOMOLOGATED em uma máquina do proprietário, não há assinatura digital de
+produção e o repositório `leis-do-brasil` no commit fixado continua
+`contentStatus: "license-only"`, sem corpus nem indexador de consulta. Telas
+funcionais reais permanecem `0/217`; a prévia demo `217/217` não conta.
+Percentual oficial indisponível até AP-10. Estimativa [H]: não é possível
+calcular dias restantes de forma confiável enquanto a homologação local, o
+corpus jurídico, o indexador e o motor jurídico permanecerem abertos. Risco
+principal: o instalador precisa ser aberto e exercitado em Windows pelo
+proprietário antes de qualquer afirmação de release.
