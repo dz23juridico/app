@@ -27,6 +27,7 @@ class PageInventory(BaseModel):
     pronta: int
     falhou: int
     ilegivel: int
+    retirada_por_sigilo: int
 
 
 class InventoryCompleteness(BaseModel):
@@ -66,6 +67,10 @@ def get_inventory(case_id: UUID, context: CasesReadContext) -> InventoryResponse
     documents = context.connection.execute(
         """
         SELECT d.id, d.original_name, d.status
+             , EXISTS (
+                 SELECT 1 FROM f209_inventory_acceptances AS a
+                 WHERE a.tenant_id = d.tenant_id AND a.document_id = d.id
+             ) AS inventario_aceito
         FROM f201_documents AS d
         WHERE d.case_id = %s
           AND d.tenant_id = current_setting('app.tenant_id', true)::uuid
@@ -75,7 +80,11 @@ def get_inventory(case_id: UUID, context: CasesReadContext) -> InventoryResponse
     ).fetchall()
     pages = context.connection.execute(
         """
-        SELECT p.document_id, p.status
+        SELECT p.document_id, p.status,
+               EXISTS (
+                   SELECT 1 FROM f209_inventory_acceptances AS a
+                   WHERE a.tenant_id = p.tenant_id AND a.page_id = p.id
+               ) AS inventario_aceito
         FROM f201_document_pages AS p
         JOIN f201_documents AS d ON d.id = p.document_id AND d.tenant_id = p.tenant_id
         WHERE d.case_id = %s
@@ -93,19 +102,26 @@ def get_inventory(case_id: UUID, context: CasesReadContext) -> InventoryResponse
             falhou=1 if status == "falhou" else 0,
             ilegivel=1 if status == "ilegivel" else 0,
         )
-        for _, name, status in documents
+        for _, name, status, _ in documents
     ]
 
-    counted_page_statuses = {"pronta", "falhou", "ilegivel"}
-    counted_pages = sum(1 for _, status in pages if status in counted_page_statuses)
+    counted_page_statuses = {"pronta"}
+    counted_pages = sum(
+        1
+        for _, status, accepted in pages
+        if status in counted_page_statuses
+        or (status in {"falhou", "ilegivel", "retirada por sigilo"} and accepted)
+    )
     counted_files = 0
-    for document_id, _, status in documents:
+    for document_id, _, status, accepted in documents:
         if status in {"falhou", "ilegivel"}:
-            counted_files += 1
+            counted_files += 1 if accepted else 0
         elif status == "enumerado":
-            document_pages = [row[1] for row in pages if row[0] == document_id]
+            document_pages = [row[1:] for row in pages if row[0] == document_id]
             if document_pages and all(
-                page_status in counted_page_statuses for page_status in document_pages
+                page_status in counted_page_statuses
+                or (page_status in {"falhou", "ilegivel", "retirada por sigilo"} and page_accepted)
+                for page_status, page_accepted in document_pages
             ):
                 counted_files += 1
 
@@ -117,6 +133,7 @@ def get_inventory(case_id: UUID, context: CasesReadContext) -> InventoryResponse
             pronta=page_statuses["pronta"],
             falhou=page_statuses["falhou"],
             ilegivel=page_statuses["ilegivel"],
+            retirada_por_sigilo=page_statuses["retirada por sigilo"],
         ),
         completude=InventoryCompleteness(
             arquivos_contabilizados=counted_files,

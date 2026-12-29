@@ -24,7 +24,12 @@ def inventory_database(f102_database: None) -> None:  # noqa: F811
     case_b = None
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
         conn.execute(migration.read_text(encoding="utf-8"))
+        acceptance_migration = (
+            Path(__file__).parents[2] / "migrations/015_f2_10_inventory_acceptance.up.sql"
+        )
+        conn.execute(acceptance_migration.read_text(encoding="utf-8"))
         conn.execute("GRANT SELECT, INSERT ON f201_documents, f201_document_pages TO dz23_f102_app")
+        conn.execute("GRANT SELECT, INSERT ON f209_inventory_acceptances TO dz23_f102_app")
         case_a = conn.execute(
             "SELECT id FROM f102_cases WHERE tenant_id = %s ORDER BY id LIMIT 1", (TENANT_A,)
         ).fetchone()[0]
@@ -62,6 +67,7 @@ def inventory_database(f102_database: None) -> None:  # noqa: F811
         )
     yield
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
+        conn.execute("DROP TABLE IF EXISTS f209_inventory_acceptances CASCADE")
         conn.execute("DROP TABLE IF EXISTS f201_document_pages CASCADE")
         conn.execute("DROP TABLE IF EXISTS f201_documents CASCADE")
 
@@ -83,6 +89,7 @@ def test_inventory_is_tenant_scoped_and_reports_incomplete_pages(inventory_datab
         "pronta": 1,
         "falhou": 0,
         "ilegivel": 0,
+        "retirada_por_sigilo": 0,
     }
     assert body["completude"] == {
         "arquivos_contabilizados": 0,
@@ -99,6 +106,48 @@ def test_inventory_rejects_cross_tenant_case_lookup(inventory_database: None):
         headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read"),
     )
     assert response.status_code == 404
+
+
+def test_inventory_failure_counts_only_after_seeded_acceptance(inventory_database: None):
+    case_id = _case_id(TENANT_A)
+    with psycopg.connect(_admin_url(), autocommit=True) as conn:
+        document_id = conn.execute(
+            "SELECT id FROM f201_documents WHERE tenant_id = %s ORDER BY id LIMIT 1",
+            (TENANT_A,),
+        ).fetchone()[0]
+        page_id = uuid4()
+        conn.execute(
+            """
+            INSERT INTO f201_document_pages
+                (id, tenant_id, document_id, page_number, status)
+            VALUES (%s, %s, %s, 3, 'falhou')
+            """,
+            (page_id, TENANT_A, document_id),
+        )
+
+    response = _client().get(
+        f"/api/v1/casos/{case_id}/inventario",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read"),
+    )
+    assert response.status_code == 200
+    assert response.json()["completude"]["paginas_contabilizadas"] == 1
+
+    with psycopg.connect(_admin_url(), autocommit=True) as conn:
+        conn.execute(
+            """
+            INSERT INTO f209_inventory_acceptances
+                (id, tenant_id, case_id, page_id, justification, accepted_by, mfa_verified_at)
+            VALUES (%s, %s, %s, %s, 'conteúdo conferido manualmente', 'user-a', now())
+            """,
+            (uuid4(), TENANT_A, case_id, page_id),
+        )
+
+    accepted = _client().get(
+        f"/api/v1/casos/{case_id}/inventario",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read"),
+    )
+    assert accepted.status_code == 200
+    assert accepted.json()["completude"]["paginas_contabilizadas"] == 2
 
 
 def _case_id(tenant_id):
