@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
+from uuid import UUID
 
 from .config import Settings
 
@@ -37,6 +39,19 @@ class LocalObjectStorage:
 
     def abort_multipart(self, *, key: str, upload_id: str) -> None:
         return None
+
+
+def local_object_path(settings: Settings, tenant_id: UUID, storage_key: str) -> Path:
+    """Resolve the local object only inside the authenticated tenant root."""
+
+    parts = PurePosixPath(storage_key).parts
+    if len(parts) < 3 or parts[0] != str(tenant_id):
+        raise ValueError("storage_key fora do prefixo do tenant")
+    root = (settings.upload_root / str(tenant_id)).resolve()
+    path = settings.upload_root / str(tenant_id) / parts[1] / "object"
+    if root not in path.resolve().parents:
+        raise ValueError("objeto fora da raiz do tenant")
+    return path
 
 
 class S3ObjectStorage:

@@ -626,3 +626,33 @@ Estado: `IMPLEMENTED/CI_VERIFIED` para o contrato e os testes do adapter.
 Ainda não fecha AP-31 nem G-APP-2: falta executar Tesseract real no Windows
 limpo, comprovar o OCR em página escaneada em português e integrar a medição
 LOC-0. A revisão jurídica e os limiares de aceite permanecem os do plano.
+
+## Checkpoint AP-32 — rota autenticada da página — 30/12/2026
+
+Foi adicionada a rota `GET /api/v1/casos/{case_id}/documentos/{document_id}/paginas/{page_number}`
+em `apps/api/src/dz23_api/pages.py`. Ela exige `casos:read`, usa o tenant da
+identidade autenticada na consulta, relaciona explicitamente caso, documento e
+página, não diferencia recursos de outra empresa de uma página inexistente,
+recusa upload incompleto, página ainda não pronta e storage remoto não
+suportado, e não permite que `storage_key` escape da raiz local do tenant.
+PDFs são renderizados sob demanda com o orçamento de pixels já configurado;
+imagens são servidas com limite de 50 MiB. A resposta é `private, no-store` e
+usa `nosniff`.
+
+Arquivos: `apps/api/src/dz23_api/pages.py`, `main.py`, `storage.py` e
+`apps/api/tests/test_pages.py`. O helper de caminho local ficou centralizado em
+`storage.py` para a nova rota.
+
+Evidências locais: `pytest apps/api/tests/test_pages.py -q` = 3/3 PASS;
+Ruff no código/testes da API = PASS; suíte não-integração coletada sem falhas;
+`npm.cmd run check:plano` = 8/8 PASS; `npm.cmd run check:matrizes` = 7/7 PASS;
+`git diff --check` = PASS. Integrações PostgreSQL não foram executadas neste
+ambiente por ausência de `DZ23_TEST_DATABASE_URL`; isso não é promovido a
+PASS. O cálculo oficial continua `0/207 (0%)` produto e `0/45 (0%)` telas,
+porque os requisitos ainda não têm linhas promovidas para `PASS/CI_VERIFIED` na
+matriz.
+
+Estado: `IMPLEMENTED/LOCAL_VERIFIED`; falta CI e revisão independente para
+`CI_VERIFIED`. O acervo local de leis permanece preparado no programa, mas o
+repositório fixado ainda está em `license-only`; portanto não há corpus
+consultável até o dono publicar leis e atualizar commit/SHA com conteúdo real.
