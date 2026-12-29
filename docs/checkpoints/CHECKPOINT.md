@@ -684,3 +684,16 @@ ficou verde, incluindo PostgreSQL RLS (`128 passed`).
 Estado: `IMPLEMENTED/CI_VERIFIED` no escopo da contagem de inventário e da
 migração. A AP-33 completa ainda depende dos limites de capacidade de RQ-17,
 dos cenários completos de RQ-20 e da escrita de aceite com MFA da AP-23.
+
+## Auditoria AP-34 — dependência real do gateway de IA — 30/12/2026
+
+A busca no motor Python, no programa desktop e nos testes não encontrou fluxo
+de conteúdo de autos entrando em um modelo nesta etapa. O código MCP existente
+é um registro tenant-scoped de ferramentas e não recebe texto de autos nem
+executa agente. Assim, não há consumidor legítimo para um suposto filtro de
+prompt injection nesta fatia. Criar apenas uma função de detecção não fecharia
+RQ-27b e daria evidência falsa de proteção.
+
+Estado: `NOT_IMPLEMENTED_BY_DESIGN_DEPENDENCY`. A implementação deve entrar
+com o gateway, envelope de conteúdo não confiável, limite de ferramentas e
+testes adversariais da AP-55; nenhum dado real ou modelo externo foi usado.
