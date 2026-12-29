@@ -951,3 +951,25 @@ Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas reais
 completas `0/217`; demonstração separada `217/217`. A próxima fatia deve
 integrar a conversa persistida e os estados de sessão/erro no shell, depois
 validar a composição visual em runtime autenticado.
+
+## Checkpoint AP-19b — continuidade da conversa Sofia — 29/12/2026
+
+O shell agora guarda o `chat_id` emitido pelo primeiro frame SSE `chat_id` e o
+reutiliza nas mensagens seguintes. Isso mantém a conversa no chat persistido
+pelo motor Mike, em vez de abrir uma conversa nova a cada envio. O teste focal
+envia duas mensagens e verifica que a segunda usa o identificador retornado
+pelo backend.
+
+Evidências: `DZ23ProgramShell.test.tsx` 9/9 PASS; typecheck PASS; ESLint focal
+PASS; `git diff --check` PASS. Esta fatia ainda não foi testada contra um
+backend autenticado real neste ambiente; a prova usa o contrato de streaming
+do frontend e permanece `LOCAL_VERIFIED`, não homologação de integração.
+
+Percentuais deste checkpoint: indicador oficial do produto `0/207 (0%)`, telas
+aceitas `0/45 (0%)`, telas reais completas `0/217`; demonstração separada
+`217/217`. Progresso estimado da meta específica “casca DZ23 + motor Mike”:
+`40%`, baseado nas partes implementadas e verificadas desta meta, sem alterar
+o indicador oficial. Estimativa restante dessa meta: `3–6 dias úteis`, confiança
+baixa a média; depende principalmente de sessão autenticada, homologação visual
+e conversão das demais superfícies. O produto completo não tem prazo confiável
+enquanto as 217 telas e seus critérios não forem decompostos e homologados.

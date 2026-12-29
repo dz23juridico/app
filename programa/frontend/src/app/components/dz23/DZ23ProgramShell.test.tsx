@@ -63,6 +63,7 @@ describe("DZ23ProgramShell", () => {
         const user = userEvent.setup();
         streamChat.mockResolvedValue(new Response(null, { status: 200 }));
         readSseFrames.mockImplementation(async function* () {
+            yield { type: "chat_id", chatId: "chat-sofia-1" };
             yield { type: "content_delta", text: "Resposta do motor Mike." };
         });
         render(<DZ23ProgramShell />);
@@ -75,6 +76,11 @@ describe("DZ23ProgramShell", () => {
             signal: expect.any(AbortSignal),
         }));
         expect(await screen.findByText("Resposta do motor Mike.")).toBeInTheDocument();
+
+        await user.clear(screen.getByPlaceholderText("Pergunte sobre um caso, peça uma minuta ou anexe documentos"));
+        await user.type(screen.getByPlaceholderText("Pergunte sobre um caso, peça uma minuta ou anexe documentos"), "Continue a análise");
+        await user.click(screen.getByRole("button", { name: "Enviar mensagem para a Sofia" }));
+        expect(streamChat).toHaveBeenLastCalledWith(expect.objectContaining({ chat_id: "chat-sofia-1" }));
     });
 
     it("mantém a navegação da prévia DZ23 e permite mostrar só o essencial", async () => {

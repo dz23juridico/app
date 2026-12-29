@@ -102,6 +102,7 @@ export function DZ23ProgramShell() {
     const [assistantResponse, setAssistantResponse] = useState("");
     const [assistantLoading, setAssistantLoading] = useState(false);
     const [assistantError, setAssistantError] = useState<string | null>(null);
+    const [assistantChatId, setAssistantChatId] = useState<string | null>(null);
     const assistantAbortRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
@@ -163,12 +164,15 @@ export function DZ23ProgramShell() {
         try {
             const response = await streamChat({
                 messages: [{ role: "user", content: trimmed }],
+                chat_id: assistantChatId ?? undefined,
                 signal: controller.signal,
             });
             if (!response.ok) throw new Error("Não foi possível iniciar a conversa com a Sofia.");
             for await (const frame of readSseFrames(response, { signal: controller.signal })) {
-                const data = frame as { type?: string; text?: string; message?: string; safe_to_display?: boolean };
-                if (data.type === "content_delta" && typeof data.text === "string") {
+                const data = frame as { type?: string; chatId?: string; text?: string; message?: string; safe_to_display?: boolean };
+                if (data.type === "chat_id" && typeof data.chatId === "string") {
+                    setAssistantChatId(data.chatId);
+                } else if (data.type === "content_delta" && typeof data.text === "string") {
                     setAssistantResponse((current) => current + data.text);
                 } else if (data.type === "error") {
                     setAssistantError(data.safe_to_display && data.message ? data.message : "A Sofia não conseguiu concluir esta resposta.");
