@@ -837,6 +837,35 @@ ipcMain.handle("mike:guest-credentials", (event) => {
   return { email: secrets.guestEmail, password: secrets.guestPassword };
 });
 
+// Read-only access to the verified legislation snapshot. This is not a web
+// endpoint: remote servers, popups and shell pages cannot read local files.
+const legalSearchWindow = new Map();
+ipcMain.handle("dz23:legal-search", async (event, term) => {
+  let senderOrigin;
+  try { senderOrigin = new URL(event.senderFrame?.url ?? "").origin; } catch { return { state: "unavailable", reason: "not_authorized", results: [] }; }
+  const { legalSearchAuthorization, unavailable } = require("./local/legal-knowledge-bridge.cjs");
+  if (!legalSearchAuthorization({
+    mode: currentMode(),
+    isMainFrame: fromMainFrame(event),
+    senderOrigin,
+    expectedOrigin: new URL(LOCAL_FRONTEND_URL).origin,
+  })) return unavailable("not_authorized");
+
+  const now = Date.now();
+  const key = event.sender.id;
+  const recent = (legalSearchWindow.get(key) ?? []).filter((timestamp) => now - timestamp < 60_000);
+  if (recent.length >= 30) return unavailable("rate_limited");
+  recent.push(now);
+  legalSearchWindow.set(key, recent);
+  try {
+    const { searchLegalKnowledge } = require("./local/legal-knowledge.cjs");
+    return await searchLegalKnowledge(app, term, { maxFiles: 500, maxResults: 20, maxBytes: 50 * 1024 * 1024 });
+  } catch (error) {
+    console.error("[dz23] consulta local de leis recusada:", error.message);
+    return unavailable("invalid_query");
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Menu — the part a browser tab can never give the product. ⌘1–⌘5 mirror the
 // sidebar's NAV_ITEMS order (AppSidebar.tsx), ⌘6 the History entry from its

@@ -20,9 +20,9 @@ empacotado ou no modo local. O fluxo:
    a rede estiver indisponível.
 
 O caminho é passado ao backend local como `DZ23_LEGAL_KNOWLEDGE_DIR`. A busca
-jurídica ainda deve consumir esse diretório por um serviço de indexação/consulta
-homologado; o downloader não transforma texto em lei, não valida vigência e não
-substitui fonte oficial.
+ jurídica ainda deve consumir esse diretório por um serviço de indexação/consulta
+ homologado; o downloader não transforma texto em lei, não valida vigência e não
+ substitui fonte oficial.
 
 ## Estado do repositório fixado
 
@@ -40,6 +40,16 @@ snapshot validado. Ela lê somente arquivos textuais (`.txt`, `.md`, `.json` e
 `.html`), impõe limites de arquivos, bytes, resultados e tamanho do termo, e
 retorna `unavailable/corpus_not_available` enquanto o manifesto estiver em
 `license-only`. Não há fallback silencioso nem citação confirmada: a camada de
-interface deve mostrar que a base está indisponível e exigir fonte avaliada
-separadamente. A consulta não está conectada a uma rota pública nem a um
-provedor externo nesta fatia.
+ interface deve mostrar que a base está indisponível e exigir fonte avaliada
+ separadamente.
+
+O app expõe a consulta somente leitura por
+`window.mikeDesktop.legalKnowledge.search(termo)` quando está em modo local.
+A ponte é autorizada no processo principal apenas para a janela principal cuja
+origem seja exatamente o frontend local (`http://localhost:42815` neste build).
+Servidores remotos, popups e páginas do shell recebem `unavailable`.
+
+A resposta contém apenas estado, snippets textuais e caminhos relativos ao
+snapshot. A ponte limita cada janela a 30 consultas por minuto e nunca devolve
+o caminho absoluto do acervo. A consulta continua indisponível enquanto o
+repositório fixado contiver somente `LICENSE`.

@@ -485,3 +485,17 @@ e [Windows desktop DZ23 run 52579229403](https://github.com/dz23juridico/app/act
 todos com conclusão `success`. Isso comprova testes, empacotamento e auditorias
 do CI; não comprova que o repositório de leis contenha corpus, nem homologação
 jurídica ou consulta de leis reais.
+
+## Checkpoint AP-21/FON-14 — ponte IPC local restrita — 30/12/2026
+
+Foi adicionada a consulta somente leitura do acervo local ao preload do
+desktop. O processo principal só atende a chamada em modo local, na janela
+principal e com origem exatamente igual a `http://localhost:42815`; modo remoto,
+popups e páginas do shell retornam `unavailable`. A resposta não expõe caminho
+absoluto, limita a janela a 30 consultas por minuto e mantém o estado
+`corpus_not_available` quando o snapshot fixado contém somente `LICENSE`.
+
+Evidências no SHA desta fatia: suíte desktop `106 passed`, `0 failed`, `6
+skips previstos`; auditoria de termos PASS; `check:plano` PASS (8/8);
+`check:matrizes` PASS (7/7); `git diff --check` PASS. A consulta não é
+homologação jurídica, não valida vigência e não comprova corpus real.

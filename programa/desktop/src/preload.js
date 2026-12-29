@@ -1,8 +1,10 @@
 // Bridge for the shell's own pages (the connection screen). The Mike web app
-// itself gets no privileged APIs — it must behave identically in a browser —
-// with one deliberate exception: guestCredentials, which the login page uses
+// itself gets no general privileged APIs — it must behave identically in a
+// browser — with two narrow, read-only exceptions: guestCredentials, which the
+// login page uses
 // to offer "Continue as guest" in local mode. It is read-only and gated
-// main-side to local mode + the local frontend's origin.
+// main-side to local mode + the local frontend's origin. legalKnowledge.search
+// uses the same fence and returns only relative snippets from the snapshot.
 
 const { contextBridge, ipcRenderer } = require("electron");
 
@@ -24,6 +26,9 @@ contextBridge.exposeInMainWorld("mikeDesktop", {
     },
   } : {}),
   guestCredentials: () => ipcRenderer.invoke("mike:guest-credentials"),
+  legalKnowledge: {
+    search: (term) => ipcRenderer.invoke("dz23:legal-search", term),
+  },
   onLocalStatus: (cb) =>
     ipcRenderer.on("mike:local-status", (_event, msg) => cb(String(msg))),
 });
