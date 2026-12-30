@@ -99,7 +99,7 @@ export default function SsoLoginPage() {
                                 autoComplete="email"
                                 autoCapitalize="none"
                                 spellCheck={false}
-                                placeholder="you@company.com"
+                                placeholder="voce@empresa.com"
                                 value={email}
                                 onChange={(event) =>
                                     setEmail(event.target.value)

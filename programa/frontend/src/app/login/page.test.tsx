@@ -151,7 +151,7 @@ describe("LoginPage", () => {
             Object.assign(new Error("Request rate limit reached"), {
                 status: 429,
             }),
-            "Too many attempts. Wait a moment and try again.",
+            "Foram feitas tentativas demais. Aguarde um momento e tente novamente.",
         ],
         [
             "a dropped connection",
@@ -192,7 +192,7 @@ describe("LoginPage", () => {
         expect(push).toHaveBeenCalledWith("/onboarding/profile");
     });
 
-    it("places Google and SSO after the primary login action", () => {
+    it("coloca Google e SSO depois da ação principal de login", () => {
         render(<LoginPage />);
 
         const login = screen.getByRole("button", { name: "Entrar" });
@@ -209,7 +209,7 @@ describe("LoginPage", () => {
                 Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
     });
-    it("offers only the providers the deployment has configured", () => {
+    it("oferece somente os provedores configurados na instalação", () => {
         signInOptions.current = {
             options: { google: false, sso: false, setupRequired: false, signup: true },
             loaded: true,
@@ -221,7 +221,7 @@ describe("LoginPage", () => {
         expect(screen.queryByRole("button", { name: "Continuar com SSO" })).toBeNull();
     });
 
-    it("shows no provider buttons until the deployment has said which it offers", () => {
+    it("não mostra provedores até a instalação informar quais oferece", () => {
         signInOptions.current = {
             options: { google: true, sso: true, setupRequired: false, signup: true },
             loaded: false,
@@ -232,7 +232,7 @@ describe("LoginPage", () => {
         expect(screen.queryByRole("button", { name: "Continuar com SSO" })).toBeNull();
     });
 
-    it("draws the hinted provider buttons before the deployment's own answer arrives", () => {
+    it("mostra os provedores indicados antes da resposta da instalação", () => {
         // The server rendered the page with a provider hint: the buttons
         // are in the first paint, so the card does not grow afterwards.
         signInOptions.current = {
@@ -245,7 +245,7 @@ describe("LoginPage", () => {
         expect(screen.queryByRole("button", { name: "Continuar com SSO" })).toBeNull();
     });
 
-    it("sends the first visitor of a new deployment to setup", () => {
+    it("envia o primeiro visitante de uma instalação nova para a configuração", () => {
         signInOptions.current = {
             options: { google: false, sso: false, setupRequired: true, signup: true },
             loaded: true,
@@ -255,7 +255,7 @@ describe("LoginPage", () => {
         expect(replace).toHaveBeenCalledWith("/setup");
     });
 
-    it("hides the guest button outside the Mac desktop shell", async () => {
+    it("oculta o botão de convidado fora do aplicativo de computador", async () => {
         // window.mikeDesktop only exists inside the Electron shell, and only
         // its local ("everything on this Mac") mode answers with credentials.
         // In a browser and against Mike Cloud this page must be unchanged.
@@ -265,7 +265,7 @@ describe("LoginPage", () => {
         ).toBeNull();
     });
 
-    it("signs a returning guest in with the shell's credentials", async () => {
+    it("entra com as credenciais do convidado que retorna", async () => {
         (window as unknown as Record<string, unknown>).mikeDesktop = {
             guestCredentials: () =>
                 Promise.resolve({
@@ -294,7 +294,7 @@ describe("LoginPage", () => {
         expect(completeUserOnboarding).not.toHaveBeenCalled();
     });
 
-    it("falls back to signup the first time a guest ever clicks", async () => {
+    it("usa o cadastro na primeira vez que o convidado clica", async () => {
         (window as unknown as Record<string, unknown>).mikeDesktop = {
             guestCredentials: () =>
                 Promise.resolve({
@@ -330,7 +330,7 @@ describe("LoginPage", () => {
         expect(push).toHaveBeenCalledWith("/assistant");
     });
 
-    it("does not register an account after a network failure", async () => {
+    it("não cadastra uma conta depois de uma falha de rede", async () => {
         window.mikeDesktop = {
             guestCredentials: async () => ({
                 email: "convidado@dz23.local",
@@ -356,8 +356,8 @@ describe("LoginPage", () => {
 });
 
 
-it("retries a failed session refresh without submitting the empty login form", async () => {
-    authState.error = "Unable to check your session.";
+it("tenta restaurar a sessão sem enviar o formulário de login vazio", async () => {
+    authState.error = "Não foi possível verificar sua sessão.";
     retrySession.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(null);
     render(<LoginPage />);
     await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
@@ -367,21 +367,21 @@ it("retries a failed session refresh without submitting the empty login form", a
     expect(login).not.toHaveBeenCalled();
 });
 
-it("não oferece nova tentativa quando o servidor não tem API_BASE_URL utilizável", () => {
+it("não oferece nova tentativa quando o servidor não tem uma URL de API utilizável", () => {
     authState.error = GATEWAY_MISCONFIGURED_MESSAGE;
     render(<LoginPage />);
     expect(screen.getByRole("alert")).toHaveTextContent(GATEWAY_MISCONFIGURED_MESSAGE);
     expect(screen.queryByRole("button", { name: "Tentar novamente" })).not.toBeInTheDocument();
 });
 
-it("shows the session warning as a popup that can be dismissed", async () => {
-    authState.error = "We could not check your session. Please try again.";
+it("mostra o aviso de sessão em uma janela que pode ser dispensada", async () => {
+    authState.error = "Não foi possível verificar sua sessão. Tente novamente.";
     render(<LoginPage />);
     expect(screen.getByRole("alert")).toHaveTextContent(
         "Não foi possível verificar sua sessão",
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
-        "We could not check your session. Please try again.",
+        "Não foi possível verificar sua sessão. Tente novamente.",
     );
     await userEvent.click(
         screen.getByRole("button", { name: "Dispensar aviso" }),
@@ -389,8 +389,8 @@ it("shows the session warning as a popup that can be dismissed", async () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
-it("shows a sign-in failure in the popup ahead of the session warning", async () => {
-    authState.error = "We could not check your session. Please try again.";
+it("mostra a falha de login antes do aviso de sessão", async () => {
+    authState.error = "Não foi possível verificar sua sessão. Tente novamente.";
     login.mockRejectedValue(
         new AuthApiError(401, "invalid_credentials", "Invalid credentials"),
     );
@@ -404,13 +404,13 @@ it("shows a sign-in failure in the popup ahead of the session warning", async ()
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Couldn't entrar");
+    expect(alert).toHaveTextContent("Não foi possível entrar");
     expect(alert).toHaveTextContent("O e-mail ou a senha estão incorretos.");
     expect(screen.getAllByRole("alert")).toHaveLength(1);
 
     // Dismissing it brings back the warning it was covering.
     await user.click(screen.getByRole("button", { name: "Dispensar aviso" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
-        "We could not check your session",
+        "Não foi possível verificar sua sessão",
     );
 });

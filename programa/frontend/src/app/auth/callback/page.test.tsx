@@ -28,7 +28,7 @@ vi.mock("@/app/lib/authRedirects", () => ({
 }));
 
 vi.mock("@/app/components/site-logo", () => ({
-    SiteLogo: () => <div>Mike</div>,
+    SiteLogo: () => <div>DZ23 Jurídico.IA</div>,
 }));
 
 describe("AuthCallbackPage", () => {
@@ -40,7 +40,7 @@ describe("AuthCallbackPage", () => {
         router.replace.mockReset();
     });
 
-    it("calls a spent link spent", async () => {
+    it("informa que o link de confirmação expirou", async () => {
         exchangeAuthCode.mockRejectedValue(
             Object.assign(new Error("Flow state expired"), {
                 status: 401,
@@ -51,7 +51,7 @@ describe("AuthCallbackPage", () => {
         render(<AuthCallbackPage />);
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "This confirmation link is invalid or has expired. Request a new one.",
+            "Este link de confirmação é inválido ou expirou. Solicite um novo.",
         );
     });
 
@@ -60,7 +60,7 @@ describe("AuthCallbackPage", () => {
         ["pkce_code_verifier_not_found", "Authentication could not be completed."],
         // This browser holds a later one, e.g. a second sign-up made here.
         ["bad_code_verifier", "This sign-in attempt is no longer valid. Start again."],
-    ])("tells someone whose link does not match this browser's sign-in (%s) how to set a password", async (code, detail) => {
+    ])("orienta quem abriu o link em outro navegador a definir uma senha (%s)", async (code, detail) => {
         exchangeAuthCode.mockRejectedValue(
             Object.assign(new Error(detail), { status: 400, code }),
         );
@@ -69,18 +69,18 @@ describe("AuthCallbackPage", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "This link was requested in a different browser, or a newer request was started in this one. " +
-                "If you were signing up, your email address is confirmed: choose \u201cForgot password\u201d to set your password.",
+            "Este link foi solicitado em outro navegador ou uma solicitação mais recente foi iniciada neste navegador. " +
+                "Se você estava criando sua conta, seu endereço de e-mail foi confirmado: escolha \u201cEsqueci minha senha\u201d para definir sua senha.",
         );
         expect(
-            screen.getByRole("link", { name: "Forgot password" }),
+            screen.getByRole("link", { name: "Esqueci minha senha" }),
         ).toHaveAttribute("href", "/forgot-password");
         expect(
-            screen.getByRole("link", { name: "Return to login" }),
+            screen.getByRole("link", { name: "Voltar para o login" }),
         ).toHaveAttribute("href", "/login");
     });
 
-    it("offers Forgot password only for a link that does not match this browser", async () => {
+    it("oferece a redefinição de senha somente quando o link não corresponde a este navegador", async () => {
         exchangeAuthCode.mockRejectedValue(
             Object.assign(new Error("Flow state expired"), {
                 status: 401,
@@ -92,11 +92,11 @@ describe("AuthCallbackPage", () => {
 
         await screen.findByRole("alert");
         expect(
-            screen.queryByRole("link", { name: "Forgot password" }),
+            screen.queryByRole("link", { name: "Esqueci minha senha" }),
         ).not.toBeInTheDocument();
     });
 
-    it("does not send the user chasing a new link when Mike is down", async () => {
+    it("não orienta o usuário a solicitar outro link quando o DZ23 está indisponível", async () => {
         exchangeAuthCode.mockRejectedValue(
             Object.assign(new Error("boom"), { status: 503 }),
         );
@@ -104,10 +104,10 @@ describe("AuthCallbackPage", () => {
         render(<AuthCallbackPage />);
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "O DZ23 Jurídico.IA está temporariamente indisponível. Tente novamente em instantes.",
+            "Não foi possível concluir a operação agora. Tente novamente em instantes.",
         );
         expect(
-            screen.getByRole("link", { name: "Contact support" }),
+            screen.getByRole("link", { name: "Entrar em contato com o suporte" }),
         ).toHaveAttribute("href", expect.stringContaining("suporte@dz23juridico.com.br"));
     });
 });

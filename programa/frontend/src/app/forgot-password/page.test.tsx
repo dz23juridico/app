@@ -12,34 +12,34 @@ vi.mock("@/app/lib/authApi", () => ({
 }));
 
 vi.mock("@/app/components/site-logo", () => ({
-    SiteLogo: () => <div>Mike</div>,
+    SiteLogo: () => <div>DZ23 Jurídico.IA</div>,
 }));
 
-describe("ForgotPasswordPage", () => {
+describe("Página de recuperação de senha", () => {
     beforeEach(() => {
         requestPasswordReset.mockReset();
     });
 
-    it("sends recovery through the shared callback", async () => {
+    it("envia a recuperação pelo callback compartilhado", async () => {
         requestPasswordReset.mockResolvedValue(undefined);
         const user = userEvent.setup();
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar link de redefinição" }),
         );
 
         expect(requestPasswordReset).toHaveBeenCalledWith("person@example.com");
         expect(
-            await screen.findByRole("heading", { name: "Check your email" }),
+            await screen.findByRole("heading", { name: "Verifique seu e-mail" }),
         ).toBeInTheDocument();
     });
 
-    it("uses the same response when the address is rejected", async () => {
+    it("usa a mesma resposta quando o endereço é recusado", async () => {
         requestPasswordReset.mockRejectedValue(
             Object.assign(new Error("User not found"), {
                 status: 404,
@@ -50,44 +50,44 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "unknown@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar link de redefinição" }),
         );
 
         expect(
-            await screen.findByRole("heading", { name: "Check your email" }),
+            await screen.findByRole("heading", { name: "Verifique seu e-mail" }),
         ).toBeInTheDocument();
-        expect(screen.getByText(/If an account exists/)).toBeInTheDocument();
+        expect(screen.getByText(/Se existir uma conta/)).toBeInTheDocument();
     });
 
-    it("says the request never went through when the connection drops", async () => {
+    it("informa quando a solicitação não chega ao servidor por queda de conexão", async () => {
         requestPasswordReset.mockRejectedValue(new TypeError("Failed to fetch"));
         const user = userEvent.setup();
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar link de redefinição" }),
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
         );
         expect(
-            screen.queryByRole("heading", { name: "Check your email" }),
+            screen.queryByRole("heading", { name: "Verifique seu e-mail" }),
         ).not.toBeInTheDocument();
     });
 
-    it("does not claim mail was sent when the hourly limiter refuses", async () => {
-        // 10 resets an hour are rejected before any address is looked at, so
-        // saying so cannot reveal whether the account exists — and "check
-        // your email" would promise mail nobody sent.
+    it("não afirma que enviou o e-mail quando o limite por hora recusa", async () => {
+        // Dez redefinições por hora são recusadas antes de qualquer endereço
+        // ser analisado; dizer isso não revela se a conta existe — e
+        // "verifique seu e-mail" prometeria uma mensagem que não foi enviada.
         requestPasswordReset.mockRejectedValue(
             Object.assign(new Error("Too many requests"), {
                 status: 429,
@@ -98,22 +98,22 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar link de redefinição" }),
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            /Too many requests/i,
+            "Muitas solicitações foram feitas. Aguarde um momento e tente novamente.",
         );
         expect(
-            screen.queryByRole("heading", { name: "Check your email" }),
+            screen.queryByRole("heading", { name: "Verifique seu e-mail" }),
         ).not.toBeInTheDocument();
     });
 
-    it("does not claim mail was sent when the request is refused", async () => {
+    it("não afirma que enviou o e-mail quando a solicitação é recusada", async () => {
         requestPasswordReset.mockRejectedValue(
             Object.assign(new Error("Forbidden"), { status: 403 }),
         );
@@ -121,20 +121,20 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar link de redefinição" }),
         );
 
         expect(await screen.findByRole("alert")).toBeInTheDocument();
         expect(
-            screen.queryByRole("heading", { name: "Check your email" }),
+            screen.queryByRole("heading", { name: "Verifique seu e-mail" }),
         ).not.toBeInTheDocument();
     });
 
-    it("retries a server failure from the inline error", async () => {
+    it("tenta novamente uma falha do servidor pelo erro na tela", async () => {
         requestPasswordReset.mockRejectedValueOnce(
             Object.assign(new Error("Internal error"), { status: 500 }),
         );
@@ -143,21 +143,21 @@ describe("ForgotPasswordPage", () => {
         render(<ForgotPasswordPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "person@example.com",
         );
         await user.click(
-            screen.getByRole("button", { name: "Send reset link" }),
+            screen.getByRole("button", { name: "Enviar link de redefinição" }),
         );
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Something went wrong on our side. Try again.",
+            "Não foi possível concluir a operação agora. Tente novamente em instantes.",
         );
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
 
         expect(requestPasswordReset).toHaveBeenCalledTimes(2);
         expect(
-            await screen.findByRole("heading", { name: "Check your email" }),
+            await screen.findByRole("heading", { name: "Verifique seu e-mail" }),
         ).toBeInTheDocument();
     });
 });

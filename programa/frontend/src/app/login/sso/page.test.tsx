@@ -29,7 +29,7 @@ describe("SsoLoginPage", () => {
         startSso.mockResolvedValue({ url: "https://idp.example/saml" });
     });
 
-    it("starts SSO with the company email", async () => {
+    it("inicia o SSO com o e-mail corporativo", async () => {
         const user = userEvent.setup();
         render(<SsoLoginPage />);
 
@@ -50,7 +50,7 @@ describe("SsoLoginPage", () => {
         ).toBeDisabled();
     });
 
-    it("shows an intentional error and allows retry", async () => {
+    it("mostra um erro orientado e permite tentar novamente", async () => {
         startSso.mockRejectedValue({ code: "sso_domain_not_allowed" });
         const user = userEvent.setup();
         render(<SsoLoginPage />);
@@ -67,7 +67,7 @@ describe("SsoLoginPage", () => {
         expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled();
     });
 
-    it("says the connection failed instead of blaming the domain", async () => {
+    it("informa falha de conexão em vez de atribuí-la ao domínio", async () => {
         startSso.mockRejectedValue(new TypeError("Failed to fetch"));
         const user = userEvent.setup();
         render(<SsoLoginPage />);

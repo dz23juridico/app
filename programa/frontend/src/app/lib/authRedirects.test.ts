@@ -38,16 +38,16 @@ describe("authErrorDescription", () => {
     it("reads provider errors from query parameters or implicit-flow hashes", () => {
         expect(
             authErrorDescription("?error_description=Expired+link", ""),
-        ).toBe("This confirmation link is invalid or has expired.");
+        ).toBe("Este link de confirmação é inválido ou expirou.");
         expect(
             authErrorDescription("", "#error=access_denied"),
-        ).toBe("Authentication was cancelled or denied.");
+        ).toBe("A autenticação foi cancelada ou negada.");
         expect(authErrorDescription("?error=query_error", "")).toBe(
-            "Authentication could not be completed. Please try again.",
+            "Não foi possível concluir a autenticação. Tente novamente.",
         );
         expect(
             authErrorDescription("", "#error_description=Invalid+request"),
-        ).toBe("This confirmation link is invalid or has expired.");
+        ).toBe("Este link de confirmação é inválido ou expirou.");
         expect(authErrorDescription("", "")).toBeNull();
     });
 });

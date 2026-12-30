@@ -17,11 +17,11 @@ import { reportFault,
 } from "@/app/lib/userFacingError";
 import { LINK_SPENT_MESSAGE, authMessages } from "@/app/lib/authMessages";
 
-/** Shown with a "Forgot password" link (see the card below). */
+/** Exibida com o link "Esqueci minha senha" (veja o cartão abaixo). */
 const OTHER_BROWSER_MESSAGE =
-    "This link was requested in a different browser, or a newer request " +
-    "was started in this one. If you were signing up, your email address is " +
-    "confirmed: choose \u201cForgot password\u201d to set your password.";
+    "Este link foi solicitado em outro navegador ou uma solicitação mais recente " +
+    "foi iniciada neste navegador. Se você estava criando sua conta, seu endereço de e-mail foi " +
+    "confirmado: escolha \u201cEsqueci minha senha\u201d para definir sua senha.";
 
 /** The shared auth table with this screen's deltas: on the callback route
  *  every spent one-time code is the same spent confirmation link. */
@@ -51,14 +51,22 @@ function describeCallbackError(
         fallback: LINK_SPENT_MESSAGE,
         operation: "auth.session",
     });
-    const linkIsSpent =
-        described.status !== null &&
-        described.status >= 400 &&
-        described.status < 500 &&
-        described.kind !== "rate_limited";
-    return linkIsSpent && !described.code
-        ? { ...described, message: LINK_SPENT_MESSAGE }
+    // Callback-specific copy is authored by this screen and must remain in
+    // force even when the shared boundary sanitizes upstream 4xx messages.
+    const callbackMessage = described.code
+        ? CALLBACK_ERROR_MESSAGES[described.code]
+        : undefined;
+    const effective = callbackMessage
+        ? { ...described, message: callbackMessage }
         : described;
+    const linkIsSpent =
+        effective.status !== null &&
+        effective.status >= 400 &&
+        effective.status < 500 &&
+        effective.kind !== "rate_limited";
+    return linkIsSpent && !effective.code
+        ? { ...effective, message: LINK_SPENT_MESSAGE }
+        : effective;
 }
 
 function AuthCallbackContent() {
@@ -70,7 +78,7 @@ function AuthCallbackContent() {
         process.env.NODE_ENV !== "production" &&
         searchParams.get("preview") === "confirmation-error";
     const displayedMessage = isErrorPreview
-        ? "This confirmation link is invalid or has expired."
+        ? "Este link de confirmação é inválido ou expirou."
         : (error?.message ?? null);
 
     useEffect(() => {
@@ -151,7 +159,7 @@ function AuthCallbackContent() {
                     {displayedMessage ? (
                         <>
                             <h1 className="text-2xl font-medium font-serif text-gray-950">
-                                Unable to confirm
+                                Não foi possível confirmar
                             </h1>
                             <p
                                 role="alert"
@@ -165,7 +173,7 @@ function AuthCallbackContent() {
                                         href="/forgot-password"
                                         className="font-medium underline underline-offset-2"
                                     >
-                                        Forgot password
+                                        Esqueci minha senha
                                     </Link>
                                 </p>
                             )}
@@ -178,7 +186,7 @@ function AuthCallbackContent() {
                                         )}
                                         className="font-medium underline underline-offset-2"
                                     >
-                                        Contact support
+                                        Entrar em contato com o suporte
                                     </a>
                                 </p>
                             )}
@@ -190,17 +198,17 @@ function AuthCallbackContent() {
                                     className: "mt-6",
                                 })}
                             >
-                                Return to login
+                                Voltar para o login
                             </Link>
                         </>
                     ) : (
                         <>
                             <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
                             <h1 className="mt-4 text-2xl font-medium font-serif text-gray-950">
-                                Confirming your request
+                                Confirmando sua solicitação
                             </h1>
                             <p className="mt-2 text-sm text-gray-500">
-                                This should only take a moment.
+                                Isso deve levar apenas alguns instantes.
                             </p>
                         </>
                     )}

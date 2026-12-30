@@ -29,7 +29,7 @@ function deferred() {
 
 async function enterCode(user: ReturnType<typeof userEvent.setup>) {
     await user.click(
-        await screen.findByLabelText("Verification code digit 1"),
+        await screen.findByLabelText("Dígito 1 do código de verificação"),
     );
     await user.paste("123456");
     await user.click(screen.getByRole("button", { name: "Verificar" }));

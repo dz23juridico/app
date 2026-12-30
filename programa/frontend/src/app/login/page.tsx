@@ -76,10 +76,25 @@ function describeLoginError(error: unknown): UserFacingError {
         fallback: "Não foi possível entrar agora. Tente novamente.",
         operation: "auth.signin",
     });
+    // Keep the login surface consistently in Brazilian Portuguese even when
+    // the shared error classifier supplies its legacy English title.
+    const title =
+        described.title === "Couldn't entrar"
+            ? "Não foi possível entrar"
+            : described.title;
+    const code =
+        error && typeof error === "object" && "code" in error
+            ? (error as { code?: unknown }).code
+            : undefined;
+    const codeMessage =
+        typeof code === "string" ? LOGIN_ERROR_MESSAGES[code] : undefined;
     // A 429 without a GoTrue code still means "you tried too often".
-    return described.kind === "rate_limited"
-        ? { ...described, message: TOO_MANY_ATTEMPTS_MESSAGE }
-        : described;
+    const message =
+        codeMessage ??
+        (described.kind === "rate_limited"
+            ? TOO_MANY_ATTEMPTS_MESSAGE
+            : described.message);
+    return { ...described, title, message };
 }
 
 // The Mac desktop shell's preload bridge. Only its local ("everything on
@@ -308,7 +323,7 @@ export default function LoginPage() {
                                 disabled={loading}
                             >
                                 {loading
-                                    ? "Opening workspace…"
+                                    ? "Abrindo espaço de trabalho…"
                                     : "Continuar neste computador"}
                             </PillButtonUI>
                         </div>

@@ -1,6 +1,5 @@
 import { BACKEND_REPORTING_OWNER } from "@mike/client";
 import {
-    MikeApiError,
     UploadBatchError,
     reportedUpstreamMessage,
     type UploadOutcome,
@@ -21,24 +20,124 @@ export interface FaultIdentity {
     operation?: Operation;
 }
 
+/**
+ * Public copy for failures returned by an API or provider.
+ *
+ * Never use a response body's `detail`/`message` here: it may contain a
+ * provider error, SQL, an internal URL, a stack trace or customer data. The
+ * code and status are the only upstream fields used to choose this copy.
+ */
+const PUBLIC_API_MESSAGES: Readonly<Record<string, string>> = {
+    schema_out_of_date:
+        "O servidor precisa ser atualizado antes que esta operação possa continuar. Entre em contato com o administrador.",
+    upstream_unavailable:
+        "O serviço está temporariamente indisponível. Tente novamente em instantes.",
+    gateway_misconfigured:
+        "O servidor ainda não está configurado para concluir esta operação. Entre em contato com o administrador.",
+    authentication_failed:
+        "Não foi possível autenticar. Confira seus dados e tente novamente.",
+    session_expired: "Sua sessão expirou. Entre novamente para continuar.",
+    cookie_session_required:
+        "É necessário entrar novamente para continuar esta operação.",
+    mfa_verification_required:
+        "É necessária uma verificação adicional para continuar.",
+    untrusted_origin: "Esta origem não está autorizada para esta operação.",
+    validation_failed:
+        "Não foi possível concluir a solicitação. Confira os dados e tente novamente.",
+    invalid_request:
+        "Não foi possível concluir a solicitação. Confira os dados e tente novamente.",
+    invalid_json:
+        "Não foi possível interpretar a solicitação. Confira os dados e tente novamente.",
+    password_too_short: "A senha não atende ao tamanho mínimo exigido.",
+    password_too_long: "A senha excede o tamanho máximo permitido.",
+    email_address_invalid: "Informe um endereço de e-mail válido.",
+    disposable_email: "Use um endereço de e-mail permanente.",
+    rate_limited:
+        "Muitas solicitações foram feitas. Aguarde um momento e tente novamente.",
+    request_too_large: "A solicitação é grande demais para ser processada.",
+    upload_file_too_large: "O arquivo é grande demais para ser enviado.",
+    upload_batch_too_large: "O conjunto de arquivos é grande demais para ser enviado.",
+    not_found: "O item solicitado não existe mais ou foi movido.",
+    conflict: "Outra alteração ocorreu primeiro. Atualize a tela e tente novamente.",
+    forbidden: "Você não tem permissão para realizar esta operação.",
+};
+
+const PUBLIC_STATUS_MESSAGES: Readonly<Record<number, string>> = {
+    400: "Não foi possível concluir a solicitação. Confira os dados e tente novamente.",
+    401: "Sua sessão expirou. Entre novamente para continuar.",
+    403: "Você não tem permissão para realizar esta operação.",
+    404: "O item solicitado não existe mais ou foi movido.",
+    409: "Outra alteração ocorreu primeiro. Atualize a tela e tente novamente.",
+    410: "O item solicitado não existe mais ou foi movido.",
+    413: "A solicitação é grande demais para ser processada.",
+    415: "O formato enviado não é aceito. Confira os dados e tente novamente.",
+    422: "Não foi possível concluir a solicitação. Confira os dados e tente novamente.",
+    429: "Muitas solicitações foram feitas. Aguarde um momento e tente novamente.",
+};
+
+const PUBLIC_SERVER_MESSAGE =
+    "Não foi possível concluir a operação agora. Tente novamente em instantes.";
+
+const ORIGINAL_ERROR = Symbol("dz23OriginalError");
+
+function publicApiMessage(error: unknown): string | null {
+    if (!error || typeof error !== "object") return null;
+    const candidate = error as {
+        code?: unknown;
+        status?: unknown;
+        statusCode?: unknown;
+    };
+    const code = typeof candidate.code === "string" ? candidate.code : null;
+    if (code && PUBLIC_API_MESSAGES[code]) return PUBLIC_API_MESSAGES[code];
+
+    const status =
+        typeof candidate.status === "number"
+            ? candidate.status
+            : typeof candidate.statusCode === "number"
+              ? candidate.statusCode
+              : null;
+    if (status !== null) {
+        if (PUBLIC_STATUS_MESSAGES[status]) return PUBLIC_STATUS_MESSAGES[status];
+        if (status >= 500) return PUBLIC_SERVER_MESSAGE;
+        if (status >= 400) {
+            return "Não foi possível concluir a solicitação. Confira os dados e tente novamente.";
+        }
+    }
+    return null;
+}
+
+function sanitizeNotificationError(error: unknown): unknown {
+    if (!error || typeof error !== "object") return error;
+    if ((error as { userVisible?: unknown }).userVisible === true) return error;
+    const message = publicApiMessage(error);
+    if (!message) return error;
+
+    const safeError = Object.create(Object.getPrototypeOf(error)) as Record<
+        string | symbol,
+        unknown
+    >;
+    Object.assign(safeError, error, { message });
+    Object.defineProperty(safeError, ORIGINAL_ERROR, {
+        configurable: false,
+        enumerable: false,
+        value: error,
+    });
+    return safeError;
+}
+
+function originalNotificationError(error: unknown): unknown {
+    if (!error || typeof error !== "object") return error;
+    return (error as Record<string | symbol, unknown>)[ORIGINAL_ERROR] ?? error;
+}
+
 export function userFacingApiError(
     error: unknown,
     fallback: string,
 ): string {
-    // The 5xx codes with something to say (a migration to apply, a server
-    // to wait for) get their fixed frontend message (mikeApi.ts).
-    if (error instanceof MikeApiError && error.code) {
-        const upstream = reportedUpstreamMessage(error.code);
-        if (upstream) return upstream;
-    }
-    if (
-        error instanceof MikeApiError &&
-        error.status >= 400 &&
-        error.status < 500 &&
-        error.message
-    ) {
-        return error.message;
-    }
+    // The code/status choose stable public copy. Never return MikeApiError's
+    // message: it originated in an upstream response body.
+    const publicMessage = publicApiMessage(error);
+    if (publicMessage) return publicMessage;
     return fallback;
 }
 
@@ -261,7 +360,23 @@ export function describeError(
     error: unknown,
     options: DescribeErrorOptions = {},
 ): UserFacingError {
-    return describeSharedError(error, withReportedUpstreamMessage(error, options));
+    const described = describeSharedError(
+        error,
+        withReportedUpstreamMessage(error, options),
+    );
+    // `@mike/client` intentionally supports backend-authored 4xx detail for
+    // its generic clients. The web boundary has a stricter rule: upstream
+    // text is never user-facing unless the value was explicitly marked as a
+    // UserVisibleError by our own code.
+    if (
+        error &&
+        typeof error === "object" &&
+        (error as { userVisible?: unknown }).userVisible !== true
+    ) {
+        const publicMessage = publicApiMessage(error);
+        if (publicMessage) return { ...described, message: publicMessage };
+    }
+    return described;
 }
 
 /**
@@ -273,10 +388,15 @@ export function describeError(
  * Retry and the cancellation rule; the web app adds its upstream copy, its
  * Sentry reporting, "Sign in", and a `mailto:` support link.
  */
-export const notifyError = createErrorNotifier<NotifyErrorOptions>({
+const notifyErrorImpl = createErrorNotifier<NotifyErrorOptions>({
     describeOptions: withReportedUpstreamMessage,
     beforeShow: (error, described, options) => {
-        reportRealFault(error, described, options.action, options.operation);
+        reportRealFault(
+            originalNotificationError(error),
+            described,
+            options.action,
+            options.operation,
+        );
         return false;
     },
     present: (described, options, wantsSupport) => {
@@ -299,6 +419,18 @@ export const notifyError = createErrorNotifier<NotifyErrorOptions>({
         };
     },
 });
+
+/**
+ * Show a failure without allowing an upstream response body to become toast
+ * text. The original error is retained for reporting; only the description
+ * path receives the sanitized copy.
+ */
+export function notifyError(
+    error: unknown,
+    options: NotifyErrorOptions = {},
+): UserFacingError | null {
+    return notifyErrorImpl(sanitizeNotificationError(error), options);
+}
 
 /**
  * Report a batch action (delete, move, upload) that failed for some items.

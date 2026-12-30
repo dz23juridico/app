@@ -89,12 +89,12 @@ export default function ForgotPasswordPage() {
                     {submitted ? (
                         <div>
                             <h1 className="text-2xl font-medium font-serif text-gray-950">
-                                Check your email
+                                Verifique seu e-mail
                             </h1>
                             <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                                If an account exists for {email.trim()}, we sent
-                                a password-reset link. The link expires and can
-                                only be used once.
+                                Se existir uma conta para {email.trim()},
+                                enviaremos um link para redefinir sua senha. O
+                                link expira e só pode ser usado uma vez.
                             </p>
                             <Link
                                 href="/login"
@@ -104,17 +104,17 @@ export default function ForgotPasswordPage() {
                                     className: "mt-6",
                                 })}
                             >
-                                Return to login
+                                Voltar para o login
                             </Link>
                         </div>
                     ) : (
                         <>
                             <h1 className="text-2xl font-medium font-serif text-gray-950">
-                                Reset your password
+                                Redefina sua senha
                             </h1>
                             <p className="mt-2 text-sm leading-relaxed text-gray-500">
-                                Enter your account email and we will send you a
-                                secure reset link.
+                                Informe o e-mail da sua conta e enviaremos um
+                                link seguro para redefinir sua senha.
                             </p>
                             <form
                                 onSubmit={handleSubmit}
@@ -122,7 +122,7 @@ export default function ForgotPasswordPage() {
                             >
                                 <div>
                                     <FieldLabel htmlFor="email">
-                                        Email
+                                        E-mail
                                     </FieldLabel>
                                     <InputUI
                                         id="email"
@@ -151,18 +151,18 @@ export default function ForgotPasswordPage() {
                                                 disabled={loading}
                                                 className="ml-2 underline underline-offset-2 disabled:no-underline disabled:opacity-60"
                                             >
-                                                Retry
+                                                Tentar novamente
                                             </button>
                                         )}
                                         {error.supportable && (
                                             <a
                                                 href={supportMailtoFor(
                                                     error,
-                                                    "Failed to request a password reset.",
+                                                    "Não foi possível solicitar a redefinição da senha.",
                                                 )}
                                                 className="ml-2 underline underline-offset-2"
                                             >
-                                                Contact support
+                                                Entrar em contato com o suporte
                                             </a>
                                         )}
                                     </div>
@@ -175,8 +175,8 @@ export default function ForgotPasswordPage() {
                                     className="w-full"
                                 >
                                     {loading
-                                        ? "Sending reset link..."
-                                        : "Send reset link"}
+                                        ? "Enviando link de redefinição..."
+                                        : "Enviar link de redefinição"}
                                 </PillButtonUI>
                             </form>
                             <div className="mt-5 text-center">
@@ -184,7 +184,7 @@ export default function ForgotPasswordPage() {
                                     href="/login"
                                     className="text-sm font-medium text-gray-500 transition-colors hover:text-gray-950"
                                 >
-                                    Return to login
+                                    Voltar para o login
                                 </Link>
                             </div>
                         </>

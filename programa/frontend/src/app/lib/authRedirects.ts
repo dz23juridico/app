@@ -50,10 +50,10 @@ export function authErrorDescription(
     );
     if (!error) return null;
     if (/expired|invalid/i.test(error)) {
-        return "This confirmation link is invalid or has expired.";
+        return "Este link de confirmação é inválido ou expirou.";
     }
     if (/access.denied|cancel/i.test(error)) {
-        return "Authentication was cancelled or denied.";
+        return "A autenticação foi cancelada ou negada.";
     }
-    return "Authentication could not be completed. Please try again.";
+    return "Não foi possível concluir a autenticação. Tente novamente.";
 }

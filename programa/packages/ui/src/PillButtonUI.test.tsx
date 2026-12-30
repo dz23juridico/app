@@ -27,6 +27,22 @@ describe("PillButtonUI", () => {
         );
     });
 
+    it("keeps every pill variant at or above the 44px target size", () => {
+        for (const size of ["xs", "sm", "normal"] as const) {
+            const { unmount } = render(
+                <PillButtonUI tone="black" size={size}>
+                    Continue
+                </PillButtonUI>,
+            );
+
+            expect(screen.getByRole("button", { name: "Continue" })).toHaveClass(
+                "min-h-11",
+                "min-w-11",
+            );
+            unmount();
+        }
+    });
+
     it("applies the tone class", () => {
         render(<PillButtonUI tone="danger">Delete</PillButtonUI>);
         expect(screen.getByRole("button", { name: "Delete" })).toHaveClass(
@@ -92,6 +108,8 @@ describe("PillButtonUI", () => {
 
         expect(screen.getByRole("button", { name: "Download" })).toHaveClass(
             "h-6",
+            "min-h-11",
+            "min-w-11",
             "w-6",
             "p-0",
         );

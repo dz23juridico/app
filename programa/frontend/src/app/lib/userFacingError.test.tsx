@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastViewportUI, clearToasts } from "@mike/ui";
-import { MikeApiError, SCHEMA_OUT_OF_DATE_MESSAGE, UPSTREAM_UNAVAILABLE_MESSAGE } from "./mikeApi";
+import { MikeApiError } from "./mikeApi";
 
 // The Sentry SDK is not loaded in tests; what matters is which failures
 // reach `reportError` and which do not.
@@ -29,14 +29,14 @@ import {
 } from "./userFacingError";
 
 describe("userFacingApiError", () => {
-    it("allows intentional client-error details", () => {
+    it("replaces client-error details with stable public copy", () => {
         const error = new MikeApiError({
             status: 400,
             message: "The filename is required.",
         });
 
         expect(userFacingApiError(error, "Fallback")).toBe(
-            "The filename is required.",
+            "Não foi possível concluir a solicitação. Confira os dados e tente novamente.",
         );
     });
 
@@ -44,22 +44,24 @@ describe("userFacingApiError", () => {
         const error = new MikeApiError({
             status: 503,
             code: "schema_out_of_date",
-            message: SCHEMA_OUT_OF_DATE_MESSAGE,
+            message: "mensagem técnica anterior",
         });
-        expect(userFacingApiError(error, "Fallback")).toBe(SCHEMA_OUT_OF_DATE_MESSAGE);
+        expect(userFacingApiError(error, "Fallback")).toBe(
+            "O servidor precisa ser atualizado antes que esta operação possa continuar. Entre em contato com o administrador.",
+        );
         expect(
             userFacingApiError(
                 new MikeApiError({ status: 503, code: "upstream_unavailable", message: "raw" }),
                 "Fallback",
             ),
-        ).toBe(UPSTREAM_UNAVAILABLE_MESSAGE);
-        // Any other 5xx code keeps the generic fallback.
+        ).toBe("O serviço está temporariamente indisponível. Tente novamente em instantes.");
+        // An unknown 5xx still receives stable public copy.
         expect(
             userFacingApiError(
                 new MikeApiError({ status: 503, code: "internal_error", message: "x" }),
                 "Fallback",
             ),
-        ).toBe("Fallback");
+        ).toBe("Não foi possível concluir a operação agora. Tente novamente em instantes.");
     });
 
     it("does not expose server or plain exception messages", () => {
@@ -71,7 +73,7 @@ describe("userFacingApiError", () => {
                 }),
                 "Please try again.",
             ),
-        ).toBe("Please try again.");
+        ).toBe("Não foi possível concluir a operação agora. Tente novamente em instantes.");
         expect(
             userFacingApiError(
                 new Error("getaddrinfo ENOTFOUND internal-db"),
@@ -92,7 +94,7 @@ describe("userFacingApiError", () => {
                 new MikeApiError({ status: 400, message: "" }),
                 "Fallback",
             ),
-        ).toBe("Fallback");
+        ).toBe("Não foi possível concluir a solicitação. Confira os dados e tente novamente.");
     });
 });
 
@@ -168,7 +170,7 @@ describe("notifyError", () => {
         expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
         const support = screen.getByRole("link", { name: "Contact support" });
         expect(support.getAttribute("href")).toMatch(
-            /^mailto:support@mikeoss\.com\?/,
+            /^mailto:suporte@dz23juridico\.com\.br\?/,
         );
         expect(decodeURIComponent(support.getAttribute("href") ?? "")).toContain(
             "Request ID: req-9",
@@ -213,7 +215,7 @@ describe("notifyError", () => {
                         .getByRole("link", { name: "Contact support" })
                         .getAttribute("href") ?? "",
                 );
-                expect(href.startsWith("mailto:support@mikeoss.com?")).toBe(true);
+                expect(href.startsWith("mailto:suporte@dz23juridico.com.br?")).toBe(true);
                 expect(href).toContain("Request ID: req-9");
                 expect(href).toContain("Error code: internal_error");
                 expect(href).toContain("HTTP status: 500");
@@ -279,7 +281,7 @@ describe("notifyError", () => {
             );
         });
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.",
+            "Não foi possível concluir a solicitação. Confira os dados e tente novamente.",
         );
         expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
         expect(
