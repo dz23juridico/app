@@ -233,10 +233,10 @@ export function PersonalisationFields({
     professionalTitle: (
       <ProfileDropdown
         id="professional-title"
-        label="Title"
+        label="Título"
         status={statusFor?.("professionalTitle")}
         value={form.professionalTitle}
-        placeholder="Select a title"
+        placeholder="Selecione um título"
         options={PROFESSIONAL_TITLE_OPTIONS.map((title) => ({
           value: title,
           label: title,
@@ -249,10 +249,10 @@ export function PersonalisationFields({
     practiceSetting: (
       <ProfileDropdown
         id="practice-setting"
-        label="Professional setting"
+        label="Contexto profissional"
         status={statusFor?.("practiceSetting")}
         value={form.practiceSetting}
-        placeholder="Select a professional setting"
+        placeholder="Selecione um contexto profissional"
         options={PRACTICE_SETTING_OPTIONS}
         onChange={(value) =>
           form.setPracticeSetting(value ? (value as PracticeSetting) : null)
@@ -269,7 +269,7 @@ export function PersonalisationFields({
     practiceAreas: (
       <div>
         <FieldLabelRow
-          label="Practice areas"
+          label="Áreas de atuação"
           status={statusFor?.("practiceAreas")}
         />
         <PracticeAreasDropdown
@@ -346,7 +346,7 @@ function ProfileDropdown({
             }
           >
             <DropdownRadioItem value={NOT_SET_OPTION}>
-              Not set
+              Não definido
             </DropdownRadioItem>
             {options.map((option) => (
               <DropdownRadioItem key={option.value} value={option.value}>
@@ -387,7 +387,7 @@ function FieldLabelRow({
 
 /** "3 practice areas" */
 export function practiceAreaCount(count: number): string {
-  return count === 1 ? "1 practice area" : `${count} practice areas`;
+  return count === 1 ? "1 área de atuação" : `${count} áreas de atuação`;
 }
 
 /**
@@ -424,7 +424,7 @@ function PracticeAreasDropdown({
           )}
         >
           <span className="truncate">
-            {count ? practiceAreaCount(count) : "Select practice areas"}
+            {count ? practiceAreaCount(count) : "Selecione as áreas de atuação"}
           </span>
           <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
         </button>
@@ -436,8 +436,8 @@ function PracticeAreasDropdown({
       >
         {screen === "other" ? (
           <OtherEntryScreen
-            placeholder="Other practice area"
-            addLabel="Add practice area"
+            placeholder="Outra área de atuação"
+            addLabel="Adicionar área de atuação"
             onBack={() => setScreen("areas")}
             onAdd={(area) => {
               form.addOtherArea(area);
@@ -448,8 +448,8 @@ function PracticeAreasDropdown({
           <>
             {form.areasFull ? (
               <DropdownLabel className="whitespace-normal text-xs normal-case tracking-normal text-gray-500">
-                {practiceAreaCount(MAX_PRACTICE_AREAS)} is the most. Untick
-                one to choose another.
+                {practiceAreaCount(MAX_PRACTICE_AREAS)} é o máximo. Desmarque
+                uma para escolher outra.
               </DropdownLabel>
             ) : null}
             {COMMON_PRACTICE_AREAS.map((area) => {
@@ -483,7 +483,7 @@ function PracticeAreasDropdown({
                 setScreen("other");
               }}
             >
-              Other
+              Outra
               <ChevronRight
                 aria-hidden="true"
                 className="ml-auto h-3.5 w-3.5 text-gray-400"
@@ -522,7 +522,7 @@ function JurisdictionDropdown({
   return (
     <div>
       <FieldLabelRow
-        label="Jurisdiction of practice"
+        label="Jurisdição de atuação"
         htmlFor="jurisdiction"
         status={status}
       />
@@ -537,14 +537,14 @@ function JurisdictionDropdown({
           <button
             id="jurisdiction"
             type="button"
-            aria-label="Jurisdiction of practice"
+            aria-label="Jurisdição de atuação"
             className={cn(
               "flex h-9 w-full items-center justify-between text-left text-sm outline-none",
               authInputUIClassName,
               !jurisdiction && "text-gray-400",
             )}
           >
-            <span className="truncate">{jurisdiction || "Select a country"}</span>
+            <span className="truncate">{jurisdiction || "Selecione um país"}</span>
             <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
           </button>
         </DropdownTrigger>
@@ -555,8 +555,8 @@ function JurisdictionDropdown({
         >
           {screen === "other" ? (
             <OtherEntryScreen
-              placeholder="Other jurisdiction"
-              addLabel="Use this jurisdiction"
+              placeholder="Outra jurisdição"
+              addLabel="Usar esta jurisdição"
               onBack={() => setScreen("countries")}
               onAdd={(value) => {
                 onChange(value);
@@ -573,7 +573,7 @@ function JurisdictionDropdown({
                 }
               >
                 <DropdownRadioItem value={NOT_SET_OPTION}>
-                  Not set
+                  Não definido
                 </DropdownRadioItem>
                 {COUNTRY_OPTIONS.map((country) => (
                   <DropdownRadioItem key={country} value={country}>
@@ -590,7 +590,9 @@ function JurisdictionDropdown({
                   setScreen("other");
                 }}
               >
-                {OTHER_JURISDICTION_OPTION}
+                {OTHER_JURISDICTION_OPTION === "Other"
+                  ? "Outra"
+                  : OTHER_JURISDICTION_OPTION}
                 <ChevronRight
                   aria-hidden="true"
                   className="ml-auto h-3.5 w-3.5 text-gray-400"
@@ -639,7 +641,7 @@ function OtherEntryScreen({
     >
       <TextButtonUI size="xs" className="-ml-0.5 min-h-7 pr-2" onClick={onBack}>
         <ChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
-        Back
+        Voltar
       </TextButtonUI>
       <div className="relative">
         <InputUI

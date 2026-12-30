@@ -99,16 +99,16 @@ describe("the practice areas dropdown at its limit", () => {
     const user = userEvent.setup();
     render(<Fields practiceAreas={["Tax", ...typedAreas(MAX_PRACTICE_AREAS - 1)]} />);
 
-    await user.click(screen.getByRole("button", { name: "20 practice areas" }));
+    await user.click(screen.getByRole("button", { name: "20 áreas de atuação" }));
 
     expect(
-      screen.getByText("20 practice areas is the most. Untick one to choose another."),
+      screen.getByText("20 áreas de atuação é o máximo. Desmarque uma para escolher outra."),
     ).toBeVisible();
     expect(screen.getByRole("menuitemcheckbox", { name: "Litigation" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
-    expect(screen.getByRole("menuitem", { name: "Other" })).toHaveAttribute(
+    expect(screen.getByRole("menuitem", { name: "Outra" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
@@ -119,11 +119,11 @@ describe("the practice areas dropdown at its limit", () => {
 
     await user.click(screen.getByRole("menuitemcheckbox", { name: "Niche area 1" }));
 
-    expect(screen.queryByText(/is the most/)).toBeNull();
+    expect(screen.queryByText(/é o máximo/)).toBeNull();
     expect(screen.getByRole("menuitemcheckbox", { name: "Litigation" })).not.toHaveAttribute(
       "aria-disabled",
     );
-    expect(screen.getByRole("menuitem", { name: "Other" })).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("menuitem", { name: "Outra" })).not.toHaveAttribute("aria-disabled");
     expect(savedAreas()).toHaveLength(MAX_PRACTICE_AREAS - 1);
   });
 
@@ -131,9 +131,9 @@ describe("the practice areas dropdown at its limit", () => {
     const user = userEvent.setup();
     render(<Fields practiceAreas={["Tax"]} />);
 
-    await user.click(screen.getByRole("button", { name: "1 practice area" }));
+    await user.click(screen.getByRole("button", { name: "1 área de atuação" }));
 
-    expect(screen.queryByText(/is the most/)).toBeNull();
+    expect(screen.queryByText(/é o máximo/)).toBeNull();
   });
 });
 
@@ -141,9 +141,9 @@ describe("an Other box and an input method", () => {
   const openOtherArea = async () => {
     const user = userEvent.setup();
     render(<Fields />);
-    await user.click(screen.getByRole("button", { name: "Select practice areas" }));
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
-    const box = screen.getByRole("textbox", { name: "Other practice area" });
+    await user.click(screen.getByRole("button", { name: "Selecione as áreas de atuação" }));
+    await user.click(screen.getByRole("menuitem", { name: "Outra" }));
+    const box = screen.getByRole("textbox", { name: "Outra área de atuação" });
     await user.type(box, "海事法");
     return { user, box };
   };
@@ -155,7 +155,7 @@ describe("an Other box and an input method", () => {
     // Browsers that do not mark the keydown as composing report key code 229.
     fireEvent.keyDown(box, { key: "Enter", keyCode: 229 });
 
-    expect(screen.getByRole("textbox", { name: "Other practice area" })).toHaveValue("海事法");
+    expect(screen.getByRole("textbox", { name: "Outra área de atuação" })).toHaveValue("海事法");
     expect(savedAreas()).toEqual([]);
   });
 
@@ -174,14 +174,14 @@ describe("an Other box and an input method", () => {
   it("keeps the jurisdiction menu open on Enter that picks a candidate", async () => {
     const user = userEvent.setup();
     render(<Fields />);
-    await user.click(screen.getByRole("button", { name: "Jurisdiction of practice" }));
-    await user.click(screen.getByRole("menuitem", { name: "Other" }));
-    const box = screen.getByRole("textbox", { name: "Other jurisdiction" });
+    await user.click(screen.getByRole("button", { name: "Jurisdição de atuação" }));
+    await user.click(screen.getByRole("menuitem", { name: "Outra" }));
+    const box = screen.getByRole("textbox", { name: "Outra jurisdição" });
     await user.type(box, "スコットランド");
 
     fireEvent.keyDown(box, { key: "Enter", isComposing: true });
 
-    expect(screen.getByRole("textbox", { name: "Other jurisdiction" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Outra jurisdição" })).toBeVisible();
     expect(screen.getByTestId("saved-jurisdiction")).toHaveTextContent("");
 
     await user.keyboard("{Enter}");

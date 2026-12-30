@@ -1301,6 +1301,26 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — localização da personalização — 29/12/2026
+
+Os campos compartilhados de personalização foram localizados para português do
+Brasil: título profissional, contexto profissional, áreas de atuação,
+jurisdição, estados “não definido”, seleção de outra área/jurisdição e ação de
+voltar. Os valores persistidos e enviados ao backend não foram traduzidos:
+nomes de áreas, países e identificadores de domínio continuam intactos.
+
+Evidências locais no SHA deste checkpoint: testes focais
+`PersonalisationFields.test.tsx` + `onboarding/practice/page.test.tsx`
+`22/22 PASS`; ESLint focal `PASS`; typecheck `PASS`; build Next `PASS` com 50
+páginas; `git diff --check` `PASS`. Revisão independente e homologação
+autenticada continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — localização completa do campo de chave — 29/12/2026
 
 O `ApiKeyField`, usado pelo modal e por configurações, recebeu localização das
