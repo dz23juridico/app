@@ -71,11 +71,11 @@ describe("SignupPage", () => {
             finishRefresh = resolve;
         }));
         const view = render(<SignupPage />);
-        fireEvent.change(screen.getByRole("textbox", { name: "Email" }), {
+        fireEvent.change(screen.getByRole("textbox", { name: "E-mail" }), {
             target: { value: "alex@example.com" },
         });
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
+            fireEvent.click(screen.getByRole("button", { name: "Criar conta" }));
         });
 
         // AuthContext publishes the user before refreshSession resolves.
@@ -101,10 +101,10 @@ describe("SignupPage", () => {
         expect(document.querySelector('input[type="password"]')).toBeNull();
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             " alex@example.com ",
         );
-        await user.click(screen.getByRole("button", { name: "Sign up" }));
+        await user.click(screen.getByRole("button", { name: "Criar conta" }));
 
         expect(signup).toHaveBeenCalledExactlyOnceWith("alex@example.com");
         expect(push).toHaveBeenCalledWith("/signup/check-email");
@@ -114,10 +114,10 @@ describe("SignupPage", () => {
         const user = userEvent.setup();
         render(<SignupPage />);
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "alex@example.com",
         );
-        await user.click(screen.getByRole("button", { name: "Sign up" }));
+        await user.click(screen.getByRole("button", { name: "Criar conta" }));
         return user;
     }
 
@@ -128,7 +128,7 @@ describe("SignupPage", () => {
                 status: 422,
                 code: "user_already_exists",
             }),
-            "An account with this email already exists. Log in instead.",
+            "Já existe uma conta com este e-mail. Entre em vez de criar outra.",
         ],
         [
             "too many attempts",
@@ -168,7 +168,7 @@ describe("SignupPage", () => {
 
         expect(await screen.findByRole("alert")).toBeVisible();
         await userEvent.click(
-            screen.getByRole("button", { name: "Dismiss warning" }),
+            screen.getByRole("button", { name: "Dispensar aviso" }),
         );
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
@@ -180,8 +180,8 @@ describe("SignupPage", () => {
             providersKnown: true,
         };
         render(<SignupPage />);
-        expect(screen.getByRole("button", { name: "Sign up" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Criar conta" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Continuar com Google" })).toBeNull();
     });
 
     it("explains that sign-up is closed instead of showing a form that cannot work", () => {
@@ -192,11 +192,11 @@ describe("SignupPage", () => {
         };
         render(<SignupPage />);
         expect(
-            screen.getByRole("heading", { name: "Sign-up isn't open yet" }),
+            screen.getByRole("heading", { name: "O cadastro ainda não está aberto" }),
         ).toBeInTheDocument();
-        expect(screen.getByText(/can't send confirmation emails/)).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
-        expect(screen.queryByRole("button", { name: "Sign up" })).toBeNull();
+        expect(screen.getByText(/ainda não consegue/)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/login");
+        expect(screen.queryByRole("button", { name: "Criar conta" })).toBeNull();
     });
 
     it("sends the first visitor of a new deployment to setup", () => {
@@ -212,16 +212,16 @@ describe("SignupPage", () => {
     it("places Google after the primary signup action without offering SSO", () => {
         render(<SignupPage />);
 
-        const signup = screen.getByRole("button", { name: "Sign up" });
+        const signup = screen.getByRole("button", { name: "Criar conta" });
         const google = screen.getByRole("button", {
-            name: "Continue with Google",
+            name: "Continuar com Google",
         });
         expect(
             signup.compareDocumentPosition(google) &
                 Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
         expect(
-            screen.queryByRole("button", { name: "Continue with SSO" }),
+            screen.queryByRole("button", { name: "Continuar com SSO" }),
         ).not.toBeInTheDocument();
     });
 });

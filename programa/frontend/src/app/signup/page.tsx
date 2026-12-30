@@ -30,17 +30,17 @@ import {
  * API's `signup_email_not_configured` refusal.
  */
 const SIGNUP_CLOSED_MESSAGE =
-    "Sign-up isn't open on this DZ23 Jurídico.IA deployment yet, because it can't send " +
-    "confirmation emails. Ask the person who set it up to configure email, or " +
-    "log in if you already have an account.";
+    "O cadastro ainda não está aberto nesta instalação do DZ23 Jurídico.IA, " +
+    "porque ela não consegue enviar e-mails de confirmação. Peça ao responsável " +
+    "pela instalação para configurar o e-mail ou entre se já tiver uma conta.";
 
 /**
  * Shown when the API refuses a disposable (throwaway) address.
  * Same sentence as the API's `disposable_email` refusal.
  */
 const DISPOSABLE_EMAIL_MESSAGE =
-    "Temporary or disposable email addresses can't be used to create an " +
-    "account. Sign up with an address you'll keep.";
+    "Endereços de e-mail temporários ou descartáveis não podem ser usados para " +
+    "criar uma conta. Cadastre-se com um endereço que você manterá.";
 
 /**
  * The shared auth table with this screen's deltas. Anything not listed
@@ -48,11 +48,12 @@ const DISPOSABLE_EMAIL_MESSAGE =
  * still says what actually happened.
  */
 const SIGNUP_ERROR_MESSAGES = authMessages({
-    validation_failed: "Check your email address and try again.",
-    invalid_request: "Check your email address and try again.",
+    user_already_exists: "Já existe uma conta com este e-mail. Entre em vez de criar outra.",
+    validation_failed: "Confira seu endereço de e-mail e tente novamente.",
+    invalid_request: "Confira seu endereço de e-mail e tente novamente.",
     over_email_send_rate_limit:
-        "Too many signup emails have been requested. Wait a few minutes and try again.",
-    request_timeout: "The signup request timed out. Try again.",
+        "Muitos e-mails de cadastro foram solicitados. Aguarde alguns minutos e tente novamente.",
+    request_timeout: "A solicitação de cadastro expirou. Tente novamente.",
     signup_email_not_configured: SIGNUP_CLOSED_MESSAGE,
     disposable_email: DISPOSABLE_EMAIL_MESSAGE,
 });
@@ -60,9 +61,9 @@ const SIGNUP_ERROR_MESSAGES = authMessages({
 /** Classify a signup failure into text a person can act on. */
 function describeSignupError(error: unknown): UserFacingError {
     const described = reportFault(error, {
-        action: "create your account",
+        action: "criar sua conta",
         codeMessages: SIGNUP_ERROR_MESSAGES,
-        fallback: "Unable to create your account right now. Try again.",
+        fallback: "Não foi possível criar sua conta agora. Tente novamente.",
         operation: "auth.signup",
     });
     // Mike's own limits (code `rate_limited`) send a sentence that says
@@ -145,13 +146,13 @@ export default function SignupPage() {
                 <div className="w-full max-w-md">
                     <div className={authGlassCardUIClassName}>
                         <h1 className="font-serif text-2xl font-medium text-gray-950">
-                            Sign-up isn&apos;t open yet
+                            O cadastro ainda não está aberto
                         </h1>
                         <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                            This DZ23 Jurídico.IA deployment can&apos;t send confirmation
-                            emails yet. Ask the person who set it up to
-                            configure email, or log in if you already have an
-                            account.
+                            Esta instalação do DZ23 Jurídico.IA ainda não consegue
+                            enviar e-mails de confirmação. Peça ao responsável pela
+                            instalação para configurar o e-mail ou entre se já tiver
+                            uma conta.
                         </p>
                         <Link
                             href="/login"
@@ -161,7 +162,7 @@ export default function SignupPage() {
                                 className: "mt-6",
                             })}
                         >
-                            Log in
+                            Entrar
                         </Link>
                     </div>
                 </div>
@@ -178,17 +179,17 @@ export default function SignupPage() {
             <div className="w-full max-w-md">
                 <div className={cn(authGlassCardUIClassName, "mb-4")}>
                     <h2 className="text-left text-2xl font-medium font-serif text-gray-950">
-                        Sign Up
+                        Criar conta
                     </h2>
                     <p className="mb-6 mt-2 text-sm text-gray-500">
-                        We&apos;ll email you a link to confirm your address
-                        and choose a password.
+                        Enviaremos um link por e-mail para confirmar seu endereço
+                        e escolher uma senha.
                     </p>
 
                     <form onSubmit={handleSignup} className="space-y-4">
                         <div>
                             <FieldLabel htmlFor="email">
-                                Email
+                                E-mail
                             </FieldLabel>
                             <InputUI
                                 id="email"
@@ -202,23 +203,23 @@ export default function SignupPage() {
 
                         <div className="space-y-3 pt-2">
                             <div className="text-center text-xs text-gray-500">
-                                By signing up, you agree to our{" "}
+                                Ao criar uma conta, você concorda com nossos{" "}
                                 <Link
                                     href="https://dz23juridico.com.br/termos"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
-                                    Terms of Use
+                                    Termos de uso
                                 </Link>{" "}
-                                and{" "}
+                                e{" "}
                                 <Link
                                     href="https://dz23juridico.com.br/privacidade"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
-                                    Privacy Policy
+                                    Política de privacidade
                                 </Link>
                             </div>
                             <PillButtonUI
@@ -228,7 +229,7 @@ export default function SignupPage() {
                                 disabled={loading}
                                 className="w-full"
                             >
-                                {loading ? "Signing up..." : "Sign up"}
+                                {loading ? "Criando conta..." : "Criar conta"}
                             </PillButtonUI>
                             {showGoogle && (
                                 <>
@@ -244,12 +245,12 @@ export default function SignupPage() {
                     </form>
                 </div>
                 <div className="text-center text-sm text-gray-500">
-                    Have an account?{" "}
+                    Já tem uma conta?{" "}
                     <Link
                         href="/login"
                         className="font-medium transition-colors hover:text-gray-950"
                     >
-                        Log in
+                        Entrar
                     </Link>
                 </div>
             </div>
@@ -263,11 +264,11 @@ export default function SignupPage() {
                         <a
                             href={supportMailtoFor(
                                 error,
-                                "Failed to create an account.",
+                                "Falha ao criar uma conta.",
                             )}
                             className={noticeActionClassName()}
                         >
-                            Contact support
+                            Falar com o suporte
                         </a>
                     ) : undefined
                 }

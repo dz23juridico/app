@@ -13,13 +13,11 @@ import {
 } from "@mike/ui";
 import { SiteLogo } from "@/app/components/site-logo";
 import {
+    MAX_PASSWORD_LENGTH,
     MIN_PASSWORD_LENGTH,
     isPasswordTooLong,
-    maximumPasswordMessage,
-    minimumPasswordMessage,
 } from "@/app/components/auth/passwordPolicy";
 import {
-    PASSWORD_LENGTH_MESSAGE,
     authMessages,
 } from "@/app/lib/authMessages";
 import { getAuthSession, updateAuthPassword } from "@/app/lib/authApi";
@@ -32,13 +30,19 @@ import {
 } from "@/app/lib/userFacingError";
 
 const LINK_UNUSABLE =
-    "This confirmation link is invalid or has expired. Sign up again to get a new one.";
+    "Este link de confirmação é inválido ou expirou. Cadastre-se novamente para receber outro.";
+const PASSWORD_LENGTH_MESSAGE_PT = `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres e usar no máximo ${MAX_PASSWORD_LENGTH} bytes em UTF-8.`;
+const PASSWORD_TOO_SHORT_MESSAGE_PT = `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres`;
+const PASSWORD_TOO_LONG_MESSAGE_PT =
+    `A senha deve ter no máximo ${MAX_PASSWORD_LENGTH} bytes em UTF-8. Caracteres acentuados e emojis podem usar mais de um byte.`;
+const WEAK_PASSWORD_MESSAGE_PT = `Escolha uma senha mais forte: pelo menos ${MIN_PASSWORD_LENGTH} caracteres, combinando letras, números e símbolos.`;
 
 /** The shared auth table with this screen's deltas: a session-shaped
  *  failure here means the confirmation link can no longer be used. */
 const SET_PASSWORD_ERROR_MESSAGES = authMessages({
-    validation_failed: PASSWORD_LENGTH_MESSAGE,
-    invalid_request: PASSWORD_LENGTH_MESSAGE,
+    validation_failed: PASSWORD_LENGTH_MESSAGE_PT,
+    invalid_request: PASSWORD_LENGTH_MESSAGE_PT,
+    weak_password: WEAK_PASSWORD_MESSAGE_PT,
     otp_expired: LINK_UNUSABLE,
     session_expired: LINK_UNUSABLE,
     session_not_found: LINK_UNUSABLE,
@@ -96,15 +100,15 @@ export default function SignupPasswordPage() {
         setError(null);
         setFailure(null);
         if (password.length < MIN_PASSWORD_LENGTH) {
-            setError(`${minimumPasswordMessage}.`);
+            setError(`${PASSWORD_TOO_SHORT_MESSAGE_PT}.`);
             return;
         }
         if (isPasswordTooLong(password)) {
-            setError(maximumPasswordMessage);
+            setError(PASSWORD_TOO_LONG_MESSAGE_PT);
             return;
         }
         if (password !== confirmPassword) {
-            setError("Passwords do not match.");
+            setError("As senhas não coincidem.");
             return;
         }
 
@@ -119,7 +123,7 @@ export default function SignupPasswordPage() {
             const described = describeError(caught, {
                 action: "set your password",
                 codeMessages: SET_PASSWORD_ERROR_MESSAGES,
-                fallback: "Unable to set your password. Try again.",
+                fallback: "Não foi possível definir sua senha. Tente novamente.",
             });
             setFailure(described);
             setError(described.message);
@@ -138,16 +142,16 @@ export default function SignupPasswordPage() {
                         <div>
                             <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
                             <h1 className="mt-4 font-serif text-2xl font-medium text-gray-950">
-                                Confirming your email...
+                                Confirmando seu e-mail...
                             </h1>
                             <p className="mt-2 text-sm text-gray-500">
-                                This should only take a moment.
+                                Isso levará apenas alguns instantes.
                             </p>
                         </div>
                     ) : linkError ? (
                         <div>
                             <h1 className="font-serif text-2xl font-medium text-gray-950">
-                                Confirmation link unavailable
+                                Link de confirmação indisponível
                             </h1>
                             <p className="mt-3 text-sm leading-relaxed text-gray-600">
                                 {linkError}
@@ -160,17 +164,17 @@ export default function SignupPasswordPage() {
                                     className: "mt-6",
                                 })}
                             >
-                                Sign up again
+                                Cadastrar-se novamente
                             </Link>
                         </div>
                     ) : (
                         <>
                             <h1 className="font-serif text-2xl font-medium text-gray-950">
-                                Choose a password
+                                Escolha uma senha
                             </h1>
                             <p className="mt-2 text-sm text-gray-500">
-                                Your email address is confirmed. Use at least{" "}
-                                {MIN_PASSWORD_LENGTH} characters.
+                                Seu e-mail foi confirmado. Use pelo menos{" "}
+                                {MIN_PASSWORD_LENGTH} caracteres.
                             </p>
                             <form
                                 onSubmit={handleSubmit}
@@ -178,7 +182,7 @@ export default function SignupPasswordPage() {
                             >
                                 <div>
                                     <FieldLabel htmlFor="password">
-                                        Password
+                                        Senha
                                     </FieldLabel>
                                     <InputUI
                                         id="password"
@@ -194,7 +198,7 @@ export default function SignupPasswordPage() {
                                 </div>
                                 <div>
                                     <FieldLabel htmlFor="confirmPassword">
-                                        Confirm password
+                                        Confirme a senha
                                     </FieldLabel>
                                     <InputUI
                                         id="confirmPassword"
@@ -224,7 +228,7 @@ export default function SignupPasswordPage() {
                                                 )}
                                                 className="ml-2 underline underline-offset-2"
                                             >
-                                                Contact support
+                                                Falar com o suporte
                                             </a>
                                         )}
                                     </div>
@@ -239,8 +243,8 @@ export default function SignupPasswordPage() {
                                     className="w-full"
                                 >
                                     {loading
-                                        ? "Setting password..."
-                                        : "Set password"}
+                                        ? "Definindo senha..."
+                                        : "Definir senha"}
                                 </PillButtonUI>
                             </form>
                         </>
