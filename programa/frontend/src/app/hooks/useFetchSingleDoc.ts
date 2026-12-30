@@ -120,7 +120,7 @@ export function useFetchSingleDoc(
                 // The message stays generic; the event carries the identity
                 // (a 5xx with its request id, or the transport failure).
                 reportDocumentLoadFailure(error, url);
-                setError("Failed to load document.");
+                setError("Não foi possível carregar o documento.");
             } finally {
                 if (!cancelled) setLoading(false);
             }
