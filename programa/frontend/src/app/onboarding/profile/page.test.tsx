@@ -57,13 +57,13 @@ describe("OnboardingProfilePage", () => {
         const user = userEvent.setup();
         render(<OnboardingProfilePage />);
 
-        const name = screen.getByRole("textbox", { name: "Name" });
+        const name = screen.getByRole("textbox", { name: "Nome" });
         await user.clear(name);
         await user.type(
-            screen.getByRole("textbox", { name: /Organisation/ }),
+            screen.getByRole("textbox", { name: /Organização/ }),
             "Example LLP",
         );
-        await user.click(screen.getByRole("button", { name: "Continue" }));
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
 
         await waitFor(() =>
             expect(updateUserProfile).toHaveBeenCalledWith({
@@ -78,7 +78,7 @@ describe("OnboardingProfilePage", () => {
     it("keeps invitations off the profile step, and counts three steps without any", async () => {
         render(<OnboardingProfilePage />);
         expect(await screen.findByText("Step 1 of 3")).toBeVisible();
-        expect(screen.queryByText("Organization invitations")).not.toBeInTheDocument();
+        expect(screen.queryByText("Convites da organização")).not.toBeInTheDocument();
         expect(acceptOrgInvitation).not.toHaveBeenCalled();
     });
 

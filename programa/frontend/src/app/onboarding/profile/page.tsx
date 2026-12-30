@@ -70,8 +70,8 @@ function ProfileDetailsForm({
         } catch (submitError) {
             setError(
                 describeError(submitError, {
-                    action: "save your details",
-                    fallback: "Unable to save your details. Try again.",
+                    action: "salvar seus dados",
+                    fallback: "Não foi possível salvar seus dados. Tente novamente.",
                 }).message,
             );
         } finally {
@@ -82,13 +82,13 @@ function ProfileDetailsForm({
     return (
         <OnboardingShell
             step={onboardingStepLabel(1, stepCount)}
-            title="Tell us about you"
-            description="Add the details we should use across DZ23 Jurídico.IA."
+            title="Fale sobre você"
+            description="Adicione os dados que usaremos em todo o DZ23 Jurídico.IA."
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <FieldLabel htmlFor="name">
-                        Name
+                        Nome
                     </FieldLabel>
                     <InputUI
                         id="name"
@@ -102,7 +102,7 @@ function ProfileDetailsForm({
 
                 <div>
                     <FieldLabel htmlFor="organisation">
-                        Organisation
+                        Organização
                     </FieldLabel>
                     <InputUI
                         id="organisation"
@@ -133,7 +133,7 @@ function ProfileDetailsForm({
                         disabled={submitting}
                         className="w-full"
                     >
-                        {submitting ? "Saving..." : "Continue"}
+                        {submitting ? "Salvando..." : "Continuar"}
                     </PillButtonUI>
                 </div>
             </form>
