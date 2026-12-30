@@ -1301,6 +1301,23 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — foto de perfil — 29/12/2026
+
+A linha de foto de perfil nas configurações foi localizada para português do
+Brasil: título, descrição, envio, edição e mensagem de erro recuperável. O
+modal de recorte compartilhado não foi alterado nesta fatia; seus rótulos
+continuam sendo uma pendência separada e explícita.
+
+Evidências locais: `ProfilePhotoSettings.test.tsx` `7/7 PASS`; ESLint focal
+`PASS`; typecheck `PASS`; build Next `PASS` com 50 páginas; `git diff --check`
+`PASS`. Revisão independente e homologação autenticada continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — seletor de área do projeto — 29/12/2026
 
 O seletor de área de atuação do projeto foi localizado para português do
