@@ -60,22 +60,21 @@ export function useFetchSingleDoc(
     displayUrl?: string | null,
     refetchKey?: number | string,
 ) {
-    const [result, setResult] = useState<DocResult>(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const requestKey = documentId
+        ? JSON.stringify([documentId, versionId ?? null, displayUrl ?? null, refetchKey ?? null])
+        : null;
+    const [state, setState] = useState<{
+        key: string;
+        result: DocResult;
+        loading: boolean;
+        error: string | null;
+    } | null>(null);
 
     useEffect(() => {
-        if (!documentId) {
-            setResult(null);
-            setLoading(false);
-            setError(null);
+        if (!documentId || !requestKey) {
             return;
         }
         const controller = new AbortController();
-
-        setLoading(true);
-        setError(null);
-        setResult(null);
 
         let cancelled = false;
         const qs = versionId
@@ -103,26 +102,24 @@ export function useFetchSingleDoc(
                 const contentType = response.headers.get("content-type") ?? "";
                 if (contentType.includes("application/pdf")) {
                     const buffer = await response.arrayBuffer();
-                    if (!cancelled) setResult({ type: "pdf", buffer });
+                    if (!cancelled) setState({ key: requestKey, result: { type: "pdf", buffer }, loading: false, error: null });
                 } else if (contentType.toLowerCase().includes(PRESENTATION_CONTENT_TYPE)) {
                     // PptxView reads the deck's bytes itself.
                     await response.arrayBuffer().catch(() => {});
-                    if (!cancelled) setResult({ type: "presentation" });
+                    if (!cancelled) setState({ key: requestKey, result: { type: "presentation" }, loading: false, error: null });
                 } else {
                     // Drain the body so the connection is reusable, but the
                     // bytes are useless to the PDF viewer. Callers
                     // should route DOC/DOCX files to DocxView directly.
                     await response.arrayBuffer().catch(() => {});
-                    if (!cancelled) setResult({ type: "docx" });
+                    if (!cancelled) setState({ key: requestKey, result: { type: "docx" }, loading: false, error: null });
                 }
             } catch (error) {
                 if (cancelled || controller.signal.aborted) return;
                 // The message stays generic; the event carries the identity
                 // (a 5xx with its request id, or the transport failure).
                 reportDocumentLoadFailure(error, url);
-                setError("Não foi possível carregar o documento.");
-            } finally {
-                if (!cancelled) setLoading(false);
+                setState({ key: requestKey, result: null, loading: false, error: "Não foi possível carregar o documento." });
             }
         })();
 
@@ -130,7 +127,9 @@ export function useFetchSingleDoc(
             cancelled = true;
             controller.abort();
         };
-    }, [displayUrl, documentId, versionId, refetchKey]);
+    }, [displayUrl, documentId, requestKey, versionId]);
 
-    return { result, loading, error };
+    if (!requestKey) return { result: null, loading: false, error: null };
+    if (!state || state.key !== requestKey) return { result: null, loading: true, error: null };
+    return { result: state.result, loading: state.loading, error: state.error };
 }
