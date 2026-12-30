@@ -23,6 +23,7 @@ import Image from "next/image";
 import { createProject, getChat, getDocumentStatuses, getProjectDirectoryLevel, getProjectMemory, getProjectPeople, listChats, listDocumentVersions, listProjectChats, listProjects, listTabularReviews, searchProjectDirectory, streamChat, uploadProjectDocuments } from "@/app/lib/mikeApi";
 import { downloadDocumentFile } from "@/app/lib/downloadDocument";
 import { readSseFrames } from "@/app/lib/sse";
+import { CitationReviewPanel } from "./CitationReviewPanel";
 
 type LocalCase = { id: string; name: string };
 type ShellCitation = { filename?: string | null; page?: number | null; quote?: string | null };
@@ -703,7 +704,7 @@ function CaseEvidenceSurface({ stage, onStageChange, caseId }: { stage: CaseStag
     const loading = evidenceState.caseId !== caseId;
     const citations = evidenceState.caseId === caseId ? evidenceState.citations : [];
     const error = evidenceState.caseId === caseId ? evidenceState.error : null;
-    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · PROVAS</p><h2>Fontes para conferir</h2><p>Citações retornadas pelas conversas persistidas deste caso. Elas precisam ser conferidas nos autos antes de qualquer uso.</p></div><span className="dz23-planning">Sem conclusão automática</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><div className="dz23-panel dz23-stage-grid">{loading && <p className="dz23-muted">Carregando fontes citadas…</p>}{error && <><p className="dz23-error" role="alert">{error}</p><button type="button" className="dz23-secondary" onClick={() => setEvidenceRetry((current) => current + 1)}>Tentar carregar fontes novamente</button></>}{!loading && !error && citations.length === 0 && <p className="dz23-muted">Nenhuma citação foi retornada pelas conversas deste caso.</p>}{citations.map((citation, index) => <div className="dz23-stage-block" key={`${citation.chatId}-${index}`}><strong>{citation.filename || "Fonte sem nome"}{citation.page != null ? ` · fls. ${citation.page}` : ""}</strong><span>{citation.quote || "A conversa não retornou trecho textual."}</span><a className="dz23-link-button" href={`/assistant/chat/${encodeURIComponent(citation.chatId)}`}>Conferir conversa</a></div>)}<p className="dz23-notice">Uma citação retornada pela IA não é prova confirmada. A conferência humana, a origem e a página do documento continuam obrigatórias.</p></div></div>;
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO · PROVAS</p><h2>Fontes para conferir</h2><p>Citações retornadas pelas conversas persistidas deste caso. Elas precisam ser conferidas nos autos antes de qualquer uso.</p></div><span className="dz23-planning">Sem conclusão automática</span></div><CaseStageTabs stage={stage} onStageChange={onStageChange} /><CitationReviewPanel compact citations={citations.map((citation, index) => ({ id: `${citation.chatId}-${index}`, chatId: citation.chatId, filename: citation.filename, page: citation.page, quote: citation.quote }))} loading={loading} error={error} onRetry={() => setEvidenceRetry((current) => current + 1)} /></div>;
 }
 
 function CaseStageTabs({ stage, onStageChange }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void }) {

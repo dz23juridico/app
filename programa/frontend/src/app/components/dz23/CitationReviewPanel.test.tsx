@@ -9,7 +9,7 @@ describe("CitationReviewPanel", () => {
         expect(screen.getByText("autos.pdf · fls. 4")).toBeInTheDocument();
         expect(screen.getByText("Retornada pela IA")).toBeInTheDocument();
         expect(screen.getByText("Trecho retornado")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: /Abrir conversa/ })).toHaveAttribute("href", "/assistant/chat/chat-1");
+        expect(screen.getByRole("link", { name: /Conferir conversa/ })).toHaveAttribute("href", "/assistant/chat/chat-1");
         expect(screen.getByText(/não é prova confirmada/)).toBeInTheDocument();
     });
 
@@ -19,7 +19,7 @@ describe("CitationReviewPanel", () => {
         expect(screen.getByText("Nenhuma citação foi retornada", { exact: false })).toBeInTheDocument();
         rerender(<CitationReviewPanel citations={[]} error="Falha controlada" onRetry={onRetry} />);
         expect(screen.getByRole("alert")).toHaveTextContent("Falha controlada");
-        await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+        await userEvent.click(screen.getByRole("button", { name: /Tentar carregar fontes/ }));
         expect(onRetry).toHaveBeenCalledOnce();
     });
 });
