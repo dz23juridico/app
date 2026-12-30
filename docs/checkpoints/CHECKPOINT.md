@@ -1301,6 +1301,27 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — redução do bundle do Word add-in — 29/12/2026
+
+O alias `lucide-react$` do Webpack forçava o entrypoint CommonJS completo da
+biblioteca, apesar dos imports nomeados dos ícones. A remoção permitiu o
+tree-shaking do entrypoint compatível e reduziu o bundle inicial do task pane
+de aproximadamente `1,58 MiB` para `1,02 MiB` (cerca de `35%`), sem alterar as
+interfaces dos componentes.
+
+Evidências locais: typecheck do add-in (`app` + `e2e`) `PASS`; build de
+produção com os dois URLs do DZ23 `PASS`; manifesto gerado `PASS`; bundle
+medido pelo output do Webpack `1,02 MiB`; `git diff --check` `PASS`. Ainda há
+um chunk de editor de aproximadamente `582 KiB` e avisos de performance do
+Webpack, registrados para uma otimização posterior. Revisão independente e
+homologação do Office continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — correção do audit gate do Word add-in — 29/12/2026
 
 O audit gate do Word add-in estava falhando por `html-minifier-terser` no
