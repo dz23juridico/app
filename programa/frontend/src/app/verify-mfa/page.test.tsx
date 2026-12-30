@@ -54,7 +54,7 @@ vi.mock("@/app/components/popups/MfaVerificationPopup", () => ({
         onChange: (next: string) => void;
     }) => (
         <input
-            aria-label="Code"
+            aria-label="Código"
             value={value}
             onChange={(event) => onChange(event.target.value)}
         />
@@ -71,8 +71,8 @@ vi.mock("@/app/components/site-logo", () => ({
 
 async function enterCode() {
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText("Code"), "123456");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
+    await user.type(await screen.findByLabelText("Código"), "123456");
+    await user.click(screen.getByRole("button", { name: "Verificar" }));
     return user;
 }
 
@@ -102,7 +102,7 @@ describe("VerifyMfaPage", () => {
         await enterCode();
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "That code is incorrect. Enter the current six-digit code from your authenticator app.",
+            "Esse código está incorreto. Digite o código atual de seis dígitos do seu aplicativo autenticador.",
         );
     });
 
@@ -124,10 +124,10 @@ describe("VerifyMfaPage", () => {
         render(<VerifyMfaPage />);
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Something went wrong on our side. Try again.",
+            "Algo deu errado do nosso lado. Tente novamente.",
         );
         expect(
-            screen.getByRole("link", { name: "Contact support" }),
+            screen.getByRole("link", { name: "Falar com o suporte" }),
         ).toHaveAttribute("href", expect.stringContaining("suporte@dz23juridico.com.br"));
     });
 });

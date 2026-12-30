@@ -1301,6 +1301,25 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — localização e robustez da verificação MFA — 29/12/2026
+
+A página de verificação MFA e o popup reutilizado receberam textos visíveis em
+pt-BR para código, autenticador, carregamento, erro, suporte, cancelamento e
+confirmação. A lógica de MFA, seleção de fator, cancelamento durante a
+verificação e redirecionamento foram preservados. Também foi corrigida a
+dependência do efeito de foco do campo de seis dígitos para eliminar um aviso
+do ESLint sem alterar o comportamento.
+
+Evidências locais: testes focais `6/6 PASS`; ESLint focal `PASS` sem warnings;
+typecheck `PASS`; build Next `PASS` com 50 páginas; `git diff --check` `PASS`.
+Revisão independente externa e homologação autenticada continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — localização do cadastro — 29/12/2026
 
 As telas de cadastro, confirmação de e-mail e definição de senha receberam

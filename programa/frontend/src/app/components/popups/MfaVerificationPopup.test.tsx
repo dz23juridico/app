@@ -32,7 +32,7 @@ async function enterCode(user: ReturnType<typeof userEvent.setup>) {
         await screen.findByLabelText("Verification code digit 1"),
     );
     await user.paste("123456");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
+    await user.click(screen.getByRole("button", { name: "Verificar" }));
 }
 
 describe("MfaVerificationPopup", () => {

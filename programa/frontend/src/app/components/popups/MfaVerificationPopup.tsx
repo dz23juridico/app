@@ -43,8 +43,8 @@ export function MfaVerificationPopup({
     open,
     onCancel,
     onVerified,
-    title = "Two-factor verification required",
-    message = "Enter a code from your authenticator app to continue.",
+    title = "Verificação em duas etapas necessária",
+    message = "Digite um código do seu aplicativo autenticador para continuar.",
 }: MfaVerificationPopupProps) {
     const [factors, setFactors] = useState<MfaFactor[]>([]);
     const [selectedFactorId, setSelectedFactorId] = useState("");
@@ -95,7 +95,7 @@ export function MfaVerificationPopup({
                             ? listError.message
                             : String(listError),
                 });
-                setError("Authenticator verification could not be loaded.");
+                setError("Não foi possível carregar a verificação do autenticador.");
                 setFactors([]);
                 setSelectedFactorId("");
             }
@@ -130,7 +130,7 @@ export function MfaVerificationPopup({
                         ? verifyError.message
                         : String(verifyError),
             });
-            setError("The verification code is invalid or expired.");
+            setError("O código de verificação é inválido ou expirou.");
             return;
         }
 
@@ -155,7 +155,7 @@ export function MfaVerificationPopup({
             size="sm"
             className="h-auto min-h-[310px] max-h-[min(92vh,400px)]"
             cancelAction={{
-                label: "Cancel",
+                label: "Cancelar",
                 onClick: onCancel,
                 disabled: verifying,
             }}
@@ -163,10 +163,10 @@ export function MfaVerificationPopup({
                 label: verifying ? (
                     <span className="inline-flex items-center gap-1.5">
                         <Loader2 className="h-3 w-3 animate-spin" />
-                        Verifying...
+                        Verificando...
                     </span>
                 ) : (
-                    "Verify"
+                    "Verificar"
                 ),
                 onClick: () => void verify(),
                 disabled: !canVerify,
@@ -177,12 +177,12 @@ export function MfaVerificationPopup({
                 {loading ? (
                     <div className="flex h-13 items-center justify-center text-sm text-gray-500">
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Loading authenticator...
+                        Carregando autenticador...
                     </div>
                 ) : factors.length === 0 ? (
                     <p className="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-600">
-                        No verified authenticator factor is available for this
-                        session.
+                        Nenhum fator autenticador verificado está disponível para
+                        esta sessão.
                     </p>
                 ) : (
                     <div className="space-y-4">
@@ -197,7 +197,7 @@ export function MfaVerificationPopup({
                                 {factors.map((factor) => (
                                     <option key={factor.id} value={factor.id}>
                                         {factor.friendly_name ||
-                                            "Authenticator app"}
+                                            "Aplicativo autenticador"}
                                     </option>
                                 ))}
                             </select>
@@ -239,13 +239,16 @@ export function VerificationCodeInput({
     useEffect(() => {
         if (!autoFocus || disabled) return;
         const focusTimer = window.setTimeout(() => {
-            const firstEmptyIndex = digits.findIndex((digit) => !digit);
+            const firstEmptyIndex = Array.from(
+                { length: 6 },
+                (_, index) => value[index] ?? "",
+            ).findIndex((digit) => !digit);
             inputsRef.current[
                 firstEmptyIndex === -1 ? 0 : firstEmptyIndex
             ]?.focus();
         }, 0);
         return () => window.clearTimeout(focusTimer);
-    }, [autoFocus, disabled]);
+    }, [autoFocus, disabled, value]);
 
     function updateDigit(index: number, nextValue: string) {
         const digit = nextValue.replace(/\D/g, "").slice(-1);
