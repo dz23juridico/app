@@ -18,9 +18,13 @@ import { authMessages } from "@/app/lib/authMessages";
 /** The shared auth table with this screen's deltas: the address asked for
  *  here is a work address, so "valid email" is not specific enough. */
 const SSO_ERROR_MESSAGES = authMessages({
-    invalid_request: "Enter a valid company email address.",
-    validation_failed: "Enter a valid company email address.",
-    email_address_invalid: "Enter a valid company email address.",
+    invalid_request: "Informe um e-mail corporativo válido.",
+    validation_failed: "Informe um e-mail corporativo válido.",
+    email_address_invalid: "Informe um e-mail corporativo válido.",
+    sso_domain_not_allowed: "O login corporativo não está disponível para este domínio de e-mail.",
+    sso_unavailable: "Não foi possível iniciar o login corporativo para este domínio de e-mail.",
+    sso_provider_not_found: "O login corporativo não está configurado para este domínio de e-mail.",
+    saml_provider_disabled: "O login corporativo não está ativado para este domínio de e-mail.",
 });
 
 export default function SsoLoginPage() {
@@ -48,9 +52,9 @@ export default function SsoLoginPage() {
             window.location.assign(url);
         } catch (caught) {
             const described = reportFault(caught, {
-                action: "start single sign-on",
+                action: "iniciar o login corporativo",
                 codeMessages: SSO_ERROR_MESSAGES,
-                fallback: "Unable to start single sign-on. Try again.",
+                fallback: "Não foi possível iniciar o login corporativo. Tente novamente.",
                 operation: "auth.signin",
             });
             setError(
@@ -58,7 +62,7 @@ export default function SsoLoginPage() {
                     ? {
                           ...described,
                           message:
-                              "Too many attempts. Wait a moment and try again.",
+                              "Muitas tentativas. Aguarde um momento e tente novamente.",
                       }
                     : described,
             );
@@ -80,14 +84,14 @@ export default function SsoLoginPage() {
                 <div className={authGlassCardUIClassName}>
                     <div className="mb-6">
                         <h1 className="font-serif text-2xl font-medium text-gray-950">
-                            SSO Login
+                            Login corporativo
                         </h1>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
                             <FieldLabel htmlFor="sso-email">
-                                Email
+                                E-mail corporativo
                             </FieldLabel>
                             <InputUI
                                 id="sso-email"
@@ -119,18 +123,18 @@ export default function SsoLoginPage() {
                                         disabled={loading}
                                         className="ml-2 underline underline-offset-2 disabled:no-underline disabled:opacity-60"
                                     >
-                                        Retry
+                                        Tentar novamente
                                     </button>
                                 )}
                                 {error.supportable && (
                                     <a
                                         href={supportMailtoFor(
                                             error,
-                                            "Failed to start single sign-on.",
+                                            "Falha ao iniciar o login corporativo.",
                                         )}
                                         className="ml-2 underline underline-offset-2"
                                     >
-                                        Contact support
+                                        Falar com o suporte
                                     </a>
                                 )}
                             </div>
@@ -151,7 +155,7 @@ export default function SsoLoginPage() {
                                         className="h-4 w-4 animate-spin"
                                     />
                                 )}
-                                {loading ? "Continuing…" : "Continue"}
+                                {loading ? "Continuando…" : "Continuar"}
                             </PillButtonUI>
                         </div>
                     </form>
@@ -162,7 +166,7 @@ export default function SsoLoginPage() {
                         href="/login"
                         className="font-medium transition-colors hover:text-gray-950"
                     >
-                        Back to login
+                        Voltar para entrar
                     </Link>
                 </div>
             </div>

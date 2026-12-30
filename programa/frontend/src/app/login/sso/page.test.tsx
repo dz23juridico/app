@@ -33,10 +33,10 @@ describe("SsoLoginPage", () => {
         const user = userEvent.setup();
         render(<SsoLoginPage />);
 
-        const button = screen.getByRole("button", { name: "Continue" });
+        const button = screen.getByRole("button", { name: "Continuar" });
         expect(button).toBeDisabled();
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail corporativo" }),
             " Lawyer@Example.com ",
         );
         await user.click(button);
@@ -46,7 +46,7 @@ describe("SsoLoginPage", () => {
             "Lawyer@Example.com",
         );
         expect(
-            screen.getByRole("button", { name: "Continuing…" }),
+            screen.getByRole("button", { name: "Continuando…" }),
         ).toBeDisabled();
     });
 
@@ -56,15 +56,15 @@ describe("SsoLoginPage", () => {
         render(<SsoLoginPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail corporativo" }),
             "lawyer@other.example",
         );
-        await user.click(screen.getByRole("button", { name: "Continue" }));
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
 
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "Single sign-on is not available for this email domain.",
+            "O login corporativo não está disponível para este domínio de e-mail.",
         );
-        expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled();
     });
 
     it("says the connection failed instead of blaming the domain", async () => {
@@ -73,15 +73,15 @@ describe("SsoLoginPage", () => {
         render(<SsoLoginPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail corporativo" }),
             "lawyer@example.com",
         );
-        await user.click(screen.getByRole("button", { name: "Continue" }));
+        await user.click(screen.getByRole("button", { name: "Continuar" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
         );
-        await user.click(screen.getByRole("button", { name: "Retry" }));
+        await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
         expect(startSso).toHaveBeenCalledTimes(2);
     });
 });

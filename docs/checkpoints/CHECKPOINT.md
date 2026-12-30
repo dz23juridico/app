@@ -1301,6 +1301,22 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — localização do login corporativo — 29/12/2026
+
+A tela de login corporativo (SSO) recebeu textos visíveis e mensagens de erro
+classificadas em pt-BR: título, e-mail, continuar, nova tentativa, suporte e
+retorno para login. O fluxo de SSO, a rota de destino e o contrato da API não
+foram alterados.
+
+Evidências locais: teste focal `3/3 PASS`; ESLint focal `PASS`. A revisão
+independente externa e a homologação autenticada continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — recuperação do histórico de versões — 29/12/2026
 
 O histórico de versões dos autos agora oferece `Tentar novamente` quando a
