@@ -1,20 +1,22 @@
 /**
- * One table of auth failure sentences.
+ * Tabela única das mensagens de falha de autenticação.
  *
- * Every auth screen used to carry its own `code → sentence` map. Twenty-one
- * codes appeared in two or more of them, and three had drifted: the same
- * `user_not_found`, `same_password` and `signup_disabled` failure read
- * differently depending on which form the user was standing in front of.
- * Sentences are a product surface; they belong in one place.
+ * Antes, cada tela de autenticação mantinha seu próprio mapa `código → frase`.
+ * Vinte e um códigos apareciam em duas ou mais telas, e três divergiram: as
+ * falhas `user_not_found`, `same_password` e `signup_disabled` tinham textos
+ * diferentes dependendo do formulário que a pessoa estava usando.
+ * As mensagens fazem parte da experiência do produto; por isso ficam em um
+ * único lugar.
  *
- * The codes are GoTrue's, normalised by `backend/src/modules/auth/
- * auth.messages.ts`, which also owns the sentence a non-browser client
- * (the Word add-in) receives as `detail`.
+ * Os códigos são do GoTrue, normalizados por
+ * `backend/src/modules/auth/auth.messages.ts`, que também é responsável pela
+ * mensagem recebida em `detail` por um cliente que não é navegador
+ * (o suplemento do Word).
  *
- * A screen passes `authMessages({ ... })` when its wording genuinely has to
- * change with the context — "log in again before changing your email" is
- * not the same instruction as "before changing your password" — and the
- * override sits next to the call so the delta is visible.
+ * Uma tela usa `authMessages({ ... })` quando o texto realmente precisa mudar
+ * conforme o contexto — "entre novamente antes de alterar seu e-mail" não é
+ * a mesma instrução que "antes de alterar sua senha" — e a substituição fica
+ * ao lado da chamada para que a diferença seja visível.
  */
 
 import {
@@ -23,54 +25,54 @@ import {
 } from "@/app/components/auth/passwordPolicy";
 
 export const TOO_MANY_ATTEMPTS_MESSAGE =
-    "Too many attempts. Wait a moment and try again.";
+    "Foram feitas tentativas demais. Aguarde um momento e tente novamente.";
 
-const SESSION_EXPIRED_MESSAGE = "Your session has expired. Log in again.";
+const SESSION_EXPIRED_MESSAGE = "Sua sessão expirou. Entre novamente.";
 
-const WEAK_PASSWORD_MESSAGE = `Choose a stronger password: at least ${MIN_PASSWORD_LENGTH} characters, mixing letters, numbers, and symbols.`;
+const WEAK_PASSWORD_MESSAGE = `Escolha uma senha mais forte: pelo menos ${MIN_PASSWORD_LENGTH} caracteres, combinando letras, números e símbolos.`;
 
-export const PASSWORD_LENGTH_MESSAGE = `Password must have at least ${MIN_PASSWORD_LENGTH} characters and use at most ${MAX_PASSWORD_LENGTH} UTF-8 bytes.`;
+export const PASSWORD_LENGTH_MESSAGE = `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres e usar no máximo ${MAX_PASSWORD_LENGTH} bytes UTF-8.`;
 
-/** Wording for a link that has been used, tampered with, or has expired. */
+/** Texto para um link já usado, adulterado ou expirado. */
 export const LINK_SPENT_MESSAGE =
-    "This confirmation link is invalid or has expired. Request a new one.";
+    "Este link de confirmação é inválido ou expirou. Solicite um novo.";
 
-/** Wording for a six-digit authenticator code, shared by every MFA screen. */
+/** Texto compartilhado por todas as telas de MFA para um código de seis dígitos. */
 const MFA_CODE_INCORRECT_MESSAGE =
-    "That code is incorrect. Enter the current six-digit code from your authenticator app.";
+    "Esse código está incorreto. Informe o código atual de seis dígitos do seu aplicativo autenticador.";
 const MFA_CODE_EXPIRED_MESSAGE =
-    "That code expired. Enter the current six-digit code from your authenticator app.";
+    "Esse código expirou. Informe o código atual de seis dígitos do seu aplicativo autenticador.";
 
 export const AUTH_ERROR_MESSAGES = {
-    // Credentials
-    invalid_credentials: "The email or password is incorrect.",
-    // GoTrue reports a missing account as a dead session, not as "no such
-    // user"; the login screen deliberately says something else (see there).
+    // Credenciais
+    invalid_credentials: "O e-mail ou a senha não confere.",
+    // O GoTrue informa uma conta ausente como uma sessão encerrada, não como
+    // "usuário inexistente"; a tela de login usa deliberadamente outro texto.
     user_not_found: SESSION_EXPIRED_MESSAGE,
     email_not_confirmed:
-        "Confirm your email address before logging in. Check your inbox for the confirmation link.",
-    user_banned: "This account is locked. Contact support to have it unlocked.",
+        "Confirme seu endereço de e-mail antes de entrar. Verifique sua caixa de entrada para encontrar o link de confirmação.",
+    user_banned: "Esta conta está bloqueada. Entre em contato com o suporte para desbloqueá-la.",
 
-    // Account creation
+    // Criação de conta
     user_already_exists:
-        "An account with this email already exists. Log in instead.",
-    email_exists: "An account with this email already exists. Log in instead.",
-    signup_disabled: "New accounts aren't open right now.",
-    email_address_invalid: "Enter a valid email address.",
+        "Já existe uma conta com este e-mail. Entre com ela.",
+    email_exists: "Já existe uma conta com este e-mail. Entre com ela.",
+    signup_disabled: "A criação de novas contas não está disponível no momento.",
+    email_address_invalid: "Informe um endereço de e-mail válido.",
     email_address_not_authorized:
-        "Mike can't send email to this address. Use a different one.",
+        "O Mike não pode enviar e-mail para este endereço. Use outro.",
 
-    // Passwords
+    // Senhas
     weak_password: WEAK_PASSWORD_MESSAGE,
-    same_password: "Choose a password you haven't used on Mike before.",
-    password_too_short: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
-    password_too_long: `Password must be at most ${MAX_PASSWORD_LENGTH} UTF-8 bytes. Accented characters and emoji can use more than one byte.`,
+    same_password: "Escolha uma senha que você ainda não tenha usado no Mike.",
+    password_too_short: `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`,
+    password_too_long: `A senha deve ter no máximo ${MAX_PASSWORD_LENGTH} bytes UTF-8. Caracteres acentuados e emojis podem usar mais de um byte.`,
 
-    // Input this form can fix
-    validation_failed: "Some of the information provided isn't valid.",
-    invalid_request: "Some of the information provided isn't valid.",
+    // Dados que este formulário pode corrigir
+    validation_failed: "Algumas das informações fornecidas são inválidas.",
+    invalid_request: "Algumas das informações fornecidas são inválidas.",
 
-    // Sessions and step-up
+    // Sessões e autenticação reforçada
     session_expired: SESSION_EXPIRED_MESSAGE,
     session_not_found: SESSION_EXPIRED_MESSAGE,
     cookie_session_required: SESSION_EXPIRED_MESSAGE,
@@ -78,64 +80,64 @@ export const AUTH_ERROR_MESSAGES = {
     no_authorization: SESSION_EXPIRED_MESSAGE,
     refresh_token_not_found: SESSION_EXPIRED_MESSAGE,
     refresh_token_already_used: SESSION_EXPIRED_MESSAGE,
-    reauthentication_needed: "Log in again to make this change.",
+    reauthentication_needed: "Entre novamente para fazer esta alteração.",
     reauthentication_not_valid: MFA_CODE_INCORRECT_MESSAGE,
-    insufficient_aal: "Finish two-factor verification to continue.",
+    insufficient_aal: "Conclua a verificação em duas etapas para continuar.",
 
-    // Authenticator apps
+    // Aplicativos autenticadores
     mfa_verification_failed: MFA_CODE_INCORRECT_MESSAGE,
     mfa_verification_rejected:
-        "That code was rejected. Enter the current six-digit code from your authenticator app.",
+        "Esse código foi rejeitado. Informe o código atual de seis dígitos do seu aplicativo autenticador.",
     mfa_challenge_expired: MFA_CODE_EXPIRED_MESSAGE,
-    mfa_factor_not_found: "This authenticator is no longer registered.",
+    mfa_factor_not_found: "Este autenticador não está mais cadastrado.",
     mfa_ip_address_mismatch:
-        "Your network changed mid-verification. Start again from the login page.",
+        "Sua rede mudou durante a verificação. Comece novamente pela página de login.",
     too_many_enrolled_mfa_factors:
-        "You already have the maximum number of authenticators. Remove one first.",
+        "Você já tem o número máximo de autenticadores. Remova um deles primeiro.",
     mfa_totp_enroll_not_enabled:
-        "Authenticator apps are turned off for this workspace.",
+        "Os aplicativos autenticadores estão desativados para este espaço de trabalho.",
 
-    // Links and one-time codes
-    otp_expired: "This link or code has expired. Request a new one.",
+    // Links e códigos de uso único
+    otp_expired: "Este link ou código expirou. Solicite um novo.",
     flow_state_expired: LINK_SPENT_MESSAGE,
     flow_state_not_found: LINK_SPENT_MESSAGE,
     bad_code_verifier:
-        "This link was opened in a different browser than the one that started sign-in. Start again from the login page.",
+        "Este link foi aberto em um navegador diferente daquele que iniciou o login. Comece novamente pela página de login.",
     bad_oauth_state:
-        "Sign-in couldn't be completed. Start again from the login page.",
+        "Não foi possível concluir o login. Comece novamente pela página de login.",
     bad_oauth_callback:
-        "Sign-in couldn't be completed. Start again from the login page.",
+        "Não foi possível concluir o login. Comece novamente pela página de login.",
 
-    // Sign-in methods
+    // Métodos de login
     email_provider_disabled:
-        "Password login is turned off. Continue with Google or SSO instead.",
+        "O login com senha está desativado. Continue com Google ou login único.",
     provider_disabled:
-        "That sign-in method is turned off for this workspace. Use your email and password instead.",
+        "Esse método de login está desativado para este espaço de trabalho. Use seu e-mail e sua senha.",
     oauth_provider_not_supported:
-        "That sign-in method is turned off for this workspace. Use your email and password instead.",
-    sso_disabled: "Single sign-on is not enabled.",
+        "Esse método de login está desativado para este espaço de trabalho. Use seu e-mail e sua senha.",
+    sso_disabled: "O login único não está ativado.",
     sso_domain_not_allowed:
-        "Single sign-on is not available for this email domain.",
-    sso_unavailable: "Unable to start single sign-on for this email domain.",
+        "O login único não está disponível para este domínio de e-mail.",
+    sso_unavailable: "Não foi possível iniciar o login único para este domínio de e-mail.",
     sso_provider_not_found:
-        "Single sign-on is not set up for this email domain.",
-    saml_provider_disabled:
-        "Single sign-on is not enabled for this email domain.",
+        "O login único não está configurado para este domínio de e-mail.",
+    saml_provider_disabled: "O login único não está ativado para este domínio de e-mail.",
 
-    // Throttling and checks
+    // Limites e verificações
     over_request_rate_limit: TOO_MANY_ATTEMPTS_MESSAGE,
     over_email_send_rate_limit:
-        "Too many emails have been sent to this address. Wait a few minutes and try again.",
+        "Foram enviados e-mails demais para este endereço. Aguarde alguns minutos e tente novamente.",
     captcha_failed:
-        "The security check didn't pass. Reload the page and try again.",
-    request_timeout: "The request timed out. Try again.",
+        "A verificação de segurança não foi concluída. Recarregue a página e tente novamente.",
+    request_timeout: "A solicitação atingiu o tempo limite. Tente novamente.",
 } as const satisfies Record<string, string>;
 
 export type AuthErrorCode = keyof typeof AUTH_ERROR_MESSAGES;
 
 /**
- * The shared table with this screen's deltas applied. Overrides are typed
- * loosely on purpose: a screen may add a code only its own route emits.
+ * A tabela compartilhada com as diferenças desta tela aplicadas. As
+ * substituições são intencionalmente tipadas de forma flexível: uma tela pode
+ * adicionar um código emitido apenas pela própria rota.
  */
 export function authMessages(
     overrides: Readonly<Record<string, string>> = {},

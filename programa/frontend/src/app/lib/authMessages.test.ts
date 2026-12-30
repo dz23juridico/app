@@ -14,16 +14,16 @@ describe("authMessages", () => {
 
     it("applies a screen's overrides without mutating the shared table", () => {
         const scoped = authMessages({
-            invalid_request: "Enter a valid company email address.",
+            invalid_request: "Informe um endereço de e-mail corporativo válido.",
         });
         expect(scoped.invalid_request).toBe(
-            "Enter a valid company email address.",
+            "Informe um endereço de e-mail corporativo válido.",
         );
         expect(scoped.session_expired).toBe(
             AUTH_ERROR_MESSAGES.session_expired,
         );
         expect(AUTH_ERROR_MESSAGES.invalid_request).toBe(
-            "Some of the information provided isn't valid.",
+            "Algumas das informações fornecidas são inválidas.",
         );
     });
 

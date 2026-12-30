@@ -42,6 +42,12 @@ const DISPOSABLE_EMAIL_MESSAGE =
     "Endereços de e-mail temporários ou descartáveis não podem ser usados para " +
     "criar uma conta. Cadastre-se com um endereço que você manterá.";
 
+const TOO_MANY_ATTEMPTS_MESSAGE =
+    "Muitas tentativas. Aguarde um momento e tente novamente.";
+
+const TOO_MANY_EMAILS_MESSAGE =
+    "Muitos e-mails foram enviados para este endereço. Aguarde alguns minutos e tente novamente.";
+
 /**
  * The shared auth table with this screen's deltas. Anything not listed
  * falls through to `describeError` so a 429, a 5xx, or a dropped connection
@@ -52,9 +58,15 @@ const SIGNUP_ERROR_MESSAGES = authMessages({
     validation_failed: "Confira seu endereço de e-mail e tente novamente.",
     invalid_request: "Confira seu endereço de e-mail e tente novamente.",
     over_email_send_rate_limit:
-        "Muitos e-mails de cadastro foram solicitados. Aguarde alguns minutos e tente novamente.",
+        TOO_MANY_EMAILS_MESSAGE,
+    over_request_rate_limit: TOO_MANY_ATTEMPTS_MESSAGE,
     request_timeout: "A solicitação de cadastro expirou. Tente novamente.",
     signup_email_not_configured: SIGNUP_CLOSED_MESSAGE,
+    signup_disabled: "Novos cadastros não estão abertos no momento.",
+    email_address_invalid: "Digite um endereço de e-mail válido.",
+    email_address_not_authorized:
+        "O DZ23 Jurídico.IA não pode enviar e-mail para este endereço. Use outro.",
+    captcha_failed: "A verificação de segurança não foi concluída. Recarregue a página e tente novamente.",
     disposable_email: DISPOSABLE_EMAIL_MESSAGE,
 });
 
@@ -66,16 +78,19 @@ function describeSignupError(error: unknown): UserFacingError {
         fallback: "Não foi possível criar sua conta agora. Tente novamente.",
         operation: "auth.signup",
     });
-    // Mike's own limits (code `rate_limited`) send a sentence that says
-    // which limit was reached and that it lasts a while, such as the
-    // hour-long cap on mail to one address; show it. Any other 429 still
-    // means "you tried too often".
-    return described.kind === "rate_limited" &&
-        described.code !== "rate_limited"
-        ? { ...described, message: TOO_MANY_ATTEMPTS_MESSAGE }
+    // The signup screen keeps rate-limit wording in pt-BR, including the
+    // server's per-mailbox `rate_limited` response.
+    return described.kind === "rate_limited"
+        ? {
+              ...described,
+              message:
+                  described.code === "rate_limited"
+                      ? TOO_MANY_EMAILS_MESSAGE
+                      : TOO_MANY_ATTEMPTS_MESSAGE,
+          }
         : described;
 }
-import { TOO_MANY_ATTEMPTS_MESSAGE, authMessages } from "@/app/lib/authMessages";
+import { authMessages } from "@/app/lib/authMessages";
 import { GoogleAuthButton } from "@/app/components/auth/GoogleAuthButton";
 import { useSignInOptions } from "@/app/hooks/useSignInOptions";
 import { FieldLabel } from "@/app/components/ui/form-field";

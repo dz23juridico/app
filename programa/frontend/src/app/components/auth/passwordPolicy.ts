@@ -1,17 +1,18 @@
 export const MIN_PASSWORD_LENGTH = 10;
 
 /**
- * bcrypt hashes at most 72 BYTES of input, so GoTrue refuses anything
- * longer. Bytes, not characters: "é" is two, an emoji is four, and a
- * `password.length > 72` check lets a 40-character passphrase through the
- * form only for the API to reject it — a failure the user cannot explain.
+ * O bcrypt aplica hash a no máximo 72 BYTES de entrada, então o GoTrue recusa
+ * qualquer valor maior. São bytes, não caracteres: "é" ocupa dois, um emoji
+ * ocupa quatro, e uma verificação `password.length > 72` deixa uma senha de
+ * 40 caracteres passar pelo formulário apenas para a API recusá-la — uma
+ * falha que a pessoa usuária não consegue explicar.
  */
 export const MAX_PASSWORD_LENGTH = 72;
 
-export const minimumPasswordMessage = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
-export const maximumPasswordMessage = `Password must be at most ${MAX_PASSWORD_LENGTH} UTF-8 bytes. Accented characters and emoji can use more than one byte.`;
+export const minimumPasswordMessage = `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres`;
+export const maximumPasswordMessage = `A senha deve ter no máximo ${MAX_PASSWORD_LENGTH} bytes UTF-8. Caracteres acentuados e emojis podem usar mais de um byte.`;
 
-/** What the 72-byte limit actually counts. */
+/** O que o limite de 72 bytes realmente contabiliza. */
 export function passwordByteLength(password: string): number {
     return new TextEncoder().encode(password).length;
 }

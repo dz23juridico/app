@@ -30,7 +30,7 @@ vi.mock("@/app/contexts/AuthContext", () => ({
 }));
 
 vi.mock("@/app/components/site-logo", () => ({
-    SiteLogo: () => <div>Mike</div>,
+    SiteLogo: () => <div>DZ23 Jurídico.IA</div>,
 }));
 
 const signInOptions = vi.hoisted(() => ({
@@ -135,7 +135,7 @@ describe("SignupPage", () => {
             Object.assign(new Error("Request rate limit reached"), {
                 status: 429,
             }),
-            "Too many attempts. Wait a moment and try again.",
+            "Muitas tentativas. Aguarde um momento e tente novamente.",
         ],
         [
             // The per-mailbox limit lasts up to an hour; "a moment" would
@@ -147,7 +147,7 @@ describe("SignupPage", () => {
                 ),
                 { status: 429, code: "rate_limited" },
             ),
-            "Too many emails have been requested for this address. Use the newest one, or try again later.",
+            "Muitos e-mails foram enviados para este endereço. Aguarde alguns minutos e tente novamente.",
         ],
         [
             "a dropped connection",

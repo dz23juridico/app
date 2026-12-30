@@ -61,7 +61,7 @@ describe("SupportPage", () => {
         ).toBeInTheDocument();
     });
 
-    it("blames the connection when the request never lands", async () => {
+    it("informa quando a conexão não alcança o servidor", async () => {
         authenticatedFetch.mockRejectedValue(new TypeError("Failed to fetch"));
 
         await submitFeedback();
