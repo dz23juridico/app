@@ -1301,6 +1301,26 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — localização do onboarding de modelos — 29/12/2026
+
+A etapa de conexão de modelos recebeu a localização do título, descrições
+condicionais de chaves/provedores e ações Voltar/Concluir, incluindo o estado
+de processamento. A lógica de chaves pessoais, modelos fornecidos pelo
+ambiente, organização aceita, conclusão do onboarding e redirecionamento foi
+preservada.
+
+Evidências locais: teste focal `16/16 PASS`; ESLint focal `PASS`; typecheck
+`PASS`; build Next `PASS` com 50 páginas; `git diff --check` `PASS`. A área
+compartilhada de cadastro de provedores ainda possui rótulos em inglês e não
+foi alterada nesta fatia. Revisão independente externa e homologação
+autenticada continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — localização das etapas de onboarding — 29/12/2026
 
 As etapas de atuação jurídica e convites da organização receberam a

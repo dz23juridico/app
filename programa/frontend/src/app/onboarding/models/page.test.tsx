@@ -51,7 +51,7 @@ function noKeys() {
     );
 }
 
-const DEFAULT_COPY = /Add an API key for at least one provider/;
+const DEFAULT_COPY = /Adicione uma chave de API de pelo menos um provedor/;
 
 describe("OnboardingModelsPage", () => {
     beforeEach(() => {
@@ -70,7 +70,7 @@ describe("OnboardingModelsPage", () => {
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
         expect(await screen.findByText("Step 4 of 4")).toBeVisible();
-        expect(screen.getByRole("heading", { name: "Connect a model" })).toBeVisible();
+        expect(screen.getByRole("heading", { name: "Conecte um modelo" })).toBeVisible();
         expect(screen.getByText(DEFAULT_COPY)).toBeVisible();
         // Nothing is saved yet, so there is no Saved list to show.
         expect(screen.queryByRole("region", { name: "Saved providers" })).not.toBeInTheDocument();
@@ -78,7 +78,7 @@ describe("OnboardingModelsPage", () => {
         expect(within(screen.getByRole("menu")).getAllByRole("menuitem")).toHaveLength(13);
         await user.keyboard("{Escape}");
 
-        const finish = screen.getByRole("button", { name: "Finish" });
+        const finish = screen.getByRole("button", { name: "Concluir" });
         expect(finish).toBeEnabled();
         await user.click(finish);
         expect(mocks.completeOnboarding).toHaveBeenCalledExactlyOnceWith();
@@ -102,7 +102,7 @@ describe("OnboardingModelsPage", () => {
         mocks.apiKeys.openai = { configured: true, enabled: true, source: "user" };
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
-        expect(screen.getByText(/Your key is saved/)).toBeVisible();
+        expect(screen.getByText(/Sua chave foi salva/)).toBeVisible();
         const saved = screen.getByRole("region", { name: "Saved providers" });
         expect(within(saved).getByRole("switch", { name: "OpenAI provider" })).toBeChecked();
 
@@ -137,13 +137,13 @@ describe("OnboardingModelsPage", () => {
         mocks.apiKeys.openai = { configured: true, enabled: true, source: "user" };
         render(<OnboardingModelsPage />);
         const card = screen
-            .getByRole("heading", { name: "Connect a model" })
+            .getByRole("heading", { name: "Conecte um modelo" })
             .closest<HTMLElement>(".liquid-glass-flat")!;
         // The Back button is glass too; no other surface sits in the card.
         expect(card.querySelectorAll(".liquid-glass-flat:not(button)")).toHaveLength(0);
         expect(card).toContainElement(screen.getByRole("region", { name: "Saved providers" }));
         expect(card).toContainElement(screen.getByRole("button", { name: "Add a provider" }));
-        expect(card).toContainElement(screen.getByRole("button", { name: "Finish" }));
+        expect(card).toContainElement(screen.getByRole("button", { name: "Concluir" }));
         // The narrow card every other step uses.
         expect(card.parentElement).toHaveClass("max-w-md");
     });
@@ -161,7 +161,7 @@ describe("OnboardingModelsPage", () => {
     it("says when the deployment already provides models", () => {
         mocks.apiKeys.claude = { configured: true, enabled: true, source: "env" };
         render(<OnboardingModelsPage />);
-        expect(screen.getByText(/This deployment already provides models/)).toBeVisible();
+        expect(screen.getByText(/Esta implantação já fornece modelos/)).toBeVisible();
         // An environment key is not the person's own: nothing is Saved yet.
         expect(screen.queryByRole("region", { name: "Saved providers" })).not.toBeInTheDocument();
     });
@@ -171,9 +171,9 @@ describe("OnboardingModelsPage", () => {
         mocks.listOrgs.mockResolvedValue([{ id: "org-1", name: "Example LLP", role: "member" }]);
         mocks.getOrgApiKeys.mockResolvedValue({ effective: { claude: true, sources: { claude: "org" } } });
         render(<OnboardingModelsPage />);
-        expect(await screen.findByText(/You joined Example LLP, and its models are available/)).toBeVisible();
+        expect(await screen.findByText(/Você entrou em Example LLP, e os modelos estão disponíveis/)).toBeVisible();
         expect(mocks.getOrgApiKeys).toHaveBeenCalledWith("org-1");
-        expect(screen.getByRole("button", { name: "Finish" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Concluir" })).toBeEnabled();
     });
 
     it("keeps the general wording when the joined organization has no models", async () => {
@@ -189,7 +189,7 @@ describe("OnboardingModelsPage", () => {
     it("returns to invitations without completing onboarding", async () => {
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        await user.click(screen.getByRole("button", { name: "Voltar" }));
         await waitFor(() =>
             expect(mocks.push).toHaveBeenCalledWith("/onboarding/invitations"),
         );
@@ -201,7 +201,7 @@ describe("OnboardingModelsPage", () => {
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
         expect(await screen.findByText("Step 3 of 3")).toBeVisible();
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        await user.click(screen.getByRole("button", { name: "Voltar" }));
         await waitFor(() =>
             expect(mocks.push).toHaveBeenCalledWith("/onboarding/practice"),
         );
@@ -226,9 +226,9 @@ describe("OnboardingModelsPage", () => {
 
         // Back cannot say where it leads until the lookup answers; Finish is
         // pressed in the meantime.
-        await user.click(screen.getByRole("button", { name: "Back" }));
-        await user.click(screen.getByRole("button", { name: "Finish" }));
-        expect(screen.getByRole("button", { name: "Finishing..." })).toBeDisabled();
+        await user.click(screen.getByRole("button", { name: "Voltar" }));
+        await user.click(screen.getByRole("button", { name: "Concluir" }));
+        expect(screen.getByRole("button", { name: "Concluindo..." })).toBeDisabled();
 
         answerLookup([{ id: "invite-1" }]);
         expect(await screen.findByText("Step 4 of 4")).toBeVisible();
@@ -250,8 +250,8 @@ describe("OnboardingModelsPage", () => {
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
 
-        await user.click(screen.getByRole("button", { name: "Back" }));
-        await user.click(screen.getByRole("button", { name: "Finish" }));
+        await user.click(screen.getByRole("button", { name: "Voltar" }));
+        await user.click(screen.getByRole("button", { name: "Concluir" }));
         expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir a configuração");
         answerLookup([]);
         expect(await screen.findByText("Step 3 of 3")).toBeVisible();
@@ -259,7 +259,7 @@ describe("OnboardingModelsPage", () => {
         expect(mocks.push).not.toHaveBeenCalled();
 
         // ...and one pressed now goes back.
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        await user.click(screen.getByRole("button", { name: "Voltar" }));
         await waitFor(() =>
             expect(mocks.push).toHaveBeenCalledWith("/onboarding/practice"),
         );
@@ -276,8 +276,8 @@ describe("OnboardingModelsPage", () => {
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
 
-        await user.click(screen.getByRole("button", { name: "Back" }));
-        await user.click(screen.getByRole("button", { name: "Back" }));
+        await user.click(screen.getByRole("button", { name: "Voltar" }));
+        await user.click(screen.getByRole("button", { name: "Voltar" }));
         answerLookup([{ id: "invite-1" }]);
 
         await waitFor(() =>
@@ -290,10 +290,10 @@ describe("OnboardingModelsPage", () => {
         mocks.completeOnboarding.mockResolvedValueOnce(false);
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
-        await user.click(screen.getByRole("button", { name: "Finish" }));
+        await user.click(screen.getByRole("button", { name: "Concluir" }));
         expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir a configuração");
         expect(mocks.replace).not.toHaveBeenCalled();
-        await user.click(screen.getByRole("button", { name: "Finish" }));
+        await user.click(screen.getByRole("button", { name: "Concluir" }));
         expect(mocks.completeOnboarding).toHaveBeenCalledTimes(2);
         expect(mocks.replace).toHaveBeenCalledWith("/assistant");
     });

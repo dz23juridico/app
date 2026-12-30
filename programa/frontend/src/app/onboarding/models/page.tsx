@@ -98,15 +98,15 @@ function stepDescription(
     joined: { name: string; hasModels: boolean } | null,
 ): string {
     if (joined?.hasModels) {
-        return `You joined ${joined.name}, and its models are available in that workspace, so you can finish now. Keys you add here are used in your Personal workspace only.`;
+        return `Você entrou em ${joined.name}, e os modelos estão disponíveis nesse espaço de trabalho. Você já pode concluir. As chaves adicionadas aqui são usadas somente no seu espaço de trabalho pessoal.`;
     }
     if (hasUsableProvider(keys, "user")) {
-        return "Your key is saved. Add more providers now, or change them later in Settings.";
+        return "Sua chave foi salva. Adicione mais provedores agora ou altere-os depois em Configurações.";
     }
     if (hasUsableProvider(keys, "env")) {
-        return "This deployment already provides models, so you can finish now. A key you add here replaces the deployment's for your Personal workspace.";
+        return "Esta implantação já fornece modelos, então você pode concluir agora. Uma chave adicionada aqui substitui a chave da implantação no seu espaço de trabalho pessoal.";
     }
-    return "Add an API key for at least one provider to start using DZ23 Jurídico.IA in your Personal workspace. You can add or change keys later in Settings.";
+    return "Adicione uma chave de API de pelo menos um provedor para começar a usar o DZ23 Jurídico.IA no seu espaço de trabalho pessoal. Você poderá adicionar ou alterar chaves depois em Configurações.";
 }
 
 function ModelStep({ userId }: { userId: string }) {
@@ -146,7 +146,7 @@ function ModelStep({ userId }: { userId: string }) {
     return (
         <OnboardingShell
             step={onboardingStepLabel(stepCount ?? 4, stepCount)}
-            title="Connect a model"
+            title="Conecte um modelo"
             description={stepDescription(profile?.apiKeys, joined)}
         >
             <PersonalProviderKeys variant="step" />
@@ -164,7 +164,7 @@ function ModelStep({ userId }: { userId: string }) {
                     disabled={submitting}
                     onClick={() => void back()}
                 >
-                    Back
+                    Voltar
                 </PillButtonUI>
                 <PillButtonUI
                     type="button"
@@ -173,7 +173,7 @@ function ModelStep({ userId }: { userId: string }) {
                     disabled={submitting}
                     onClick={() => void finish()}
                 >
-                    {submitting ? "Finishing..." : "Finish"}
+                    {submitting ? "Concluindo..." : "Concluir"}
                 </PillButtonUI>
             </div>
         </OnboardingShell>
