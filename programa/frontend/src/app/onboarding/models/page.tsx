@@ -153,8 +153,8 @@ function ModelStep({ userId }: { userId: string }) {
             <WarningPopup
                 open={error}
                 onClose={() => setError(false)}
-                title="Unable to finish setup"
-                message="Please try again."
+                title="Não foi possível concluir a configuração"
+                message="Tente novamente."
             />
             <div className="flex items-center justify-between gap-3 pt-6">
                 <PillButtonUI

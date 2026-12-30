@@ -252,7 +252,7 @@ describe("OnboardingModelsPage", () => {
 
         await user.click(screen.getByRole("button", { name: "Back" }));
         await user.click(screen.getByRole("button", { name: "Finish" }));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Unable to finish setup");
+        expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir a configuração");
         answerLookup([]);
         expect(await screen.findByText("Step 3 of 3")).toBeVisible();
         // The Back pressed before Finish stays dropped...
@@ -291,7 +291,7 @@ describe("OnboardingModelsPage", () => {
         const user = userEvent.setup();
         render(<OnboardingModelsPage />);
         await user.click(screen.getByRole("button", { name: "Finish" }));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Unable to finish setup");
+        expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir a configuração");
         expect(mocks.replace).not.toHaveBeenCalled();
         await user.click(screen.getByRole("button", { name: "Finish" }));
         expect(mocks.completeOnboarding).toHaveBeenCalledTimes(2);
