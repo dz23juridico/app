@@ -34,23 +34,23 @@ import {
 } from "@/app/lib/userFacingError";
 
 const SETUP_ERROR_MESSAGES = authMessages({
-    validation_failed: "Check your email address and password and try again.",
-    invalid_request: "Check your email address and password and try again.",
-    setup_complete: "This DZ23 Jurídico.IA instance is already set up. Log in instead.",
-    request_timeout: "The request timed out. Try again.",
+    validation_failed: "Confira seu e-mail e sua senha e tente novamente.",
+    invalid_request: "Confira seu e-mail e sua senha e tente novamente.",
+    setup_complete: "Esta instalação do DZ23 Jurídico.IA já foi configurada. Entre em vez disso.",
+    request_timeout: "A solicitação expirou. Tente novamente.",
 });
 
 function localSetupError(message: string): UserFacingError {
     return describeError(new UserVisibleError(message, { kind: "validation" }), {
-        action: "create the first account",
+        action: "criar a primeira conta",
     });
 }
 
 function describeSetupError(error: unknown): UserFacingError {
     const described = reportFault(error, {
-        action: "create the first account",
+        action: "criar a primeira conta",
         codeMessages: SETUP_ERROR_MESSAGES,
-        fallback: "Unable to create the account right now. Try again.",
+        fallback: "Não foi possível criar a conta agora. Tente novamente.",
         operation: "auth.setup",
     });
     return described.kind === "rate_limited"
@@ -88,7 +88,7 @@ export default function SetupPage() {
         e.preventDefault();
         setError(null);
         if (password !== confirmPassword) {
-            setError(localSetupError("The two passwords don't match."));
+            setError(localSetupError("As duas senhas não coincidem."));
             return;
         }
         if (password.length < MIN_PASSWORD_LENGTH) {
@@ -126,16 +126,16 @@ export default function SetupPage() {
             <div className="w-full max-w-md">
                 <div className={cn(authGlassCardUIClassName, "mb-4")}>
                     <h1 className="text-left text-2xl font-medium font-serif text-gray-950">
-                        Set up DZ23 Jurídico.IA
+                        Configurar o DZ23 Jurídico.IA
                     </h1>
                     <p className="mt-2 mb-6 text-sm leading-relaxed text-gray-600">
-                        Your deployment is ready. Create the first account to
-                        start using it.
+                        Sua instalação está pronta. Crie a primeira conta para
+                        começar a usar o programa.
                     </p>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                            <FieldLabel htmlFor="email">Email</FieldLabel>
+                            <FieldLabel htmlFor="email">E-mail</FieldLabel>
                             <InputUI
                                 id="email"
                                 type="email"
@@ -148,14 +148,14 @@ export default function SetupPage() {
                         </div>
 
                         <div>
-                            <FieldLabel htmlFor="password">Password</FieldLabel>
+                            <FieldLabel htmlFor="password">Senha</FieldLabel>
                             <InputUI
                                 id="password"
                                 type="password"
                                 autoComplete="new-password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                placeholder={`Min. ${MIN_PASSWORD_LENGTH} Characters`}
+                                placeholder={`Mínimo de ${MIN_PASSWORD_LENGTH} caracteres`}
                                 required
                                 className={`w-full ${authInputUIClassName}`}
                             />
@@ -163,7 +163,7 @@ export default function SetupPage() {
 
                         <div>
                             <FieldLabel htmlFor="confirmPassword">
-                                Confirm Password
+                                Confirmar senha
                             </FieldLabel>
                             <InputUI
                                 id="confirmPassword"
@@ -178,23 +178,23 @@ export default function SetupPage() {
 
                         <div className="space-y-3 pt-2">
                             <div className="text-center text-xs text-gray-500">
-                                By creating an account, you agree to our{" "}
+                                Ao criar uma conta, você concorda com nossos{" "}
                                 <Link
                                     href="https://dz23juridico.com.br/termos"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
-                                    Terms of Use
+                                    Termos de uso
                                 </Link>{" "}
-                                and{" "}
+                                e a{" "}
                                 <Link
                                     href="https://dz23juridico.com.br/privacidade"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-blue-600 hover:underline"
                                 >
-                                    Privacy Policy
+                                    Política de privacidade
                                 </Link>
                             </div>
                             <PillButtonUI
@@ -204,7 +204,7 @@ export default function SetupPage() {
                                 disabled={loading || alreadySetUp}
                                 className="w-full"
                             >
-                                {loading ? "Creating account..." : "Create account"}
+                                {loading ? "Criando conta..." : "Criar conta"}
                             </PillButtonUI>
                         </div>
                     </form>
@@ -215,7 +215,7 @@ export default function SetupPage() {
                             href="/login"
                             className="font-medium transition-colors hover:text-gray-950"
                         >
-                            Log in
+                            Entrar
                         </Link>
                     </div>
                 )}
@@ -228,10 +228,10 @@ export default function SetupPage() {
                 actions={
                     error?.supportable ? (
                         <a
-                            href={supportMailtoFor(error, "Failed to set up DZ23 Jurídico.IA.")}
+                            href={supportMailtoFor(error, "Falha ao configurar o DZ23 Jurídico.IA.")}
                             className={noticeActionClassName()}
                         >
-                            Contact support
+                            Falar com o suporte
                         </a>
                     ) : undefined
                 }
