@@ -1301,6 +1301,25 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — seletor de área do projeto — 29/12/2026
+
+O seletor de área de atuação do projeto foi localizado para português do
+Brasil. A opção “Outra”, que já tinha tratamento de estado mas não era
+renderizada no menu, foi adicionada sem duplicar a opção de domínio. O campo
+personalizado agora pode ser aberto, preenchido e mantém o valor digitado para
+ser enviado ao callback existente.
+
+Evidências locais: teste focal novo `ProjectPracticeField.test.tsx` `1/1
+PASS`; ESLint focal `PASS`; typecheck `PASS`; build Next `PASS` com 50 páginas;
+`git diff --check` `PASS`. Revisão independente e homologação autenticada
+continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — localização da personalização — 29/12/2026
 
 Os campos compartilhados de personalização foram localizados para português do

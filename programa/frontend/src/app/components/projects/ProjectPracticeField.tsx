@@ -31,8 +31,9 @@ export function ProjectPracticeField({
         selectedOption === OPTION_OTHER && value !== OPTION_OTHER ? value : "";
     const options = useMemo<ModalSelectOption[]>(
         () => [
-            { value: OPTION_NONE, label: "None" },
-            ...PRACTICE_OPTIONS,
+            { value: OPTION_NONE, label: "Nenhuma" },
+            ...PRACTICE_OPTIONS.filter((option) => option !== OPTION_OTHER),
+            { value: OPTION_OTHER, label: "Outra" },
         ],
         [],
     );
@@ -56,7 +57,7 @@ export function ProjectPracticeField({
                 value={selectedOption}
                 options={options}
                 onChange={handleSelect}
-                placeholder="Select practice"
+                placeholder="Selecione a área de atuação"
                 disabled={disabled}
             />
             {selectedOption === OPTION_OTHER && (
@@ -64,7 +65,7 @@ export function ProjectPracticeField({
                     type="text"
                     value={customValue}
                     onChange={(event) => onChange(event.target.value)}
-                    placeholder="Enter practice..."
+                    placeholder="Digite a área de atuação..."
                     disabled={disabled}
                 />
             )}
