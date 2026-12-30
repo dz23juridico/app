@@ -1320,6 +1320,25 @@ da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — localização de organizações — 29/12/2026
+
+A tela de organizações recebeu a localização dos textos visíveis do fluxo
+principal: título, criação, estados vazio/erro, retry, convites, aceitar,
+recusar, gerenciamento, troca de organização e contagem de membros. Os
+contratos de API, permissões, navegação e comportamento de convite foram
+preservados. A modal de criação mantém textos internos ainda não cobertos por
+esta fatia e permanece registrada como pendência de localização posterior.
+
+Evidências locais: teste focal `21/21 PASS`; ESLint focal `PASS`; typecheck
+`PASS`; build Next `PASS` com 50 páginas; `git diff --check` `PASS`. Revisão
+independente externa e homologação autenticada continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — localização do cadastro — 29/12/2026
 
 As telas de cadastro, confirmação de e-mail e definição de senha receberam
