@@ -1301,6 +1301,25 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — localização completa do campo de chave — 29/12/2026
+
+O `ApiKeyField`, usado pelo modal e por configurações, recebeu localização das
+ações Salvar/Salvando/Salvo e Remover, mostrar/ocultar chave, retry seguro,
+mensagens de falha de salvar/remover e estado de chave não alterada. A máscara,
+limpeza do segredo após sucesso, MFA step-up, validações de campos auxiliares e
+contratos de persistência foram preservados. Os testes continuam verificando
+que nenhum segredo salvo é retornado ou reutilizado indevidamente.
+
+Evidências locais: testes focais `22/22 PASS`; ESLint focal `PASS`; typecheck
+`PASS`; build Next `PASS` com 50 páginas; `git diff --check` `PASS`. Revisão
+independente externa e homologação autenticada continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — moldura do modal de provedores — 29/12/2026
 
 A moldura do modal compartilhado de provedor foi localizada: breadcrumb padrão

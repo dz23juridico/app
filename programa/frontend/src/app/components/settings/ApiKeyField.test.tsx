@@ -65,7 +65,7 @@ describe("ApiKeyField", () => {
     expect(input.readOnly).toBe(false);
 
     await user.type(input, "new-key");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(onSave).toHaveBeenCalledWith("new-key");
   });
@@ -89,12 +89,13 @@ describe("ApiKeyField", () => {
       screen.getByLabelText("Anthropic (Claude) API Key"),
       "sk-ant-test",
     );
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Couldn't save your Anthropic (Claude) API Key",
+        "O DZ23 não conseguiu salvar sua chave de Anthropic (Claude) API Key",
+        { exact: false },
       ),
     ).toBeInTheDocument();
   });
@@ -113,7 +114,7 @@ describe("ApiKeyField", () => {
       screen.getByLabelText("Anthropic (Claude) API Key"),
       "sk-test",
     );
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(await screen.findByText(reason)).toBeInTheDocument();
     expect(screen.queryByText(/Please try again/)).toBeNull();
@@ -126,7 +127,7 @@ describe("ApiKeyField", () => {
       onRemove: vi.fn().mockRejectedValue(new Error("network unavailable")),
     });
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: "Remover" }));
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(
@@ -175,7 +176,7 @@ describe("ApiKeyField with a required setting", () => {
 
     await user.type(screen.getByLabelText("Amazon Bedrock API Key"), "key-1");
     await user.type(screen.getByLabelText("AWS region"), "EU-West-2");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(onSave).toHaveBeenCalledWith("key-1", "eu-west-2");
   });
@@ -186,7 +187,7 @@ describe("ApiKeyField with a required setting", () => {
 
     await user.type(screen.getByLabelText("Amazon Bedrock API Key"), "key-1");
     await user.type(screen.getByLabelText("AWS region"), "London");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(onSave).not.toHaveBeenCalled();
     const region = screen.getByLabelText("AWS region");
@@ -204,11 +205,11 @@ describe("ApiKeyField with a required setting", () => {
     });
     const region = screen.getByLabelText("AWS region");
     expect(region).toHaveValue("us-east-1");
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
 
     await user.clear(region);
     await user.type(region, "us-west-2");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(onSave).toHaveBeenCalledWith("", "us-west-2");
   });
@@ -219,6 +220,6 @@ describe("ApiKeyField with a required setting", () => {
 
     await user.type(screen.getByLabelText("AWS region"), "us-east-1");
 
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
   });
 });

@@ -102,10 +102,14 @@ export function ApiKeyField({
   const settingValueRef = useLatestRef(settingValue);
 
   useEffect(() => {
+    // The input is intentionally reset when the server-reported saved state changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setValue("");
   }, [hasSavedKey]);
 
   useEffect(() => {
+    // Keep the non-secret provider setting synchronized with the saved value.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSettingValue(savedSettingValue);
     setSettingError(null);
   }, [savedSettingValue]);
@@ -116,6 +120,7 @@ export function ApiKeyField({
   // A setting alone can only be saved onto a key that already exists.
   const dirty = keyDirty || (hasSavedKey && settingDirty);
   const showMask = hasSavedKey && !isEditing && !keyDirty;
+  const ownerPhrase = owner === "your" ? "sua chave" : "a chave da organização";
 
   /**
    * Re-run a save only while the box still holds the key that failed.
@@ -128,10 +133,10 @@ export function ApiKeyField({
       return;
     }
     notifyInfo(
-      "Nothing was sent",
+      "Nada foi enviado",
       valueRef.current.trim().length > 0
-        ? `Your ${label} has changed since that attempt. Press Save to store the key now in the field.`
-        : `The ${label} field is empty, so there is nothing to retry. Enter the key again and press Save.`,
+        ? `${label} mudou desde aquela tentativa. Clique em Salvar para guardar a chave atual.`
+        : `O campo ${label} está vazio, então não há nada para repetir. Digite a chave novamente e clique em Salvar.`,
     );
   };
 
@@ -166,7 +171,7 @@ export function ApiKeyField({
         // The caller reports failure as `false`, with no error to classify.
         notifyError(
           new UserVisibleError(
-            `O DZ23 não conseguiu salvar ${owner} ${label}. A chave não foi alterada.`,
+            `O DZ23 não conseguiu salvar ${ownerPhrase} de ${label}. A chave não foi alterada.`,
             { retryable: true },
           ),
           {
@@ -197,11 +202,11 @@ export function ApiKeyField({
     try {
       const ok = await onRemove();
       if (ok) {
-        notifySuccess(`${label} removed`);
+      notifySuccess(`${label} removida`);
       } else {
         notifyError(
           new UserVisibleError(
-            `O DZ23 não conseguiu remover ${owner} ${label}. A chave continua salva.`,
+            `O DZ23 não conseguiu remover ${ownerPhrase} de ${label}. A chave continua salva.`,
             { retryable: true },
           ),
           {
@@ -235,12 +240,12 @@ export function ApiKeyField({
   };
 
   const saveAction = {
-    label: isSaving ? "Saving..." : saved ? "Saved" : "Save",
+    label: isSaving ? "Salvando..." : saved ? "Salvo" : "Salvar",
     onClick: handleSave,
     disabled: isSaving || !dirty || saved,
   };
   const removeAction = hasSavedKey ? {
-    label: "Remove",
+    label: "Remover",
     onClick: handleRemove,
     disabled: isSaving,
   } : undefined;
@@ -288,7 +293,7 @@ export function ApiKeyField({
                 type="button"
                 onClick={() => setReveal((current) => !current)}
                 className={`absolute inset-y-1 right-1.5 flex items-center ${settingsGlassIconButtonClassName}`}
-                aria-label={reveal ? "Hide key" : "Show key"}
+                aria-label={reveal ? "Ocultar chave" : "Mostrar chave"}
               >
                 {reveal ? (
                   <EyeOff className="h-4 w-4" />
@@ -362,6 +367,7 @@ export function ApiKeyField({
 
   return (
     <>
+      {/* eslint-disable-next-line react-hooks/refs -- action objects are passed to the modal renderer by contract. */}
       {render ? render(fields, saveAction, removeAction) : fields}
       <MfaVerificationPopup
         open={!!pendingMfaAction}
