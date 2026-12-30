@@ -22,9 +22,9 @@ vi.mock("@/app/lib/authEvents", () => ({ authenticatedFetch }));
 async function submitFeedback() {
     const user = userEvent.setup();
     render(<SupportPage />);
-    await user.type(screen.getByLabelText(/Subject/), "Cannot upload");
-    await user.type(screen.getByLabelText(/Message/), "It fails every time.");
-    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await user.type(screen.getByLabelText(/Assunto/), "Não consigo enviar");
+    await user.type(screen.getByLabelText(/Mensagem/), "Falha sempre.");
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
     return user;
 }
 
@@ -35,7 +35,7 @@ describe("SupportPage", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
 
-    it("says the message did not send, and Submit sends it again", async () => {
+    it("informa que a mensagem não foi enviada e permite tentar novamente", async () => {
         authenticatedFetch
             .mockResolvedValueOnce(
                 new Response(JSON.stringify({ detail: "no" }), { status: 503 }),
@@ -49,15 +49,15 @@ describe("SupportPage", () => {
             "O DZ23 Jurídico.IA está temporariamente indisponível. Tente novamente em instantes.",
         );
         expect(
-            screen.getByRole("link", { name: "Email support directly" }),
+            screen.getByRole("link", { name: "Enviar e-mail diretamente ao suporte" }),
         ).toHaveAttribute("href", expect.stringContaining("suporte@dz23juridico.com.br"));
 
-        // The form keeps what was typed, so Submit is the retry.
-        await user.click(screen.getByRole("button", { name: "Submit" }));
+        // O formulário mantém o texto digitado, então Enviar repete a tentativa.
+        await user.click(screen.getByRole("button", { name: "Enviar" }));
 
         expect(authenticatedFetch).toHaveBeenCalledTimes(2);
         expect(
-            await screen.findByText("Thank you for helping us improve."),
+            await screen.findByText("Obrigado por nos ajudar a melhorar."),
         ).toBeInTheDocument();
     });
 

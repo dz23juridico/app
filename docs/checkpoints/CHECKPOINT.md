@@ -1429,3 +1429,19 @@ reais completas `0/217`; demonstração separada `217/217`. Progresso estimado d
 meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias úteis`,
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
+## Checkpoint AP-19b — CI completo do histórico de versões — 29/12/2026
+
+O commit `1fe6328a83bc8aa5851c5720db20c70f19d57cf6` está sincronizado com
+`origin/fatia/ap-19e-nuvem-celular`. A verificação de proteção anterior ao
+push encontrou `forbidden_count=0` e `overlap_count=0`. No SHA atual, os cinco
+workflows exigidos concluíram com sucesso: Backend gates, Secret scan,
+Inventário de componentes, Dependency security audit e CodeQL (Python e
+JavaScript/TypeScript). Isso fecha o CI do checkpoint, mas não substitui
+homologação visual, E2E autenticado ou revisão independente.
+
+Percentual oficial permanece `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; a demonstração separada permanece `217/217` e não
+conta como produto pronto. Indicador operacional da casca: `97%`, com
+estimativa de `2–5 dias úteis` para a casca, confiança baixa/média. O
+principal risco continua sendo a ausência de contratos comprovados para
+pedidos, peça, citações validadas e aprovação humana.
