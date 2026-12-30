@@ -38,8 +38,8 @@ function InvitationStep({ userId }: { userId: string }) {
 
     return (
         <OnboardingShell
-            step="Step 3 of 4"
-            title="Organization invitations"
+            step="Etapa 3 de 4"
+            title="Convites da organização"
         >
             <OnboardingInvitations
                 userId={userId}
@@ -54,7 +54,7 @@ function InvitationStep({ userId }: { userId: string }) {
                     disabled={invitationsBusy}
                     onClick={() => router.push("/onboarding/practice")}
                 >
-                    Back
+                    Voltar
                 </PillButtonUI>
                 <PillButtonUI
                     type="button"
@@ -63,7 +63,7 @@ function InvitationStep({ userId }: { userId: string }) {
                     disabled={invitationsBusy}
                     onClick={() => router.push("/onboarding/models")}
                 >
-                    Continue
+                    Continuar
                 </PillButtonUI>
             </div>
         </OnboardingShell>
