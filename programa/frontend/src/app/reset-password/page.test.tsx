@@ -38,9 +38,9 @@ vi.mock("@/app/components/popups/MfaVerificationPopup", () => ({
 
 async function submitPassword(password: string) {
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText("New password"), password);
-    await user.type(screen.getByLabelText("Confirm new password"), password);
-    await user.click(screen.getByRole("button", { name: "Update password" }));
+    await user.type(await screen.findByLabelText("Nova senha"), password);
+    await user.type(screen.getByLabelText("Confirmar nova senha"), password);
+    await user.click(screen.getByRole("button", { name: "Atualizar senha" }));
     return user;
 }
 
@@ -87,7 +87,7 @@ describe("ResetPasswordPage", () => {
             expect(screen.queryByRole("alert")).not.toBeInTheDocument();
             await user.click(await screen.findByRole("button", { name: "Verify code" }));
 
-            expect(await screen.findByText("Password updated")).toBeInTheDocument();
+            expect(await screen.findByText("Senha atualizada")).toBeInTheDocument();
             expect(updateAuthPassword).toHaveBeenCalledTimes(2);
         },
     );
@@ -101,9 +101,9 @@ describe("ResetPasswordPage", () => {
 
         await submitPassword("correct-horse-battery");
 
-        expect(await screen.findByText("Password updated")).toBeInTheDocument();
+        expect(await screen.findByText("Senha atualizada")).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent(
-            "We could not sign out your other devices, so they may still be signed in.",
+            "Não foi possível encerrar a sessão nos seus outros dispositivos, então eles podem ainda estar conectados.",
         );
         expect(updateAuthPassword).toHaveBeenCalledWith(
             "correct-horse-battery",
@@ -120,7 +120,7 @@ describe("ResetPasswordPage", () => {
 
         await submitPassword("correct-horse-battery");
 
-        expect(await screen.findByText("Password updated")).toBeInTheDocument();
+        expect(await screen.findByText("Senha atualizada")).toBeInTheDocument();
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });
 
@@ -137,7 +137,7 @@ describe("ResetPasswordPage", () => {
 
         const user = await submitPassword("correct-horse-battery");
         // Typed while the first request is out: never confirmed.
-        await user.type(screen.getByLabelText("New password"), "-edited");
+        await user.type(screen.getByLabelText("Nova senha"), "-edited");
         rejectFirst(
             Object.assign(new Error("MFA verification required"), {
                 status: 401,
@@ -146,7 +146,7 @@ describe("ResetPasswordPage", () => {
         );
         await user.click(await screen.findByRole("button", { name: "Verify code" }));
 
-        expect(await screen.findByText("Password updated")).toBeInTheDocument();
+        expect(await screen.findByText("Senha atualizada")).toBeInTheDocument();
         expect(updateAuthPassword).toHaveBeenCalledTimes(2);
         expect(updateAuthPassword).toHaveBeenLastCalledWith(
             "correct-horse-battery",
@@ -184,7 +184,7 @@ describe("ResetPasswordPage", () => {
 
         expect(
             await screen.findByText(
-                "This password-reset link is invalid or has expired.",
+                "Este link de redefinição de senha é inválido ou expirou.",
             ),
         ).toBeInTheDocument();
     });

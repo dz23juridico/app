@@ -36,13 +36,13 @@ import {
 const RESET_ERROR_MESSAGES = authMessages({
     validation_failed: PASSWORD_LENGTH_MESSAGE,
     invalid_request: PASSWORD_LENGTH_MESSAGE,
-    otp_expired: "This password-reset link has expired. Request a new one.",
-    session_expired: "This password-reset link has expired. Request a new one.",
+    otp_expired: "Este link de redefinição de senha expirou. Solicite um novo.",
+    session_expired: "Este link de redefinição de senha expirou. Solicite um novo.",
     session_not_found:
-        "This password-reset link is invalid or has expired. Request a new one.",
+        "Este link de redefinição de senha é inválido ou expirou. Solicite um novo.",
     cookie_session_required:
-        "This password-reset link is invalid or has expired. Request a new one.",
-    reauthentication_needed: "Log in again before changing your password.",
+        "Este link de redefinição de senha é inválido ou expirou. Solicite um novo.",
+    reauthentication_needed: "Entre novamente antes de alterar sua senha.",
 });
 
 function ResetPasswordContent() {
@@ -69,7 +69,7 @@ function ResetPasswordContent() {
     const isUnavailablePreview = preview === "reset-unavailable";
     const displayedReady = isUnavailablePreview || ready;
     const displayedError = isUnavailablePreview
-        ? "This password-reset link is invalid or has expired."
+        ? "Este link de redefinição de senha é inválido ou expirou."
         : error;
     const resetUnavailable =
         displayedReady && !!displayedError && !password && !confirmPassword;
@@ -84,7 +84,7 @@ function ResetPasswordContent() {
                 if (cancelled) return;
                 if (!session) {
                     setError(
-                        "This password-reset link is invalid or has expired.",
+                        "Este link de redefinição de senha é inválido ou expirou.",
                     );
                 }
                 setReady(true);
@@ -95,15 +95,15 @@ function ResetPasswordContent() {
                 // not, and telling the user to request a new link then would
                 // send them round a loop that cannot work.
                 const described = describeError(caught, {
-                    action: "check your reset link",
+                    action: "verificar seu link de redefinição",
                     fallback:
-                        "This password-reset link is invalid or has expired.",
+                        "Este link de redefinição de senha é inválido ou expirou.",
                 });
                 setError(
                     described.kind === "unauthenticated" ||
                         described.kind === "not_found" ||
                         described.kind === "validation"
-                        ? "This password-reset link is invalid or has expired."
+                        ? "Este link de redefinição de senha é inválido ou expirou."
                         : described.message,
                 );
                 setReady(true);
@@ -126,7 +126,7 @@ function ResetPasswordContent() {
             return;
         }
         if (password !== confirmPassword) {
-            setError("Passwords do not match.");
+            setError("As senhas não coincidem.");
             return;
         }
 
@@ -148,9 +148,9 @@ function ResetPasswordContent() {
                 return;
             }
             const described = describeError(caught, {
-                action: "update your password",
+                action: "atualizar sua senha",
                 codeMessages: RESET_ERROR_MESSAGES,
-                fallback: "Unable to update your password. Try again.",
+                fallback: "Não foi possível atualizar sua senha. Tente novamente.",
             });
             setFailure(described);
             setError(described.message);
@@ -176,30 +176,31 @@ function ResetPasswordContent() {
                         <div>
                             <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
                             <h1 className="mt-4 font-serif text-2xl font-medium text-gray-950">
-                                Verifying your reset link...
+                                Verificando seu link de redefinição...
                             </h1>
                             <p className="mt-2 text-sm text-gray-500">
-                                This should only take a moment.
+                                Isso levará apenas alguns instantes.
                             </p>
                         </div>
                     ) : success ? (
                         <div>
                             <h1 className="text-2xl font-medium font-serif text-gray-950">
-                                Password updated
+                                Senha atualizada
                             </h1>
                             <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                                Your password has been changed. Log in again
-                                with your new password.
+                                Sua senha foi alterada. Entre novamente com
+                                sua nova senha.
                             </p>
                             {!sessionsRevoked && (
                                 <p
                                     role="status"
                                     className="mt-3 text-sm leading-relaxed text-gray-600"
                                 >
-                                    We could not sign out your other devices,
-                                    so they may still be signed in. If someone
-                                    else may have access to your account, reset
-                                    your password again in a few minutes.
+                                    Não foi possível encerrar a sessão nos seus
+                                    outros dispositivos, então eles podem ainda
+                                    estar conectados. Se outra pessoa puder ter
+                                    acesso à conta, redefina sua senha novamente
+                                    em alguns minutos.
                                 </p>
                             )}
                             <Link
@@ -210,13 +211,13 @@ function ResetPasswordContent() {
                                     className: "mt-6",
                                 })}
                             >
-                                Log in
+                                Entrar
                             </Link>
                         </div>
                     ) : resetUnavailable ? (
                         <div>
                             <h1 className="text-2xl font-medium font-serif text-gray-950">
-                                Reset link unavailable
+                                Link de redefinição indisponível
                             </h1>
                             <p className="mt-3 text-sm leading-relaxed text-gray-600">
                                 {displayedError}
@@ -229,16 +230,16 @@ function ResetPasswordContent() {
                                     className: "mt-6",
                                 })}
                             >
-                                Request another link
+                                Solicitar outro link
                             </Link>
                         </div>
                     ) : (
                         <>
                             <h1 className="text-2xl font-medium font-serif text-gray-950">
-                                Choose a new password
+                                Escolha uma nova senha
                             </h1>
                             <p className="mt-2 text-sm text-gray-500">
-                                Use at least {MIN_PASSWORD_LENGTH} characters.
+                                Use pelo menos {MIN_PASSWORD_LENGTH} caracteres.
                             </p>
                             <form
                                 onSubmit={handleSubmit}
@@ -246,7 +247,7 @@ function ResetPasswordContent() {
                             >
                                 <div>
                                     <FieldLabel htmlFor="password">
-                                        New password
+                                        Nova senha
                                     </FieldLabel>
                                     <InputUI
                                         id="password"
@@ -262,7 +263,7 @@ function ResetPasswordContent() {
                                 </div>
                                 <div>
                                     <FieldLabel htmlFor="confirmPassword">
-                                        Confirm new password
+                                        Confirmar nova senha
                                     </FieldLabel>
                                     <InputUI
                                         id="confirmPassword"
@@ -288,11 +289,11 @@ function ResetPasswordContent() {
                                             <a
                                                 href={supportMailtoFor(
                                                     failure,
-                                                    "Failed to update a password from a reset link.",
+                                                    "Falha ao atualizar a senha pelo link de redefinição.",
                                                 )}
                                                 className="ml-2 underline underline-offset-2"
                                             >
-                                                Contact support
+                                                Falar com o suporte
                                             </a>
                                         )}
                                     </div>
@@ -307,8 +308,8 @@ function ResetPasswordContent() {
                                     className="w-full"
                                 >
                                     {loading
-                                        ? "Updating password..."
-                                        : "Update password"}
+                                        ? "Atualizando senha..."
+                                        : "Atualizar senha"}
                                 </PillButtonUI>
                             </form>
                         </>
