@@ -1301,6 +1301,31 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — correção do audit gate do Word add-in — 29/12/2026
+
+O audit gate do Word add-in estava falhando por `html-minifier-terser` no
+grafo de desenvolvimento, com o advisory alto `GHSA-8hjf-fpv2-qp3w`. A
+dependência `html-webpack-plugin` foi removida e substituída por um plugin
+local mínimo (`StaticHtmlShellPlugin`) que injeta os assets emitidos nos três
+HTMLs existentes, sem minificador vulnerável. O contrato dos nomes de saída
+(`taskpane.html`, `commands.html` e `oauth-dialog.html`) foi preservado.
+
+Evidências locais: `node ..\\scripts\\audit-gate.mjs` `PASS` com `22`
+advisories high/critical allowlisted; `npm ls html-minifier-terser --all`
+sem instalação; typecheck do add-in (`app` + `e2e`) `PASS`; build de produção
+com `REACT_APP_WEB_APP_URL=https://dz23juridico.com.br` e
+`WORD_ADDIN_PUBLIC_URL=https://dz23juridico.com.br` `PASS`; manifesto gerado
+sem localhost e com os URLs do DZ23; `git diff --check` `PASS`. O build
+emitiu apenas avisos de tamanho de bundle, que permanecem como risco de
+performance. Revisão independente e homologação do Office continuam
+pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — modal de recorte de imagem — 29/12/2026
 
 O modal compartilhado de recorte para foto de perfil e logotipo foi localizado

@@ -5,8 +5,60 @@ const { releaseName, resolveBuildIdentity } = require(
   path.resolve(__dirname, "..", "packages", "client", "src", "releaseName.cjs"),
 );
 const fs = require("fs");
-const HtmlWebpackPlugin = require("html-webpack-plugin");
 const webpack = require("webpack");
+
+/**
+ * Injects the files emitted for one entry point into an existing HTML shell.
+ * The add-in templates are intentionally kept as the source of document
+ * structure; this avoids pulling a HTML minifier into the build toolchain.
+ */
+class StaticHtmlShellPlugin {
+  constructor({ filename, template, chunks }) {
+    this.filename = filename;
+    this.template = template;
+    this.chunks = chunks;
+  }
+
+  apply(compiler) {
+    const pluginName = "StaticHtmlShellPlugin";
+    compiler.hooks.thisCompilation.tap(pluginName, (compilation) => {
+      compilation.hooks.processAssets.tap(
+        {
+          name: pluginName,
+          stage: compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONS,
+        },
+        () => {
+          const files = new Set();
+          for (const chunkName of this.chunks) {
+            const entrypoint = compilation.entrypoints.get(chunkName);
+            if (!entrypoint) {
+              throw new Error(`Unknown webpack entry point: ${chunkName}`);
+            }
+            for (const file of entrypoint.getFiles()) files.add(file);
+          }
+          const scripts = [...files]
+            .filter((file) => file.endsWith(".js"))
+            .map((file) => `<script defer src="${file}"></script>`)
+            .join("\n        ");
+          const styles = [...files]
+            .filter((file) => file.endsWith(".css"))
+            .map((file) => `<link rel="stylesheet" href="${file}" />`)
+            .join("\n        ");
+          let html = fs.readFileSync(
+            path.resolve(__dirname, this.template),
+            "utf8",
+          );
+          html = html.replace("</head>", `${styles}\n    </head>`);
+          html = html.replace("</body>", `        ${scripts}\n    </body>`);
+          compilation.emitAsset(
+            this.filename,
+            new compiler.webpack.sources.RawSource(html),
+          );
+        },
+      );
+    });
+  }
+}
 
 // The packages shared with the web app (packages/*). Each is consumed by its
 // name only; tsconfig.json maps the same names for type-checking.
@@ -239,17 +291,17 @@ module.exports = async (_env, options) => {
       ],
     },
     plugins: [
-      new HtmlWebpackPlugin({
+      new StaticHtmlShellPlugin({
         filename: "taskpane.html",
         template: "./src/taskpane/index.html",
         chunks: ["taskpane"],
       }),
-      new HtmlWebpackPlugin({
+      new StaticHtmlShellPlugin({
         filename: "commands.html",
         template: "./src/commands/commands.html",
         chunks: ["commands"],
       }),
-      new HtmlWebpackPlugin({
+      new StaticHtmlShellPlugin({
         filename: "oauth-dialog.html",
         template: "./src/oauth-dialog/index.html",
         chunks: ["oauthDialog"],
