@@ -226,11 +226,11 @@ export function ImageCropModal({
       onClose={() => {
         if (!busy) onCancel();
       }}
-      breadcrumbs={[isPhoto ? "Account" : name, isPhoto ? "Profile photo" : "Logo"]}
+      breadcrumbs={[isPhoto ? "Conta" : name, isPhoto ? "Foto de perfil" : "Logotipo"]}
       size="sm"
       className="h-auto max-h-[calc(100vh-2rem)]"
       primaryAction={{
-        label: saving ? "Saving..." : "Save",
+        label: saving ? "Salvando..." : "Salvar",
         variant: "blue",
         disabled: !frame || !changed || busy,
         onClick: () => {
@@ -244,7 +244,7 @@ export function ImageCropModal({
         },
       }}
       secondaryAction={onRemove ? {
-        label: removing ? "Removing..." : "Remove",
+        label: removing ? "Removendo..." : "Remover",
         variant: "danger",
         disabled: busy,
         onClick: onRemove,
@@ -255,10 +255,10 @@ export function ImageCropModal({
         className="min-h-0 min-w-0 space-y-5 overflow-y-auto pb-4"
       >
         {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
-        {saveError ? <p role="alert" className="text-sm text-red-600">That image could not be prepared. Choose another.</p> : null}
+        {saveError ? <p role="alert" className="text-sm text-red-600">Não foi possível preparar essa imagem. Escolha outra.</p> : null}
         {unreadable ? (
           <p role="alert" className="text-sm text-red-600">
-            That file could not be read as an image. Choose another.
+            Não foi possível ler esse arquivo como imagem. Escolha outro.
           </p>
         ) : (
           <>
@@ -268,7 +268,7 @@ export function ImageCropModal({
                 <div
                   role="group"
                   tabIndex={0}
-                  aria-label={`${isPhoto ? "Photo" : "Logo"} position. Drag, or use the arrow keys, to move the image.`}
+                  aria-label={`${isPhoto ? "Posição da foto" : "Posição do logotipo"}. Arraste ou use as setas para mover a imagem.`}
                   onPointerDown={onPointerDown}
                   onPointerMove={onPointerMove}
                   onPointerUp={endDrag}
@@ -310,12 +310,12 @@ export function ImageCropModal({
                 className="block w-full accent-blue-600 disabled:opacity-40"
               />
               <p className="text-xs text-gray-500">
-                {isPhoto ? "Drag to position your photo and zoom to frame your face." : "Zoom out to keep the whole image, or in on the part that reads best small."}
+                {isPhoto ? "Arraste para posicionar sua foto e ajuste o zoom para enquadrar seu rosto." : "Reduza o zoom para manter a imagem inteira ou aumente-o na parte que fica mais legível em tamanho pequeno."}
               </p>
             </div>
 
             <div className="space-y-2">
-              <FieldLabel as="p">{isPhoto ? "Preview" : "In the sidebar"}</FieldLabel>
+              <FieldLabel as="p">{isPhoto ? "Pré-visualização" : "Na barra lateral"}</FieldLabel>
               {/* The sidebar's own heading: the mark at its size, then the
                   name in the sidebar's face. */}
               <div

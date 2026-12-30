@@ -23,9 +23,9 @@ describe("ProfilePhotoSettings", () => {
   it("opens the circular crop and uploads only after Save", async () => {
     render(<ProfilePhotoSettings />);
     upload();
-    const save = await screen.findByRole("button", { name: "Save" });
+    const save = await screen.findByRole("button", { name: "Salvar" });
     await waitFor(() => expect(save).toBeEnabled());
-    expect(screen.getByRole("group", { name: /^Photo position/ })).toHaveClass("rounded-full");
+    expect(screen.getByRole("group", { name: /^Posição da foto/ })).toHaveClass("rounded-full");
     expect(screen.getByLabelText("Zoom")).toHaveAttribute("min", "1");
     expect(state.save).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText("Zoom"), { target: { value: "2" } });
@@ -53,7 +53,7 @@ describe("ProfilePhotoSettings", () => {
   it("keeps a failed save open for retry", async () => {
     state.save.mockRejectedValueOnce(new Error("internal detail"));
     render(<ProfilePhotoSettings />); upload();
-    const save = await screen.findByRole("button", { name: "Save" });
+    const save = await screen.findByRole("button", { name: "Salvar" });
     await waitFor(() => expect(save).toBeEnabled());
     fireEvent.click(save);
     expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível salvar sua foto de perfil. Tente novamente.");
@@ -66,13 +66,13 @@ describe("ProfilePhotoSettings", () => {
     render(<ProfilePhotoSettings />);
     const edit = screen.getByRole("button", { name: "Editar" });
     expect(edit).toHaveClass("bg-blue-600/90");
-    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remover" })).not.toBeInTheDocument();
     fireEvent.click(edit);
     await waitFor(() => expect(screen.getByLabelText("Zoom")).toBeEnabled());
-    const save = screen.getByRole("button", { name: "Save" });
+    const save = screen.getByRole("button", { name: "Salvar" });
     expect(save).toBeDisabled();
     expect(save).toHaveClass("bg-blue-600/90");
-    expect(screen.getByRole("button", { name: "Remove" })).toHaveClass("bg-red-600/90");
+    expect(screen.getByRole("button", { name: "Remover" })).toHaveClass("bg-red-600/90");
     fireEvent.change(screen.getByLabelText("Zoom"), { target: { value: "2" } });
     expect(save).toBeEnabled();
     fireEvent.change(screen.getByLabelText("Zoom"), { target: { value: "1" } });
@@ -87,17 +87,17 @@ describe("ProfilePhotoSettings", () => {
     state.save.mockRejectedValueOnce(new Error("network"));
     render(<ProfilePhotoSettings />);
     fireEvent.click(screen.getByRole("button", { name: "Editar" }));
-    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remover" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível salvar sua foto de perfil. Tente novamente.");
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remover" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
   it("removes the existing photo", async () => {
     state.photo = PHOTO;
     render(<ProfilePhotoSettings />);
     fireEvent.click(screen.getByRole("button", { name: "Editar" }));
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remover" })));
     expect(state.save).toHaveBeenCalledWith(null);
   });
 });
