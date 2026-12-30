@@ -22,12 +22,12 @@ beforeEach(() => {
 
 it("shows the organization, offered role and inviter before acceptance", async () => {
     const user = userEvent.setup(); renderInvitations();
-    const accept = await screen.findByRole("button", { name: "Accept Example LLP" });
-    expect(screen.getByText("Invited as Admin")).toBeVisible();
-    expect(screen.getByText("From dana@example.test")).toBeVisible();
+    const accept = await screen.findByRole("button", { name: "Aceitar Example LLP" });
+    expect(screen.getByText("Convidado como Admin")).toBeVisible();
+    expect(screen.getByText("De dana@example.test")).toBeVisible();
     expect(mocks.accept).not.toHaveBeenCalled();
     await user.click(accept);
-    expect(await screen.findByText("Joined as Admin")).toBeVisible();
+    expect(await screen.findByText("Entrou como Admin")).toBeVisible();
     expect(mocks.accept).toHaveBeenCalledExactlyOnceWith("invite");
     expect(window.localStorage.getItem("mike.activeWorkspace.new-user")).toBe("org");
     expect(mocks.changed).toHaveBeenCalledOnce();
@@ -37,36 +37,36 @@ it("shows the organization, offered role and inviter before acceptance", async (
 it("shows an empty state for users without invitations", async () => {
     mocks.list.mockResolvedValue([]); renderInvitations();
     await waitFor(() => expect(busy).toHaveBeenLastCalledWith(false));
-    expect(screen.getByText(/You have no pending invitations/)).toBeVisible();
+    expect(screen.getByText(/Você não tem convites pendentes/)).toBeVisible();
 });
 
 it("allows a failed lookup to be retried and never presents it as an empty list", async () => {
     mocks.list.mockRejectedValueOnce(new Error("raw internal error"));
     const user = userEvent.setup(); renderInvitations();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load your invitations.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível carregar seus convites.");
     expect(busy).toHaveBeenLastCalledWith(false);
-    await user.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByRole("button", { name: "Accept Example LLP" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByRole("button", { name: "Aceitar Example LLP" })).toBeEnabled();
 });
 
 it("keeps failed or expired invitations from selecting a workspace and supports refreshing", async () => {
     mocks.accept.mockRejectedValueOnce(new MikeApiError({ status: 410, message: "That invitation has expired." }));
     const user = userEvent.setup(); renderInvitations();
-    await user.click(await screen.findByRole("button", { name: "Accept Example LLP" }));
+    await user.click(await screen.findByRole("button", { name: "Aceitar Example LLP" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("That invitation has expired.");
     expect(window.localStorage.getItem("mike.activeWorkspace.new-user")).toBeNull();
     expect(mocks.changed).not.toHaveBeenCalled();
     expect(screen.queryByText("Joined")).not.toBeInTheDocument();
     mocks.list.mockResolvedValue([]);
-    await user.click(screen.getByRole("button", { name: "Refresh invitations" }));
-    expect(await screen.findByText(/You have no pending invitations/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Atualizar convites" }));
+    expect(await screen.findByText(/Você não tem convites pendentes/)).toBeVisible();
 });
 
 it("does not persist a late acceptance after the user leaves onboarding", async () => {
     let resolve!: (value: unknown) => void;
     mocks.accept.mockReturnValue(new Promise((done) => { resolve = done; }));
     const user = userEvent.setup(); const { unmount } = renderInvitations();
-    await user.click(await screen.findByRole("button", { name: "Accept Example LLP" }));
+    await user.click(await screen.findByRole("button", { name: "Aceitar Example LLP" }));
     unmount();
     await act(async () => resolve({ org_id: "org", role: "admin" }));
     expect(window.localStorage.getItem("mike.activeWorkspace.new-user")).toBeNull();
@@ -77,8 +77,8 @@ it("does not mistake blocked browser storage for a failed invitation acceptance"
     const storage = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
     try {
         const user = userEvent.setup(); renderInvitations();
-        await user.click(await screen.findByRole("button", { name: "Accept Example LLP" }));
-        expect(await screen.findByText("Joined as Admin")).toBeVisible();
+        await user.click(await screen.findByRole("button", { name: "Aceitar Example LLP" }));
+        expect(await screen.findByText("Entrou como Admin")).toBeVisible();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     } finally { storage.mockRestore(); }
 });

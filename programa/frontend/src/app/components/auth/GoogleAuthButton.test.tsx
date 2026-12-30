@@ -23,13 +23,13 @@ describe("GoogleAuthButton", () => {
         render(<GoogleAuthButton onError={onError} />);
 
         await user.click(
-            screen.getByRole("button", { name: "Continue with Google" }),
+            screen.getByRole("button", { name: "Continuar com Google" }),
         );
 
         expect(startGoogleOAuth).toHaveBeenCalledWith("/onboarding/profile");
         expect(onError).toHaveBeenCalledWith(null);
         expect(
-            screen.getByRole("button", { name: "Continuing…" }),
+            screen.getByRole("button", { name: "Continuando…" }),
         ).toBeDisabled();
     });
 
@@ -42,17 +42,17 @@ describe("GoogleAuthButton", () => {
         render(<GoogleAuthButton onError={onError} />);
 
         await user.click(
-            screen.getByRole("button", { name: "Continue with Google" }),
+            screen.getByRole("button", { name: "Continuar com Google" }),
         );
 
         expect(onError).toHaveBeenLastCalledWith(
             expect.objectContaining({
                 message:
-                    "Unable to continue with Google. Try again, or log in with your email and password.",
+                    "Não foi possível continuar com o Google. Tente novamente ou entre com seu e-mail e sua senha.",
             }),
         );
         expect(
-            screen.getByRole("button", { name: "Continue with Google" }),
+            screen.getByRole("button", { name: "Continuar com Google" }),
         ).toBeEnabled();
     });
 
@@ -68,13 +68,13 @@ describe("GoogleAuthButton", () => {
         render(<GoogleAuthButton onError={onError} />);
 
         await user.click(
-            screen.getByRole("button", { name: "Continue with Google" }),
+            screen.getByRole("button", { name: "Continuar com Google" }),
         );
 
         expect(onError).toHaveBeenLastCalledWith(
             expect.objectContaining({
                 message:
-                    "Google sign-in is turned off for this workspace. Use your email and password instead.",
+                    "A entrada com Google está desativada neste espaço de trabalho. Use seu e-mail e sua senha.",
             }),
         );
     });
@@ -86,7 +86,7 @@ describe("GoogleAuthButton", () => {
         render(<GoogleAuthButton onError={onError} />);
 
         await user.click(
-            screen.getByRole("button", { name: "Continue with Google" }),
+            screen.getByRole("button", { name: "Continuar com Google" }),
         );
 
         expect(onError).toHaveBeenLastCalledWith(

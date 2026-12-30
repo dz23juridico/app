@@ -1445,3 +1445,20 @@ conta como produto pronto. Indicador operacional da casca: `97%`, com
 estimativa de `2–5 dias úteis` para a casca, confiança baixa/média. O
 principal risco continua sendo a ausência de contratos comprovados para
 pedidos, peça, citações validadas e aprovação humana.
+
+## Checkpoint AP-19b — localização da autenticação e convites — 29/12/2026
+
+A casca de autenticação recebeu a tradução dos textos visíveis dos botões
+Google e SSO, convites de organização e popup de aviso. OAuth, SSO, rotas,
+contratos, foco, Escape e atributos de acessibilidade foram preservados.
+
+Evidências locais: testes focais `37/37 PASS` abrangendo login, Google, SSO,
+convites e popup; ESLint focal `PASS`; typecheck `PASS`; build Next `PASS` com
+50 páginas; `git diff --check` `PASS`. Revisão independente externa e
+homologação autenticada continuam pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.

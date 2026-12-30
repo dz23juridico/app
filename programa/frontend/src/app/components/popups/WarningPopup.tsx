@@ -85,7 +85,7 @@ export function WarningPopup({
             message={message}
             icon={icon}
             onDismiss={onClose}
-            dismissLabel="Dismiss warning"
+            dismissLabel="Dispensar aviso"
             className={className}
             actions={
                 actions || primaryAction ? (

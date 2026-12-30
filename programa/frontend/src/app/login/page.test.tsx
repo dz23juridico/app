@@ -197,9 +197,9 @@ describe("LoginPage", () => {
 
         const login = screen.getByRole("button", { name: "Entrar" });
         const google = screen.getByRole("button", {
-            name: "Continue with Google",
+            name: "Continuar com Google",
         });
-        const sso = screen.getByRole("button", { name: "Continue with SSO" });
+        const sso = screen.getByRole("button", { name: "Continuar com SSO" });
         expect(
             login.compareDocumentPosition(google) &
                 Node.DOCUMENT_POSITION_FOLLOWING,
@@ -217,8 +217,8 @@ describe("LoginPage", () => {
         };
         render(<LoginPage />);
         expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
-        expect(screen.queryByRole("button", { name: "Continue with SSO" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Continuar com Google" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Continuar com SSO" })).toBeNull();
     });
 
     it("shows no provider buttons until the deployment has said which it offers", () => {
@@ -228,8 +228,8 @@ describe("LoginPage", () => {
             providersKnown: false,
         };
         render(<LoginPage />);
-        expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
-        expect(screen.queryByRole("button", { name: "Continue with SSO" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Continuar com Google" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Continuar com SSO" })).toBeNull();
     });
 
     it("draws the hinted provider buttons before the deployment's own answer arrives", () => {
@@ -241,8 +241,8 @@ describe("LoginPage", () => {
             providersKnown: true,
         };
         render(<LoginPage />);
-        expect(screen.getByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Continue with SSO" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Continuar com Google" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Continuar com SSO" })).toBeNull();
     });
 
     it("sends the first visitor of a new deployment to setup", () => {
@@ -384,7 +384,7 @@ it("shows the session warning as a popup that can be dismissed", async () => {
         "We could not check your session. Please try again.",
     );
     await userEvent.click(
-        screen.getByRole("button", { name: "Dismiss warning" }),
+        screen.getByRole("button", { name: "Dispensar aviso" }),
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
@@ -409,7 +409,7 @@ it("shows a sign-in failure in the popup ahead of the session warning", async ()
     expect(screen.getAllByRole("alert")).toHaveLength(1);
 
     // Dismissing it brings back the warning it was covering.
-    await user.click(screen.getByRole("button", { name: "Dismiss warning" }));
+    await user.click(screen.getByRole("button", { name: "Dispensar aviso" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
         "We could not check your session",
     );
