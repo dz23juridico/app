@@ -54,3 +54,14 @@ it("invalidates a source URL preview and its in-flight request after a save", as
     expect(new Uint8Array(reopened.result.current.bytes!)).toEqual(new Uint8Array([2]));
     expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+it("exibe erro em português quando a prévia do documento falha", async () => {
+    vi.mocked(authenticatedFetch).mockRejectedValueOnce(new Error("falha de rede"));
+    const hook = renderHook(() => useFetchDocxBytes("erro-doc", "v1"));
+
+    await waitFor(() =>
+        expect(hook.result.current.error).toBe(
+            "Não foi possível carregar o documento. Tente novamente.",
+        ),
+    );
+});

@@ -120,7 +120,7 @@ export function useFetchDocxBytes(
             .catch(() => {
                 if (cancelled) return;
                 setError(
-                    "This document could not be loaded. Please try again.",
+                    "Não foi possível carregar o documento. Tente novamente.",
                 );
             })
             .finally(() => {
