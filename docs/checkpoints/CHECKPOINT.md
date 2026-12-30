@@ -1301,6 +1301,26 @@ meta “casca DZ23 + motor Mike”: `97%`; estimativa restante `2–5 dias útei
 confiança baixa/média. Principal risco: contratos de domínio para pedidos,
 peça, citações validadas e aprovação humana ainda não estão comprovados.
 
+## Checkpoint AP-19b — localização de provedores pessoais — 29/12/2026
+
+O componente compartilhado de chaves pessoais recebeu a localização dos
+provedores salvos/disponíveis, ações de adicionar e gerenciar, alternância de
+uso, seleção de provedor e mensagens de falha. A mesma superfície é usada no
+onboarding e em Configurações; seus contratos de API, seleção de provedores e
+regras de oferecimento permaneceram inalterados.
+
+Evidências locais: testes focais `10/10 PASS`; ESLint focal `PASS`; typecheck
+`PASS`; build Next `PASS` com 50 páginas; `git diff --check` `PASS`. O modal
+detalhado de chave de cada provedor ainda possui textos próprios fora desta
+fatia. Revisão independente externa e homologação autenticada continuam
+pendentes.
+
+Percentual oficial: produto `0/207 (0%)`; telas aceitas `0/45 (0%)`; telas
+reais completas `0/217`; demonstração separada `217/217`. Indicador operacional
+da casca: aproximadamente `97%`; estimativa restante `2–5 dias úteis`, com
+confiança baixa/média. Principal risco: contratos de domínio para pedidos,
+peça, citações validadas e aprovação humana ainda não estão comprovados.
+
 ## Checkpoint AP-19b — localização do onboarding de modelos — 29/12/2026
 
 A etapa de conexão de modelos recebeu a localização do título, descrições

@@ -37,14 +37,14 @@ const PROVIDER_SECTIONS = [
     {
         id: "active",
         active: true,
-        title: "Saved Providers",
-        empty: "No saved providers yet. Add an API key to one of the providers below.",
+        title: "Provedores salvos",
+        empty: "Ainda não há provedores salvos. Adicione uma chave de API a um dos provedores abaixo.",
     },
     {
         id: "available",
         active: false,
-        title: "Available Providers",
-        empty: "Every provider has a key saved.",
+        title: "Provedores disponíveis",
+        empty: "Todos os provedores já têm uma chave salva.",
     },
 ] as const;
 
@@ -86,11 +86,11 @@ export function PersonalProviderKeys({
         setToggleError(null);
         try {
             const saved = await updateApiKeyEnabled(provider, enabled);
-            if (!saved) setToggleError("The provider could not be updated. Please try again.");
+            if (!saved) setToggleError("Não foi possível atualizar o provedor. Tente novamente.");
         } catch (error) {
             // The message is fixed; the report keeps the fault's identity.
             reportFault(error, { operation: "settings.keys" });
-            setToggleError("The provider could not be updated. Please try again.");
+            setToggleError("Não foi possível atualizar o provedor. Tente novamente.");
         } finally {
             setBusyProvider(null);
         }
@@ -126,17 +126,17 @@ export function PersonalProviderKeys({
                 onOpen={hasSavedKey ? open : undefined}
                 action={
                     hasSavedKey ? (
-                        renderToggle(field, `${field.name} provider`)
+                        renderToggle(field, `Provedor ${field.name}`)
                     ) : (
                         <PillButtonUI
                             tone="blue"
                             size="sm"
                             disabled={blocked}
-                            aria-label={`Add ${field.name}`}
+                            aria-label={`Adicionar ${field.name}`}
                             aria-haspopup="dialog"
                             onClick={open}
                         >
-                            Add
+                            Adicionar
                         </PillButtonUI>
                     )
                 }
@@ -165,14 +165,14 @@ export function PersonalProviderKeys({
                 enabledToggle={
                     selected &&
                     profile?.apiKeys[selected.provider]?.source === "user"
-                        ? renderToggle(selected, `Use ${selected.name}`)
+                        ? renderToggle(selected, `Usar ${selected.name}`)
                         : undefined
                 }
                 onClose={() => setSelectedProvider(null)}
             />
             <WarningPopup
                 open={toggleError !== null}
-                title="Provider update failed"
+                title="Falha ao atualizar o provedor"
                 message={toggleError}
                 onClose={() => setToggleError(null)}
             />
@@ -194,7 +194,7 @@ export function PersonalProviderKeys({
                 {saved.length > 0 && (
                     <section aria-labelledby={savedLabelId}>
                         <FieldLabel as="p" id={savedLabelId}>
-                            Saved providers
+                            Provedores salvos
                         </FieldLabel>
                         {/* Rows, not cards: the step is already one card. */}
                         <ul className="space-y-1">
@@ -208,7 +208,7 @@ export function PersonalProviderKeys({
                                         disabled={
                                             busyProvider === field.provider
                                         }
-                                        aria-label={`Manage ${field.name}`}
+                                        aria-label={`Gerenciar ${field.name}`}
                                         aria-haspopup="dialog"
                                         onClick={() =>
                                             setSelectedProvider(field.provider)
@@ -228,7 +228,7 @@ export function PersonalProviderKeys({
                                     <span className="flex shrink-0">
                                         {renderToggle(
                                             field,
-                                            `${field.name} provider`,
+                                            `Provedor ${field.name}`,
                                         )}
                                     </span>
                                 </li>
@@ -237,10 +237,10 @@ export function PersonalProviderKeys({
                     </section>
                 )}
                 <div>
-                    <FieldLabel htmlFor={addMenuId}>Add a provider</FieldLabel>
+                    <FieldLabel htmlFor={addMenuId}>Adicionar um provedor</FieldLabel>
                     {available.length === 0 ? (
                         <SettingsDescription>
-                            Every provider has a key saved.
+                            Todos os provedores já têm uma chave salva.
                         </SettingsDescription>
                     ) : (
                         <Dropdown>
@@ -253,7 +253,7 @@ export function PersonalProviderKeys({
                                     className={`flex h-9 w-full items-center justify-between text-left text-sm text-gray-400 outline-none disabled:cursor-not-allowed disabled:opacity-60 ${authInputUIClassName}`}
                                 >
                                     <span className="truncate">
-                                        Select a provider
+                                        Selecione um provedor
                                     </span>
                                     <ChevronDown
                                         aria-hidden="true"

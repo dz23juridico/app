@@ -101,12 +101,12 @@ describe("a backend that does not offer the Vercel AI Gateway (the desktop app)"
         renderSettings();
 
         const saved = await screen.findByRole("button", { name: "Manage OpenRouter" });
-        expect(within(screen.getByRole("region", { name: "Saved Providers" })).getAllByRole("button")).toEqual([
+        expect(within(screen.getByRole("region", { name: "Provedores salvos" })).getAllByRole("button")).toEqual([
             screen.getByRole("button", { name: "Manage OpenAI" }),
             saved,
         ]);
         expect(
-            within(screen.getByRole("region", { name: "Available Providers" })).getByRole("button", { name: "Add Amazon Bedrock" }),
+            within(screen.getByRole("region", { name: "Provedores disponíveis" })).getByRole("button", { name: "Adicionar Amazon Bedrock" }),
         ).toBeVisible();
         expect(vercelCard()).not.toBeInTheDocument();
     });
@@ -132,8 +132,8 @@ describe("a backend that does not offer the Vercel AI Gateway (the desktop app)"
         getUserProfile.mockReturnValue(new Promise(() => {}));
         renderSettings();
 
-        const available = screen.getByRole("region", { name: "Available Providers" });
-        expect(within(available).getByRole("button", { name: "Add OpenAI" })).toBeInTheDocument();
+        const available = screen.getByRole("region", { name: "Provedores disponíveis" });
+        expect(within(available).getByRole("button", { name: "Adicionar OpenAI" })).toBeInTheDocument();
         expect(vercelCard()).not.toBeInTheDocument();
     });
 });
@@ -146,7 +146,7 @@ describe("a backend that offers every provider (the web app)", () => {
 
         await screen.findByRole("button", { name: "Manage OpenRouter" });
         expect(
-            within(screen.getByRole("region", { name: "Saved Providers" })).getByRole("button", {
+            within(screen.getByRole("region", { name: "Provedores salvos" })).getByRole("button", {
                 name: "Manage Vercel AI Gateway",
             }),
         ).toBeVisible();
@@ -159,7 +159,7 @@ describe("a backend that offers every provider (the web app)", () => {
         renderSettings();
 
         expect(
-            within(screen.getByRole("region", { name: "Available Providers" })).getByRole("button", { name: "Add Vercel AI Gateway" }),
+            within(screen.getByRole("region", { name: "Provedores disponíveis" })).getByRole("button", { name: "Adicionar Vercel AI Gateway" }),
         ).toBeInTheDocument();
     });
 });
