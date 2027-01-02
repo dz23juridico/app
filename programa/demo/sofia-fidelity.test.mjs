@@ -72,7 +72,7 @@ test("bind substitui listeners e envia pela navegação fornecida", () => {
   const old = view.bind(element,state);
   const dispose = view.bind(element,state,{navigate:r=>destination=r});
   old();
-  assert.equal(listeners.size,3);
+  assert.equal(listeners.size,4);
   let prevented = false;
   listeners.get("submit")({
     target:{dataset:{sofiaForm:"inicio"},querySelector:()=>({value:"Pergunta"})},
@@ -83,4 +83,86 @@ test("bind substitui listeners e envia pela navegação fornecida", () => {
   assert.equal(state.sofiaFidelity.geral.length,1);
   dispose();
   assert.equal(listeners.size,0);
+});
+
+test("resposta fixa exige a pergunta correspondente no caso Helena", () => {
+  const state = {caseId:"helena"};
+  view.reduce(state,"enviar","A loja provou o mau uso?","caso/sofia");
+  view.reduce(state,"enviar","Qual a data da perícia?","caso/sofia");
+  view.reduce(state,"enviar","A loja provou o mau uso?","inicio");
+  assert.equal(state.sofiaFidelity.caso[0].cited,true);
+  assert.equal(state.sofiaFidelity.caso[1].cited,false);
+  assert.equal(state.sofiaFidelity.geral[0].cited,false);
+  state.caseId = "outro";
+  view.reduce(state,"enviar","A loja provou o mau uso?","caso/sofia");
+  assert.equal(state.sofiaFidelity.casos.outro[0].cited,false);
+  assert.doesNotMatch(view("caso/sofia",state,h),/Não. A loja afirma/);
+  state.caseId = "helena";
+  assert.match(view("caso/sofia",state,h),/Não. A loja afirma/);
+});
+
+test("envio limpa rascunho do canal e preserva rascunhos de outros casos", () => {
+  const state = {caseId:"helena"};
+  const element = {addEventListener(){},removeEventListener(){}};
+  // Captura os listeners para exercitar a entrada usada pelo formulário.
+  const listeners = new Map();
+  element.addEventListener = (type,fn) => listeners.set(type,fn);
+  element.removeEventListener = type => listeners.delete(type);
+  view.bind(element,state);
+  const input = (route,value) => listeners.get("input")({
+    target:{value,closest:()=>({dataset:{sofiaForm:route}})}
+  });
+  input("caso/sofia","rascunho Helena");
+  state.caseId = "outro";
+  input("caso/sofia","rascunho outro");
+  view.reduce(state,"enviar","rascunho outro","caso/sofia");
+  assert.equal(state.sofiaFidelity.drafts["caso/sofia:outro"],"");
+  assert.match(view("caso/sofia",state,h),/<textarea[^>]*><\/textarea>/);
+  state.caseId = "helena";
+  assert.match(view("caso/sofia",state,h),/rascunho Helena/);
+  view.reduce(state,"enviar","rascunho Helena","caso/sofia");
+  assert.equal(state.sofiaFidelity.drafts["caso/sofia:helena"],"");
+});
+
+test("diálogo recebe foco, contém Tab e devolve foco após Escape mesmo com novo bind", () => {
+  const listeners = new Map();
+  const state = {};
+  let active = null;
+  const document = {get activeElement(){return active;}};
+  const item = () => ({focus(){active=this;}});
+  const first = item(), last = item(), trigger = {
+    ...item(), dataset:{sofiaAction:"documentos",value:""},
+    closest:()=>({dataset:{sofiaView:"inicio"}})
+  };
+  const dialog = {
+    querySelectorAll:()=>[first,last],
+    contains:node=>node===first || node===last,
+    focus(){active=this;}
+  };
+  const element = {
+    ownerDocument:document,
+    addEventListener:(type,fn)=>listeners.set(type,fn),
+    removeEventListener:type=>listeners.delete(type),
+    contains:()=>true,
+    querySelector:()=>state.sofiaFidelity?.dialog ? dialog : null,
+    querySelectorAll:()=>[trigger]
+  };
+  const refresh = () => view.bind(element,state,{refresh});
+  view.bind(element,state,{refresh});
+  const event = extra => ({preventDefault(){this.prevented=true;},stopPropagation(){},...extra});
+  listeners.get("click")(event({target:{closest:()=>trigger}}));
+  assert.equal(active,first);
+  last.focus();
+  const tab = event({key:"Tab"});
+  listeners.get("keydown")(tab);
+  assert.equal(tab.prevented,true);
+  assert.equal(active,first);
+  const back = event({key:"Tab",shiftKey:true});
+  listeners.get("keydown")(back);
+  assert.equal(active,last);
+  const escape = event({key:"Escape"});
+  listeners.get("keydown")(escape);
+  assert.equal(escape.prevented,true);
+  assert.equal(state.sofiaFidelity.dialog,"");
+  assert.equal(active,trigger);
 });
