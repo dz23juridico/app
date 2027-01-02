@@ -1,0 +1,129 @@
+/* AP-19m. Demonstração local da Sofia. Carregar antes do renderer.
+ * DZSofiaFidelity(route, state, helpers) retorna null fora das três rotas.
+ * bind(container, state, { refresh, navigate, page }) intercepta apenas controles próprios.
+ */
+(function (root) {
+  "use strict";
+  const routes = new Set(["inicio", "conversa", "caso/sofia"]);
+  const bindings = new WeakMap();
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[c]));
+  const examples = ["autos-principais.pdf", "provas-cliente.pdf"];
+  function memory(state) {
+    if (!state.sofiaFidelity) state.sofiaFidelity = {
+      geral: [], caso: [], drafts: {}, files: [], provider: "Automático", dialog: "", message: ""
+    };
+    return state.sofiaFidelity;
+  }
+  function reduce(state, action, value, route = "inicio") {
+    if (!routes.has(route)) return false;
+    const m = memory(state);
+    const channel = route === "caso/sofia" ? "caso" : "geral";
+    if (action === "enviar") {
+      const text = String(value ?? "").trim();
+      if (!text) return false;
+      m[channel].push({ text, files: [...m.files], cited: channel === "caso" || /mau uso|loja provou|per[ií]cia/i.test(text) });
+      m.drafts[route] = "";
+      m.files = [];
+      m.message = "";
+      return true;
+    }
+    if (action === "documentos" || action === "modelo") {
+      m.dialog = action;
+    } else if (action === "fechar") {
+      m.dialog = "";
+    } else if (action === "anexar" && examples.includes(value)) {
+      if (!m.files.includes(value)) m.files.push(value);
+      m.dialog = "";
+    } else if (action === "retirar" && examples.includes(value)) {
+      m.files = m.files.filter(f => f !== value);
+    } else if (action === "provedor" && ["Automático", "ChatGPT", "Claude", "Modelo local"].includes(value)) {
+      m.provider = value;
+      m.dialog = "";
+    } else return false;
+    return true;
+  }
+  function view(route, state, h) {
+    if (!routes.has(route)) return null;
+    const m = memory(state);
+    const button = (action, label, value = "") =>
+      '<button type="button" class="btn-secondary" data-sofia-action="'+esc(action)+'" data-value="'+esc(value)+'">'+esc(label)+'</button>';
+    const compose = placeholder =>
+      '<form class="composer" data-sofia-form="'+esc(route)+'"><textarea name="mensagem" aria-label="Mensagem para a Sofia" placeholder="'+esc(placeholder)+'" rows="2">'+esc(m.drafts[route] || "")+'</textarea>'+
+      '<div class="composer-tools">'+button("documentos","Documentos")+button("modelo",m.provider)+'<button class="btn-primary" type="submit" aria-label="Enviar">Enviar</button></div>'+
+      m.files.map(f=>'<div>'+esc(f)+' '+button("retirar","Retirar",f)+'</div>').join("")+'</form>';
+    const page = n => h.page(n);
+    const response = q => q.cited
+      ? '<p>Não. A loja afirma mau uso '+page(124)+', mas não juntou laudo. O próprio técnico da loja registrou o mesmo defeito duas vezes e recomendou a troca '+page(38)+' '+page(41)+'.</p>'+
+        '<p>O ponto fraco: o segundo relatório não explica a causa, e a loja pode pedir perícia.</p>'+
+        '<div class="actions">'+h.go("caso/debate","Levar ao debate","btn-secondary")+h.go("caso/pedidos","Montar os pedidos","btn-secondary")+'</div>'
+      : '<p>Esta é uma prévia, então a Sofia não está ligada a uma IA. No programa, a resposta vem com a página dos autos, assim: '+page(41)+'.</p>';
+    let body;
+    if (route === "inicio") {
+      body = '<div class="sofia-home"><div class="sofia-intro"><img class="sofia-mark" src="escudo.png" alt=""><h1>Olá, Marina</h1></div>'+
+        compose("Pergunte sobre um caso, peça uma minuta ou anexe documentos")+
+        '<p class="ai-note">A IA pode errar. Confira as páginas citadas antes de usar.</p>'+
+        '<div class="suggestions">'+[
+          ["novo","Abrir caso novo"],["caso/pedidos","Montar pedidos"],["caso/peca","Escrever a peça"],
+          ["caso/peca","Conferir citações"],["caso/debate","Debater uma tese"],["tabela","Comparar documentos"]
+        ].map(([r,t])=>h.go(r,t,"suggestion")).join("")+'</div>'+
+        '<div class="attention"><strong>Hoje pedem você:</strong> '+(state.caseViews?.aprovado ? "uma peça" : "duas peças")+
+        ' para aprovar e prazos em 2 dias. '+h.go("aprovacoes","Ver","btn-secondary")+'</div></div>';
+    } else {
+      const messages = route === "caso/sofia" ? m.caso : m.geral;
+      body = h.title("Sofia", route === "caso/sofia" ? "Conversa sobre o caso de Helena Duarte" : "Conversa com a Sofia")+
+        (route === "caso/sofia" ? [{text:"A loja provou o mau uso?", cited:true}, ...messages] : messages).map(q=>'<div class="user-message">'+esc(q.text)+(q.files || []).map(f=>'<div>'+esc(f)+'</div>').join("")+'</div><section class="answer"><strong>Sofia</strong>'+response(q)+'</section>').join("")+
+        compose(route === "caso/sofia" ? "Pergunte sobre este caso" : "Continue a conversa");
+    }
+    if (m.dialog) {
+      const choices = m.dialog === "documentos"
+        ? examples.map(f=>button("anexar",f,f)).join("")
+        : ["Automático","ChatGPT","Claude","Modelo local"].map(p=>button("provedor",p,p)).join("");
+      body += '<section role="dialog" aria-label="Opções da Sofia" class="card"><h2>'+
+        (m.dialog === "documentos" ? "Documentos de exemplo" : "Qual IA usar")+
+        '</h2><p>Somente demonstração local.</p><div class="actions">'+choices+button("fechar","Fechar")+'</div></section>';
+    }
+    return '<section data-sofia-view="'+esc(route)+'">'+body+'</section>';
+  }
+  function bind(element, state, options = {}) {
+    bindings.get(element)?.();
+    const click = event => {
+      const b = event.target.closest?.("[data-sofia-action]");
+      if (!b || !element.contains(b)) return;
+      const route = b.closest("[data-sofia-view]")?.dataset.sofiaView;
+      if (!routes.has(route)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (reduce(state,b.dataset.sofiaAction,b.dataset.value,route)) options.refresh?.();
+    };
+    const input = event => {
+      const form = event.target.closest?.("[data-sofia-form]");
+      if (form && routes.has(form.dataset.sofiaForm)) memory(state).drafts[form.dataset.sofiaForm] = event.target.value;
+    };
+    const submit = event => {
+      const form = event.target;
+      const route = form.dataset?.sofiaForm;
+      if (!routes.has(route)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!reduce(state,"enviar",form.querySelector("textarea")?.value,route)) return;
+      if (route === "inicio") options.navigate?.("conversa");
+      else options.refresh?.();
+    };
+    element.addEventListener("click",click,true);
+    element.addEventListener("input",input,true);
+    element.addEventListener("submit",submit,true);
+    const unbind = () => {
+      element.removeEventListener("click",click,true);
+      element.removeEventListener("input",input,true);
+      element.removeEventListener("submit",submit,true);
+      if (bindings.get(element) === unbind) bindings.delete(element);
+    };
+    bindings.set(element,unbind);
+    return unbind;
+  }
+  view.reduce = reduce;
+  view.bind = bind;
+  root.DZSofiaFidelity = view;
+})(window);
