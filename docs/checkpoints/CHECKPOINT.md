@@ -6,6 +6,8 @@ Distribuição em até quatro participantes simultâneos, incluindo o integrador
 
 Neste lote foram incorporadas as fatias visuais de quadro estratégico, debate e pedidos, configurações de IA e pessoas, biblioteca, revisão em tabela, estúdio e árvore do programa. A revisão independente encontrou três falhas funcionais altas. A aprovação com referência não confirmada foi bloqueada e a tabela do caso passou a exibir perguntas e referências por documento. A aplicação do papel timbrado ao fluxo da peça segue em correção separada até integração e reteste.
 
+O timbre salvo agora é aplicado à peça e à prévia de exportação. A ajuda pesquisável e a árvore do programa foram ligadas à navegação. O revisor independente confirmou os bloqueios de citação e aprovação em testes locais e deixou pendente a verificação integral do diálogo móvel. A impressão em PDF depende do diálogo do sistema. Na última rodada, 191/191 testes locais passaram, junto dos percursos Electron de fidelidade, peça e escritório, axe nos estados examinados e verificação do pacote. A geração Word demonstrativa usa HTML com extensão .doc.
+
 As telas pertencem à demonstração isolada com dados inventados. O motor real, os portões G-BASE e G-APP-1/2/3 e a homologação visual integral continuam pendentes. Os testes locais não promovem requisitos reais a CI_VERIFIED.
 
 Divisão do trabalho seguinte conforme GOAL — concluir as verificações da base e a abertura do instalador pelo dono para G-BASE; em seguida AP-10/AP-10b e as fatias de interface AP-11 a AP-17. Depois, fluxos reais da Etapa 2 em fatias de casos e autorização, leitura de autos, evidências e fontes, Sofia e debate, peças e aprovação. A Etapa 3 cobre instalação, atualização, cópia e base local. A Etapa 4 homologa o conjunto.

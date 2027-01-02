@@ -9,7 +9,8 @@
     ["|","Casos recentes"],["caso/documentos","Helena Duarte","folder"],["exemplo/juri","Júri de exemplo","folder"],["exemplo/trabalhista","Trabalhista de exemplo","folder"],
     ["|","Outras edições"],["nuvem/acesso","Nuvem","cloud"],["celular","Celular","phone"],
     ["empresa/carteira","Empresarial","building"],["treino/trilhas","Treinamento","book"],
-    ["|","Primeiro uso"],["ativar","Primeiro uso","key"],["avisos","Quando algo dá errado","info"]
+    ["|","Primeiro uso"],["ativar","Primeiro uso","key"],["avisos","Quando algo dá errado","info"],
+    ["arvore","Árvore do programa","grid"],["ajuda","Central de ajuda","book"]
   ];
   const groups = [
     ["Autos",[["documentos","Documentos"],["sofia","Sofia"],["inventario","Inventário"],["capa","Capa do processo"],["midia","Áudio, vídeo e conversas"],["custodia","Cadeia de custódia"],["memoria","Memória"],["auxiliares","Auxiliares da Sofia"]]],
@@ -22,6 +23,8 @@
   groups.forEach(g=>g[1].forEach(x=>names.set("caso/"+x[0],x[1])));
   config.forEach(x=>names.set("config/"+x[0],x[1]));
   [["caso/memoria","Memória do caso"],["caso/capa","Capa do caso"],["caso/midia","Áudio, vídeo e transcrição"],["caso/custodia","Cadeia de custódia"],["caso/auxiliares","Auxiliares da Sofia"],["novo","Novo caso"],["conversa","Sofia"],["pronta","Peça pronta"]].forEach(x=>names.set(...x));
+  names.set("arvore","Árvore do programa");
+  names.set("ajuda","Central de ajuda");
   window.DZTribunalViews.routes.forEach(([r,t])=>names.set(r,t));
   window.DZOfficeViews.routes.forEach(r=>{
     if(!names.has(r)) names.set(r,r.split("/").at(-1).replace(/-/g," "));
@@ -221,6 +224,8 @@
     if(sofia!==null) return sofia;
     const setup=window.DZSetupFidelity(r,state,helpers);
     if(setup!==null) return setup;
+    const help=window.DZHelpFidelity(r,state,helpers);
+    if(help!==null) return help;
     const tree=window.DZProgramTreeFidelity(r,state,helpers);
     if(tree!==null) return tree;
     const about=window.DZAboutUpdateFidelity(r,state,helpers);
@@ -312,6 +317,7 @@
     setupUnbind?.();
     setupUnbind=window.DZSetupFidelity.bind(app,state,{refresh:render,navigate:route});
     window.DZCaseSupportFidelity.bind(app,state,helpers);
+    window.DZHelpFidelity.bind(app,state,helpers);
     window.DZProgramTreeFidelity.bind(app,state,helpers);
     window.DZAboutUpdateFidelity.bind(app,state,helpers);
     window.DZSettingsFidelity.bind(app,state,helpers);

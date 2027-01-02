@@ -31,8 +31,15 @@ try {
   await p.getByRole("dialog").getByRole("button",{name:"Confirmar aprovação"}).click();
   await route("pronta").click();
   assert.match(await p.locator("main").innerText(),/Peça aprovada/);
+  await p.evaluate(()=>{
+    const original=HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click=function(){
+      if(this.download){window.caseDownload=this.download;return;}
+      return original.call(this);
+    };
+  });
   await action("caso-word").click();
-  assert.match(await p.locator("main").innerText(),/Exportação simulada/);
+  assert.equal(await p.evaluate(()=>window.caseDownload),"replica-timbrada.doc");
   const searchRoute=async r=>{
     await p.keyboard.press("Control+k");
     await p.locator('.modal [data-route="'+r+'"]').click();

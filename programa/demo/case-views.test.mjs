@@ -19,7 +19,7 @@ const routes = [
   "caso/simulacao", "caso/tribunal", "caso/pedidos", "caso/peca",
   "caso/visual", "caso/evidencia", "aprovacoes", "pronta"
 ];
-test("B-01 preserva a citação B na peça após liberação motivada", () => {
+test("B-01 mantém referência não confirmada visível até a retirada", () => {
   const state = {};
   views.reduce(state, "caso-fonte-b", "Referência simulada mantida para revisão posterior da fonte.");
   const html = views("caso/peca", state, helpers);

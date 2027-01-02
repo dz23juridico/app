@@ -7,6 +7,7 @@ const demoDir = path.dirname(fileURLToPath(import.meta.url));
 const desktopDir = path.resolve(demoDir, "../desktop");
 const required = [
   "program-tree-fidelity.js",
+  "help-fidelity.js",
   "about-update-fidelity.js", "global-search-fidelity.js", "server-setup-fidelity.js", "other-case-fidelity.js", "sofia-fidelity.js", "case-analysis-fidelity.js", "setup-fidelity.js", "case-list-fidelity.js", "case-support-fidelity.js", "settings-fidelity.js", "settings-fidelity.css", "document-fidelity.js", "document-fidelity.css", "main.js", "preload.js", "index.html", "renderer.js", "demo-pages.js", "case-views.js", "tribunal-data.js", "tribunal-views.js", "office-views.js", "edition-views.js", "styles.css", "package.json",
   "logo-claro.png", "logo-escuro.png", "escudo.png", "inter-latin.woff2",
   "eb-garamond-latin.woff2", "Inter-OFL.txt", "EBGaramond-OFL.txt",

@@ -21,6 +21,7 @@
     "sofia-fidelity.js",
     "about-update-fidelity.js",
     "program-tree-fidelity.js",
+    "help-fidelity.js",
     "global-search-fidelity.js",
     "server-setup-fidelity.js",
     "other-case-fidelity.js",
