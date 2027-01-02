@@ -357,3 +357,12 @@ h3 { font-size:15px; color:var(--tinta); }
   line-height:1;
   margin-right:4px;
 }
+
+.workspace:not(:has(.sofia-home)) .topbar { border-bottom:1px solid var(--linha); }
+[data-dz-document-fidelity="tabela"] .table [data-dz-doc-action^="page:"] {
+  min-height:22px; padding:1px 5px; border-radius:5px; font-size:12.5px;
+  border:1px solid var(--linha2); background:var(--folha2); color:var(--tinta);
+}
+[data-dz-document-fidelity="tabela"] [data-dz-doc-action="column"]::before {
+  content:"+"; font-size:17px; line-height:1;
+}

@@ -28,7 +28,7 @@ test("prévia apresenta os atalhos das sessões e o recurso de Pedro",()=>{
     const html=view("outro/"+(i+1),{caseId:"helena"},h);
     assert.ok(html.includes('data-route="sessao/'+session+'"'));
     assert.equal(html.includes('data-route="escritorio/recursos"'),i===3);
-    assert.doesNotMatch(html,/data-route="caso\/tribunal"/);
+    assert.match(html,/data-route="caso\/tribunal"/);
     assert.match(html,/data-case="helena"/);
   });
 });
