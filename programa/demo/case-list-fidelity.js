@@ -37,6 +37,19 @@
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[c]);
   const field = (label, control) => '<label class="field"><span>'+escape(label)+'</span>'+control+'</label>';
+  function fileList(files) {
+    if (!files.length) return '<p role="status">Nenhum arquivo selecionado.</p>';
+    return files.map(file => '<div class="item"><div><strong>'+escape(file.name)+'</strong><p role="status">'+
+      (file.paused ? 'Simulação pausada' : 'Selecionado · simulação em andamento')+'</p></div><div class="actions">'+
+      '<button type="button" class="btn-secondary" data-case-file-toggle="'+file.id+'">'+
+      (file.paused ? 'Retomar simulação' : 'Pausar simulação')+'</button>'+
+      '<button type="button" class="btn-secondary" data-case-file-remove="'+file.id+'">Remover</button></div></div>').join("");
+  }
+  function selectedFiles(state) {
+    if (!state.draft) state.draft = {};
+    if (!Array.isArray(state.draft.localFiles)) state.draft.localFiles = [];
+    return state.draft.localFiles;
+  }
   function rowsFor(state) {
     return [...examples, ...(Array.isArray(state.createdCases) ? state.createdCases : [])
       .filter(c => c && Array.isArray(c.row)).map(c => [c.id,...c.row,""])];
@@ -77,10 +90,9 @@
         field("Onde tramita",'<input name="tramitacao" value="'+escape(d.tramitacao ?? "Juizado especial cível")+'">')+
         field("O que aconteceu",'<textarea name="relato" rows="3">'+escape(d.relato)+'</textarea>')+
         '</section>'+box("Autos",
-          '<div class="item"><div><strong>autos-principais.pdf</strong><p>318 páginas</p></div><span class="status-badge success">Guardado</span></div>'+
-          '<div class="item"><div><strong>provas-cliente.pdf</strong><p>94 páginas</p></div><span class="status-badge info">Lendo, 71%</span></div>'+
-          '<div class="actions">'+act("documents","Escolher arquivos","btn-secondary")+act("drive","Trazer do Google Drive","btn-secondary")+'</div>'+
-          '<p>Até 20 mil páginas por caso. Se o computador desligar, o envio continua de onde parou.</p>')+
+          '<label class="field"><span>Escolher arquivos locais</span><input type="file" multiple data-case-file-input></label>'+
+          '<p>Somente demonstração local. Os nomes são exibidos para seleção. Nenhum conteúdo é lido ou enviado. Pausa e retomada são simuladas.</p>'+
+          '<div data-case-file-list>'+fileList(d.localFiles || [])+'</div>')+
         '</div><div class="actions">'+act("create-case","Criar o caso","btn-primary")+'</div>';
     }
     const i = Number(route.split("/")[1])-1;
@@ -97,10 +109,26 @@
       '<button type="button" class="btn-secondary" data-case="helena">Abrir o caso de Helena</button>';
   }
   function bind(container,state) {
+    let nextFileId = 0;
+    const refreshFiles = () => {
+      const list = container.querySelector?.('[data-case-file-list]');
+      if (list) list.innerHTML = fileList(selectedFiles(state));
+    };
     if (state.draft && !Object.prototype.hasOwnProperty.call(state.draft,"tramitacao"))
       state.draft.tramitacao = "Juizado especial cível";
     const onChange = event => {
       const target = event.target;
+      if (state.route === "novo" && event.type === "change" && target.matches('[data-case-file-input]')) {
+        const files = selectedFiles(state);
+        for (const file of Array.from(target.files || [])) {
+          // Apenas o nome é copiado. Não retenha objetos File nem leia seus bytes.
+          const id = ++nextFileId;
+          files.push({id, name: file.name, paused: false});
+        }
+        target.value = "";
+        refreshFiles();
+        return;
+      }
       if (state.route === "novo" && target.name === "tramitacao" &&
           Object.prototype.hasOwnProperty.call(state.draft || {},target.name)) {
         state.draft[target.name] = target.value;
@@ -113,6 +141,21 @@
     // O renderer cria a linha com seis campos. Guarde o local como metadado
     // sem mudar esse contrato, depois que a ação de criação terminar.
     const onClick = event => {
+      if (state.route === "novo") {
+        const toggle = event.target.closest?.('[data-case-file-toggle]');
+        const remove = event.target.closest?.('[data-case-file-remove]');
+        if (toggle || remove) {
+          const files = selectedFiles(state);
+          const id = Number(toggle ? toggle.dataset.caseFileToggle : remove.dataset.caseFileRemove);
+          const index = files.findIndex(file => file.id === id);
+          if (index >= 0) {
+            if (toggle) files[index].paused = !files[index].paused;
+            else files.splice(index, 1);
+            refreshFiles();
+          }
+          return;
+        }
+      }
       if (state.route !== "novo" || !event.target.closest?.('[data-action="create-case"]')) return;
       const previous = state.createdCases?.length || 0;
       const tramitacao = state.draft?.tramitacao;

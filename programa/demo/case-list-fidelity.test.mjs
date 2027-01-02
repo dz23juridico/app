@@ -45,7 +45,36 @@ test("novo caso preserva rascunho e ações do renderer",()=>{
   const html=view("novo",s,h);
   assert.match(html,/Ana &quot;A&quot; &lt;B&gt;/);
   for(const name of ["cliente","parte","area","relato"]) assert.ok(html.includes('name="'+name+'"'));
-  for(const action of ["documents","drive","create-case"]) assert.ok(html.includes('data-action="'+action+'"'));
+  assert.match(html,/type="file" multiple data-case-file-input/);
+  assert.match(html,/Nenhum arquivo selecionado/);
+  assert.match(html,/Nenhum conteúdo é lido ou enviado/);
+  assert.match(html,/data-action="create-case"/);
+  assert.doesNotMatch(html,/data-action="(?:documents|drive)"/);
+});
+test("seleção local, pausa, retomada e remoção não leem conteúdo",()=>{
+  const s=state(); s.route="novo";
+  const events=new Map(), list={innerHTML:""}, el={
+    addEventListener:(k,v)=>events.set(k,v),
+    removeEventListener:(k,v)=>{if(events.get(k)===v)events.delete(k);},
+    querySelector:()=>list
+  };
+  const unbind=view.bind(el,s);
+  const file={name:'<autos>.pdf',get arrayBuffer(){throw Error("leitura proibida");},
+    get stream(){throw Error("leitura proibida");},get text(){throw Error("leitura proibida");}};
+  const input={files:[file,file],value:"local",matches:q=>q==='[data-case-file-input]'};
+  events.get("change")({type:"change",target:input});
+  assert.equal(input.value,"");
+  assert.deepEqual(s.draft.localFiles,[{id:1,name:file.name,paused:false},{id:2,name:file.name,paused:false}]);
+  assert.match(list.innerHTML,/&lt;autos&gt;\.pdf/);
+  assert.match(view("novo",s,h),/Selecionado · simulação em andamento/);
+  const click=(kind,id)=>events.get("click")({target:{closest:q=>q===`[data-case-file-${kind}]` ?
+    {dataset:{[kind==="toggle"?"caseFileToggle":"caseFileRemove"]:String(id)}} : null}});
+  click("toggle",1); assert.match(list.innerHTML,/Simulação pausada/);
+  assert.match(list.innerHTML,/Retomar simulação/);
+  click("toggle",1); assert.equal(s.draft.localFiles[0].paused,false);
+  click("remove",1); assert.equal(s.draft.localFiles[0].id,2);
+  click("remove",2); assert.match(list.innerHTML,/Nenhum arquivo selecionado/);
+  unbind(); assert.equal(events.size,0);
 });
 test("cada outro caso mostra documentos e encaminhamentos próprios",()=>{
   const sessions=["tv06","tv17","tv02","tv14","tv01","tv05","tv07","tv09","tv08"];
@@ -77,7 +106,7 @@ test("Onde tramita é editável, preservado no rascunho e associado ao caso cria
   assert.match(view("novo",s,h),/name="tramitacao" value="Juizado especial cível"/);
   events.get("input")({target:{name:"tramitacao",value:"Vara <Cível>",matches:()=>false}});
   assert.match(view("novo",s,h),/Vara &lt;Cível&gt;/);
-  events.get("click")({target:{closest:()=>true}});
+  events.get("click")({target:{closest:q=>q==='[data-action="create-case"]' ? true : null}});
   s.createdCases.push({id:"novo-1",row:["A contra B","Civil","Revisar","Sem prazo","0 de 0","Meus"]});
   s.route="caso/inventario";
   await Promise.resolve();
