@@ -20,7 +20,7 @@
     (v.match(/\p{L}/gu)||[]).length>=24;
   const canApprove=s=>Boolean(s && Array.isArray(s.mudancas) && s.mudancas.length===3 &&
     s.mudancas.every(v=>["aceitar","recusar"].includes(v)) && s.citacaoA===true &&
-    validReason(s.motivoB) && Array.isArray(s.escolhidos) && s.escolhidos.some(v=>v===true));
+    s.citacaoBRemovida===true && Array.isArray(s.escolhidos) && s.escolhidos.some(v=>v===true));
   function render(route,state,h){
     if(!routes.includes(route)) return null;
     if(!memory.has(state)) memory.set(state,{flags:{},answer:"",submitted:"",notice:""});

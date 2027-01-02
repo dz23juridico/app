@@ -22,7 +22,7 @@ test("todas as 18 rotas da prévia renderizam",()=>{
 test("aprovação móvel respeita o contrato de caso",()=>{
   assert.doesNotMatch(render("celular",{caseViews:{aprovado:false}},h),/data-dz-edition-action="aprovar"/);
   assert.match(render("celular",{caseViews:{aprovado:true}},h),/Aprovada/);
-  assert.match(render("celular",{caseViews:{mudancas:["aceitar","recusar","aceitar"],citacaoA:true,motivoB:"A fonte precisa de conferência humana",escolhidos:[true]}},h),/data-dz-edition-action="aprovar"/);
+  assert.doesNotMatch(render("celular",{caseViews:{mudancas:["aceitar","recusar","aceitar"],citacaoA:true,motivoB:"A fonte precisa de conferência humana",escolhidos:[true]}},h),/data-dz-edition-action="aprovar"/);
 });
 test("exercício exige resposta e avaliação escapa texto",()=>{
   const state={};
@@ -52,7 +52,7 @@ test("solicitação móvel só é emitida com pendências resolvidas",()=>{
   const events=[];
   window.CustomEvent=class {constructor(type,options){this.type=type;this.detail=options.detail;}};
   document.dispatchEvent=e=>events.push(e);
-  const state={caseViews:{mudancas:["aceitar","recusar","aceitar"],citacaoA:true,motivoB:"A fonte precisa de conferência humana",escolhidos:[true]}};
+  const state={caseViews:{mudancas:["aceitar","recusar","aceitar"],citacaoA:true,citacaoBRemovida:true,escolhidos:[true]}};
   const html=render("celular",state,h);
   const id=html.match(/data-dz-edition-view="(\d+)"/)[1];
   const view={dataset:{dzEditionView:id},replaceWith(){}};

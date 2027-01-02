@@ -34,7 +34,7 @@
   ];
   const inicial = () => ({
     escolhidos: [true, true, true, false], mudancas: [null, null, null],
-    citacaoA: false, motivoB: "", aprovado: false, debate: 2, pausado: false,
+    citacaoA: false, citacaoBRemovida: false, motivoB: "", aprovado: false, debate: 2, pausado: false,
     falasUsuario: [], decisoes: {}, pergunta: "", resposta: "", fontes: [],
     colunas: [], memoria: ["A cliente aceita acordo que devolva o valor inteiro", "Preferir frases curtas nas peças", "Não citar o nome da criança"],
     fase: "Réplica", auxiliaresParados: [], aviso: "", visual: [23, 38, 41, 391], textoVisual: "Você comprou uma geladeira que não funcionou. A loja tentou consertar duas vezes e não resolveu. Agora pedimos o seu dinheiro de volta."
@@ -45,6 +45,13 @@
   const perguntaConhecida = value => /^(a loja provou o mau uso|a loja comprovou o mau uso|ha prova de mau uso)\??$/.test(
     value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ")
   );
+  function respostaTabela(pergunta, i) {
+    const q=String(pergunta).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (/assinad/.test(q)) return ["Sim", "Sim", "Assinatura ilegível", "Não se aplica"][i];
+    if (/data|quando/.test(q)) return ["10/11/2025", "02/12/2025", "14/01/2026", "Leitura duvidosa"][i];
+    if (/defeito|conserto|troca/.test(q)) return ["Não informa defeito", "Primeiro reparo sem solução", "Recomenda troca", "Não informa defeito"][i];
+    return "Conferência manual necessária";
+  }
   function reduzir(state, action, value) {
     const s = state.caseViews || (state.caseViews = inicial());
     const [tipo, id] = String(action).split(":");
@@ -60,6 +67,7 @@
       case "caso-recusar":
         if (/^[0-2]$/.test(id)) { s.mudancas[indice] = tipo === "caso-aceitar" ? "aceitar" : "recusar"; invalidar(); } break;
       case "caso-remover-citacao": s.citacaoA = true; invalidar(); break;
+      case "caso-remover-citacao-b": s.citacaoBRemovida = true; invalidar(); break;
       case "caso-apagar-memoria":
         if (/^\d+$/.test(id) && indice < s.memoria.length) s.memoria.splice(indice, 1); break;
       case "caso-fase":
@@ -109,7 +117,7 @@
     }
     return s;
   }
-  const pronto = s => s.mudancas.every(Boolean) && s.citacaoA && Boolean(s.motivoB);
+  const pronto = s => s.mudancas.every(Boolean) && s.citacaoA && s.citacaoBRemovida;
 
   function views(route, state, helpers) {
     const s = state.caseViews || inicial();
@@ -206,12 +214,12 @@
         ["Indenização pelo dano", "Conhecimento do dano e de quem causou", "5 anos, CDC, art. 27", "Nada registrado", status("", "p2")]]) + aviso("Se faltar a data de início, o programa não calcula e avisa.") + box("Confirmar a análise", campo("case-p1", "Fundamento e data conferidos", "caso-decidir:p1") + campo("case-p2", "Fundamento e data conferidos", "caso-decidir:p2")),
       "caso/documental": () => titulo("Análise e impugnação de laudo", "Este caso não tem laudo. Veja o exemplo com laudo no caso de saúde.") +
         box("O que o programa procura", ["Quesito sem resposta", "Data, unidade ou amostra que não bate", "Método não informado", "Conclusão que vai além do exame"].map(t => item(t, "")).join("") + link("sessao/tv17", "Abrir a análise de laudo")),
-      "caso/tabela": () => titulo("Revisão em tabela", "Quatro documentos, quatro perguntas.") + linhas(["Documento", "Data", "O que prova", "Assinado?", "Risco"], [
+      "caso/tabela": () => titulo("Revisão em tabela", "Quatro documentos, quatro perguntas.") + linhas(["Documento", "Data", "O que prova", "Assinado?", "Risco", ...s.colunas], [
         ["Nota fiscal", "10/11/2025 " + page(23), "Compra e valor pago", "Sim", "Baixo"],
         ["Primeiro relatório", "02/12/2025 " + page(38), "Primeiro conserto sem solução", "Sim", "Baixo"],
         ["Segundo relatório", "14/01/2026 " + page(41), "Mesmo defeito, troca recomendada", "Ilegível", "A loja pode contestar a assinatura"],
         ["Fatura do cartão", "Leitura duvidosa " + page(103), "Cobrança após cancelar", "Não se aplica", "Falta provar o pagamento"]
-      ]) + box("Nova pergunta", campo("case-coluna", "Pergunta para os quatro documentos", "caso-coluna") + s.colunas.map(c => item(c, "Aguardando conferência humana")).join("")),
+      ].map((row,i)=>[...row,...s.colunas.map(q=>`<span>${esc(respostaTabela(q,i))} ${page([23,38,41,103][i])}</span>`)])) + box("Nova pergunta", campo("case-coluna", "Pergunta para os quatro documentos", "caso-coluna")),
       "caso/debate": () => titulo("O caso precisa de perícia?", "IAs de empresas diferentes defendem e atacam a tese.") + grid(2,
         box("Debate simulado", `<div class="case-chat form">${falas.slice(0, s.debate).map(([nome, origem, texto, ns], i) =>
           `<div class="answer"><div class="answer-name"><strong>${esc(nome)}</strong> <span class="badge">${esc(origem)}</span></div><p>${esc(texto)}</p>${refs(ns)}</div>` +
@@ -240,15 +248,14 @@
           (s.escolhidos.some(Boolean) ? link("caso/peca", "Escrever a peça") : "Escolha ao menos um pedido."))),
       "caso/peca": () => titulo("Réplica", "Versão 3. As mudanças da IA aparecem marcadas, e você decide uma a uma.", s.aprovado ? link("pronta", "Ver a peça pronta") : "") +
         aviso(s.aprovado ? "Peça aprovada." : pronto(s) && s.escolhidos.some(Boolean) ? "Tudo conferido. A peça já pode ser aprovada." : "Ainda não pode ser aprovada: resolva as mudanças da IA, as citações e os pedidos.") +
-        grid(2, box("RÉPLICA", `<p>A autora comprou o refrigerador em 10 de novembro de 2025 ${page(23)}. O aparelho ${mudanca(0, s)} ${refs([38, 41])}.</p><p>A ré alega mau uso ${page(124)}. ${mudanca(1, s)}</p>${s.escolhidos[0] ? `<p>Passados os 30 dias sem solução, cabe à consumidora escolher a devolução do valor pago, nos termos do art. 18, § 1º, do Código de Defesa do Consumidor.${s.citacaoA ? "" : " No mesmo sentido, o Precedente de exemplo A."} Veja-se ainda o Precedente de exemplo B. <small>Simulado · Fonte não confirmada</small></p>` : `<p>Precedente de exemplo B. <small>Simulado · Fonte não confirmada</small></p>`}
+        grid(2, box("RÉPLICA", `<p>A autora comprou o refrigerador em 10 de novembro de 2025 ${page(23)}. O aparelho ${mudanca(0, s)} ${refs([38, 41])}.</p><p>A ré alega mau uso ${page(124)}. ${mudanca(1, s)}</p>${s.escolhidos[0] ? `<p>Passados os 30 dias sem solução, cabe à consumidora escolher a devolução do valor pago, nos termos do art. 18, § 1º, do Código de Defesa do Consumidor.${s.citacaoA ? "" : " No mesmo sentido, o Precedente de exemplo A."}${s.citacaoBRemovida ? "" : " Veja-se ainda o Precedente de exemplo B. <small>Simulado · Fonte não confirmada</small>"}</p>` : s.citacaoBRemovida ? "" : `<p>Precedente de exemplo B. <small>Simulado · Fonte não confirmada</small></p>`}
           <p>${mudanca(2, s)}</p>${s.escolhidos.some(Boolean) ? `<ol aria-label="Pedidos selecionados">${pedidos.filter((_,i)=>s.escolhidos[i]).map(p=>`<li>${esc(p[0])}</li>`).join("")}</ol>` : "<p>Nenhum pedido selecionado.</p>"}`) +
           `<div>${box("Mudanças da IA", mudancas.map((_,i) => item("Mudança " + (i+1), s.mudancas[i] === "aceitar" ? "Aceita" : s.mudancas[i] === "recusar" ? "Recusada" : "Esperando você",
             s.mudancas[i] ? "" : button("caso-aceitar:" + i, "Aceitar") + button("caso-recusar:" + i, "Recusar"))).join(""))}
           ${box("Citações", item("CDC, art. 18, § 1º", "Texto igual ao da fonte · Confirmada") +
             item("Precedente de exemplo A", s.citacaoA ? "Saiu da peça" : "O número não existe no tribunal", s.citacaoA ? "" : button("caso-remover-citacao", "Remover")) +
-            item("Precedente de exemplo B", s.motivoB ? "Liberada com motivo registrado. Fonte não confirmada. Motivo: " + s.motivoB : "A fonte não confirmou o trecho · Simulação") +
-            (s.motivoB ? "" : `<label for="case-cit">Motivo da liberação pelo advogado</label><textarea id="case-cit" data-case-field="caso-fonte-b" rows="2"></textarea>` +
-              button("caso-fonte-b", "Liberar como não confirmada")))}
+            item("Precedente de exemplo B", s.citacaoBRemovida ? "Retirada da peça" : "A fonte não confirmou o trecho · Simulação") +
+            (s.citacaoBRemovida ? "" : button("caso-remover-citacao-b", "Retirar referência não confirmada")))}
           ${s.aprovado ? "" : pronto(s) && s.escolhidos.some(Boolean) ? `<div data-case-value="confirmado">${button("caso-confirmar-aprovacao", "Confirmar aprovação humana")}</div>` : bloqueado("Aprovar a peça")}</div>`),
       "caso/visual": () => titulo("Documento visual", "Resumo para a cliente e para o juiz, com a página de cada fato.") +
         box("Linha do tempo", `<ol>${s.visual.map((n,i) => `<li><strong>${esc(({23:"10/11/2025 · Compra do refrigerador",38:"02/12/2025 · Primeiro conserto, sem solução",41:"14/01/2026 · Segundo conserto, troca recomendada",391:"12/02/2027 · Audiência sem acordo"})[n])}</strong> ${page(n)} ${i ? button("caso-visual-mover:" + i, "Mover para cima") : ""}</li>`).join("")}</ol>`) +

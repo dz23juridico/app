@@ -26,7 +26,7 @@ test("B-01 preserva a citação B na peça após liberação motivada", () => {
   const replica = html.split("RÉPLICA")[1].split("</section>")[0];
   assert.match(replica, /Precedente de exemplo B/);
   assert.match(replica, /Fonte não confirmada/);
-  assert.match(html, /Liberada com motivo registrado/);
+  assert.match(html, /Retirar referência não confirmada/);
 });
 test("memória, fase e auxiliares respondem em memória", () => {
   const state = {};
@@ -56,6 +56,10 @@ test("aprovação exige decisões humanas e justificativa para liberar a citaç�
   assert.equal(state.caseViews.aprovado, false);
   act("caso-fonte-b", "Referência simulada mantida apenas para revisão posterior da fonte.");
   assert.match(views("caso/peca", state, helpers), /Fonte não confirmada/);
+  assert.doesNotMatch(views("caso/peca", state, helpers), /data-case-value="confirmado"/);
+  act("caso-confirmar-aprovacao", "confirmado");
+  assert.equal(state.caseViews.aprovado, false);
+  act("caso-remover-citacao-b");
   assert.match(views("caso/peca", state, helpers), /data-case-value="confirmado"/);
   act("caso-confirmar-aprovacao");
   assert.equal(state.caseViews.aprovado, false);
@@ -90,7 +94,7 @@ test("exportações ficam bloqueadas antes de aprovar e avisam que são simulada
   }
   for (const i of [0,1,2]) views.reduce(state, "caso-aceitar:"+i);
   views.reduce(state, "caso-remover-citacao");
-  views.reduce(state, "caso-fonte-b", "Referência simulada para conferência posterior pelo advogado.");
+  views.reduce(state, "caso-remover-citacao-b");
   views.reduce(state, "caso-confirmar-aprovacao", "confirmado");
   views.reduce(state, "caso-pdf");
   assert.match(state.caseViews.aviso, /simulada/);
@@ -120,7 +124,7 @@ test("AP19B-R01: a réplica reflete apenas os pedidos selecionados", () => {
   assert.match(replica, /Fonte não confirmada/);
   for (let i=0;i<3;i++) act("caso-aceitar:"+i);
   act("caso-remover-citacao");
-  views.reduce(state,"caso-fonte-b","Referência simulada mantida para revisão humana posterior.");
+  views.reduce(state,"caso-remover-citacao-b");
   views.reduce(state,"caso-confirmar-aprovacao","confirmado");
   assert.equal(state.caseViews.aprovado,true);
   act("caso-pedido:0");
@@ -137,7 +141,7 @@ test("AP19B-R01: sem pedidos a peça não pode ser aprovada", () => {
   for(let i=0;i<3;i++) views.reduce(state,"caso-pedido:"+i);
   for(let i=0;i<3;i++) views.reduce(state,"caso-aceitar:"+i);
   views.reduce(state,"caso-remover-citacao");
-  views.reduce(state,"caso-fonte-b","Referência simulada mantida para revisão humana posterior.");
+  views.reduce(state,"caso-remover-citacao-b");
   views.reduce(state,"caso-confirmar-aprovacao","confirmado");
   assert.equal(state.caseViews.aprovado,false);
   assert.match(views("caso/peca",state,helpers),/Nenhum pedido selecionado/);

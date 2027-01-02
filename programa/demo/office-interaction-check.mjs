@@ -26,9 +26,7 @@ try {
   for(let i=0;i<5;i++) await p.locator('[data-dz-office-action="escritorio/encerramento|item'+i+'"]').click();
   assert.match(await p.locator("main").innerText(),/Tudo pronto/);
   const officeAction=k=>p.locator('[data-dz-office-action="'+k+'"]');
-  await p.locator(".settings").click();
-  await p.locator("summary").filter({hasText:"Configurações"}).click();
-  await route("config/escritorios").click();
+  await navigateForTest(p,"config/escritorios");
   await officeAction("config/escritorios|checar:conflito").click();
   assert.match(await p.locator("main").innerText(),/Conflito encontrado. Acesso bloqueado/);
   assert.equal(await officeAction("config/escritorios|autorizar:conflito").count(),0);

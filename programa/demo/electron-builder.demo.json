@@ -20,6 +20,7 @@
     "setup-fidelity.js",
     "sofia-fidelity.js",
     "about-update-fidelity.js",
+    "program-tree-fidelity.js",
     "global-search-fidelity.js",
     "server-setup-fidelity.js",
     "other-case-fidelity.js",

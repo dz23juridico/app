@@ -23,8 +23,7 @@ try {
   await p.keyboard.press("Escape");
   for(let i=0;i<3;i++) await action("caso-aceitar:"+i).click();
   await action("caso-remover-citacao").click();
-  await p.locator("#case-cit").fill("Fonte ainda precisa ser conferida pelo advogado responsável");
-  await action("caso-fonte-b").click();
+  await action("caso-remover-citacao-b").click();
   await action("caso-confirmar-aprovacao").click();
   await p.getByRole("dialog").getByRole("button",{name:"Cancelar"}).click();
   assert.equal(await action("caso-confirmar-aprovacao").count(),1);
