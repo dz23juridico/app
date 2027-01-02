@@ -91,24 +91,45 @@ test("C-01 sessions are isolated by case and rite", () => {
   for(let i=0;i<3;i++) check(first,i);
   click(first,"iniciar");
   state.route="caso/tribunal";
-  assert.match(view("caso/tribunal"),/Antes de começar/);
-  const helena=root("caso/tribunal");
+  state.tribunalCaseContext=true;
+  assert.match(view("sessao/tv01"),/Antes de começar/);
+  assert.match(view("caso/tribunal"),/Todas as sessões/);
+  const helena=root("sessao/tv01");
   for(let i=0;i<3;i++) check(helena,i);
   click(helena,"iniciar");
   state.route="tribunal";
+  state.tribunalCaseContext=false;
   assert.match(view("sessao/tv01"),/Fase atual/);
   state.route="caso/tribunal";
+  state.tribunalCaseContext=true;
   state.caseId="carlos";
-  assert.match(view("caso/tribunal"),/Antes de começar/);
+  assert.match(view("sessao/tv01"),/Antes de começar/);
   state.route="sessao/tv01";
+  state.tribunalCaseContext=false;
   assert.match(view("sessao/tv01"),/Fase atual/);
   const second=root("sessao/tv01");
   click(second,"iniciar");
   assert.match(second.innerHTML,/Confira os três itens/);
   state.caseId="helena";
   state.route="caso/tribunal";
-  assert.match(view("caso/tribunal"),/Fase atual/);
+  state.tribunalCaseContext=true;
+  assert.match(view("sessao/tv01"),/Fase atual/);
   assert.match(view("sessao/tv02"),/Antes de começar/);
+});
+
+test("Tribunal navigation exposes all rites and their current status", () => {
+  const {view,root,click,check,data}=setup();
+  for (const route of ["tribunal","caso/tribunal"]) {
+    const html=view(route);
+    for (const r of data.ritos) assert.ok(html.includes('href="sessao/'+r.id+'"'));
+    for (const route of ["jurados","sessao/tv05","sessao/tv16","sessao/tv01"]) assert.ok(html.includes('href="'+route+'"'));
+  }
+  const el=root("sessao/tv02");
+  for(let i=0;i<3;i++) check(el,i);
+  click(el,"iniciar");
+  assert.match(view("tribunal"),/Em andamento/);
+  click(el,"pausar");
+  assert.match(view("tribunal"),/Pausada/);
 });
 
 test("C-02 minutes retain annotated identifiers and references", () => {

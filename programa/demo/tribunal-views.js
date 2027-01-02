@@ -121,7 +121,7 @@
           (s.etapa === 0 ? '<p>Laudo juntado 12 dias antes. Foto juntada 1 dia antes.</p>' + acoes(botão("juri-documentos","Conferir antecedência")) : "") +
           (s.etapa === 5 ? '<p>Confira materialidade, autoria ou participação, absolvição e quesitos condicionais conforme a pronúncia.</p>' + acoes(botão("juri-quesitos","Conferir ordem dos quesitos")) : "") +
           (s.etapa === 2 || s.etapa === 3 ? jur() : "")) : "";
-      return cab(r.n,"Sessão simulada · "+status+(h.caseTitle?" · "+h.caseTitle:""),go("tribunal","Trocar o rito")) +
+      return cab(r.n,"Sessão simulada · "+status+(state.tribunalCaseContext && h.caseTitle?" · "+h.caseTitle:""),go(state.tribunalCaseContext?"caso/tribunal":"tribunal","Trocar o rito")) +
         aviso("Simulação para preparar o advogado. Sem decisão, voto ou previsão de resultado.") +
         caixa("Fases",fases) + sala + controlesJuri +
         (s.aviso ? '<p role="status">'+esc(s.aviso)+'</p>' : "") +
@@ -135,12 +135,12 @@
           ["Método","Não informado","6",botão("achado","Anotar impugnação","btn-secondary","Método · fls. 6")]
         ])) : "");
     };
-    if (route==="tribunal") return cab("DZ23 Tribunal Virtual","Escolha a sessão. Os papéis simulados ajudam a preparar o caso.") +
+    const estadoSessao = s => s.concluida ? "Concluída" : s.revisao ? "Em revisão" : s.pausa ? "Pausada" : s.etapa >= 0 ? "Em andamento" : "Preparada";
+    if (route==="tribunal" || route==="caso/tribunal") return cab("DZ23 Tribunal Virtual", "Escolha a sessão. Os papéis simulados ajudam a preparar o caso." + (route === "caso/tribunal" && h.caseTitle ? " · " + h.caseTitle : "")) +
       aviso("Os papéis simulados não votam, não decidem e não preveem o resultado.") +
       caixa("Acessos rápidos",acoes(go("sessao/tv05","Tribunal do Júri completo"),go("jurados","Jurados simulados"),
         go("sessao/tv16","Interrogatório e inquirição"),go("sessao/tv01","Corte simulada completa"))) +
-      caixa("Todas as sessões",table(["Sessão","Fases","Situação"],ritos.map(r=>[linkRito(r.id),r.fases.length+" fases",sessao(r.id).concluida?"Concluída":"Preparada"])));
-    if (route==="caso/tribunal") return detalhe(ritos[0]);
+      caixa("Todas as sessões",table(["Sessão","Fases","Situação"],ritos.map(r=>[linkRito(r.id),r.fases.length+" fases",estadoSessao(sessao(r.id))])));
     if (route==="jurados") return cab("Jurados simulados","Servem para falar mais claro no plenário.") + jur() + acoes(go("sessao/tv05","Abrir o Tribunal do Júri"));
     if (route==="areas") return cab("Áreas do Direito","50 áreas. Abra uma para ver peças, prazos, provas e cuidados.") +
       aviso("Conteúdo de demonstração. Nenhuma área está liberada para uso com cliente.") +
