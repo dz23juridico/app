@@ -5,6 +5,13 @@
  */
 (function (root) {
   "use strict";
+  // A folha é exclusiva destas telas e respeita a política de estilos locais.
+  if (typeof document !== "undefined" && document.currentScript?.src) {
+    const sheet = document.createElement("link");
+    sheet.rel = "stylesheet";
+    sheet.href = new URL("case-list-fidelity.css", document.currentScript.src).href;
+    document.head.appendChild(sheet);
+  }
   const examples = [
     ["helena","Helena Duarte contra Loja Norte Eletro","Consumidor","Escolher os pedidos","2 dias","412 de 412","Meus",""],
     ["carlos","Carlos Mota contra Banco Exemplo","Bancário","Um arquivo não abriu","9 dias","1.204 de 1.236","Meus","error"],
@@ -81,17 +88,15 @@
     const {title,box,table,go,act,esc} = h;
     if (route === "casos") {
       const rows = rowsFor(state).filter(row => matches(row,state.filter));
-      return title("Casos","Nomes e números inventados.",go("novo","Novo caso","btn-primary"))+
-        '<div class="item"><div><strong>Hoje pedem você:</strong> duas peças para aprovar, um arquivo que não abriu e um prazo em dois dias.</div>'+
-        go("avisos","Ver o que fazer","btn-secondary")+'</div>'+
+      return title("Casos","Nomes e números inventados.",'<button type="button" class="btn-primary" data-route="novo">＋ Novo caso</button>')+
         '<div class="suggestions filters" aria-label="Filtrar casos">'+
-        ["Todos","Meus","Com prazo","Lendo os autos","Encerrados"].map(f =>
+        ["Todos","Meus","Com prazo","Lendo os autos", ...(rowsFor(state).some(r=>r[6]==="Encerrados") || state.filter==="Encerrados" ? ["Encerrados"] : [])].map(f =>
           '<button type="button" class="suggestion" data-filter="'+escape(f)+'" aria-pressed="'+
           ((state.filter || "Todos")===f)+'">'+escape(f)+'</button>').join("")+'</div>'+
-        (rows.length ? table(["Caso","Área","Próximo passo","Prazo","Páginas lidas","Responsável"],rows.map(r => [
+        (rows.length ? table(["Caso","Área","Próximo passo","Prazo","Páginas lidas"],rows.map(r => [
           '<button type="button" class="case-link" data-case="'+escape(r[0])+'">'+esc(r[1])+'</button>',
-          esc(r[2]),'<span class="status-badge '+escape(r[7] || "neutral")+'">'+esc(r[3])+'</span>',
-          esc(r[4]),esc(r[5]),esc(state.createdCases?.find(c=>c.id===r[0])?.responsavel || owners[r[0]] || "Marina Reis")
+          esc(r[2]),'<span class="status-badge '+escape(r[0] === "helena" ? "warning" : r[7] || "neutral")+'">'+esc(r[3])+'</span>',
+          esc(r[4]),esc(r[5])
         ])) : '<p role="status">Nenhum caso neste filtro.</p>');
     }
     if (route === "novo") {
@@ -102,12 +107,14 @@
         field("Cliente",'<input name="cliente" value="'+escape(d.cliente)+'">')+
         field("Parte contrária",'<input name="parte" value="'+escape(d.parte)+'">')+
         field("Área",'<select name="area">'+areas.map(a=>'<option'+(a===d.area?' selected':'')+'>'+escape(a)+'</option>').join("")+'</select>')+
-        field("Onde tramita",'<input name="tramitacao" value="'+escape(d.tramitacao ?? "Juizado especial cível")+'">')+
         field("O que aconteceu",'<textarea name="relato" rows="3">'+escape(d.relato)+'</textarea>')+
         '</section>'+box("Autos",
-          '<label class="field"><span>Escolher arquivos locais</span><input type="file" multiple data-case-file-input></label>'+
-          '<button type="button" class="btn-secondary" data-case-drive-open>Trazer do Google Drive</button>'+
+          '<div class="form case-upload-actions">'+
+          '<input type="file" multiple hidden data-case-file-input aria-label="Escolher arquivos locais">'+
+          '<button type="button" class="btn-secondary" data-case-file-choose>Escolher arquivos</button>'+
+          '<button type="button" class="btn-secondary" data-case-drive-open>Trazer do Google Drive</button></div>'+
           '<div data-case-drive-picker>'+drivePicker(d.driveOpen)+'</div>'+
+          '<details class="case-venue"><summary>Onde tramita</summary>'+field("Onde tramita",'<input name="tramitacao" value="'+escape(d.tramitacao ?? "Juizado especial cível")+'">')+'</details>'+
           '<p>Somente demonstração local. Os nomes são exibidos para seleção. Nenhum conteúdo é lido ou enviado. Pausa e retomada são simuladas.</p>'+
           '<div data-case-file-list>'+fileList(d.localFiles || [])+'</div>')+
         '</div><div class="actions">'+act("create-case","Criar o caso","btn-primary")+'</div>';
@@ -164,6 +171,10 @@
     // sem mudar esse contrato, depois que a ação de criação terminar.
     const onClick = event => {
       if (state.route === "novo") {
+        if (event.target.closest?.('[data-case-file-choose]')) {
+          container.querySelector?.('[data-case-file-input]')?.click();
+          return;
+        }
         const open = event.target.closest?.('[data-case-drive-open]');
         const close = event.target.closest?.('[data-case-drive-close]');
         const pick = event.target.closest?.('[data-case-drive-pick]');

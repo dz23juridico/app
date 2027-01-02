@@ -45,7 +45,7 @@ test("novo caso preserva rascunho e ações do renderer",()=>{
   const html=view("novo",s,h);
   assert.match(html,/Ana &quot;A&quot; &lt;B&gt;/);
   for(const name of ["cliente","parte","area","relato"]) assert.ok(html.includes('name="'+name+'"'));
-  assert.match(html,/type="file" multiple data-case-file-input/);
+  assert.match(html,/type="file" multiple hidden data-case-file-input/);
   assert.match(html,/Nenhum arquivo selecionado/);
   assert.match(html,/Nenhum conteúdo é lido ou enviado/);
   assert.match(html,/data-action="create-case"/);
@@ -115,20 +115,16 @@ test("Onde tramita é editável, preservado no rascunho e associado ao caso cria
   unbind(); assert.equal(events.size,0);
 });
 
-test("lista mostra responsável, navega para avisos e filtra encerrados",()=>{
+test("lista segue as colunas da prévia e mantém acesso a encerrados",()=>{
   const s=state();
   s.createdCases.push({id:"fechado",responsavel:"Rafael Lima",
     row:["Caso encerrado","Civil","Arquivado","Sem prazo","10 de 10","Encerrados"]});
   const all=view("casos",s,h);
-  assert.match(all,/Responsável/);
-  assert.match(all,/Marina Reis/);
-  assert.match(all,/data-route="avisos"/);
-  assert.match(all,/Ver o que fazer/);
+  assert.doesNotMatch(all,/Responsável|Ver o que fazer/);
   assert.match(all,/data-filter="Encerrados"/);
   s.filter="Encerrados";
   const closed=view("casos",s,h);
   assert.match(closed,/data-case="fechado"/);
-  assert.match(closed,/Rafael Lima/);
   assert.doesNotMatch(closed,/data-case="helena"/);
   s.filter="Meus";
   assert.doesNotMatch(view("casos",s,h),/data-case="fechado"/);
@@ -183,4 +179,15 @@ test("contrato do renderer preserva os metadados fornecidos",async()=>{
   s.createdCases.push({id:"novo-1",row:[],files,tramitacao:"Juízo"});
   await Promise.resolve();
   assert.equal(s.createdCases[0].files,files);
+});
+
+test("seletor de arquivos abre pelo botão acessível",()=>{
+  const s=state(); s.route="novo";
+  const events=new Map(); let clicked=0;
+  const el={addEventListener:(k,v)=>events.set(k,v),removeEventListener:()=>{},
+    querySelector:q=>q==="[data-case-file-input]" ? {click:()=>clicked++} : null};
+  view.bind(el,s);
+  events.get("click")({target:{closest:q=>q==="[data-case-file-choose]" ? true : null}});
+  assert.equal(clicked,1);
+  assert.match(view("novo",s,h),/data-case-file-choose/);
 });

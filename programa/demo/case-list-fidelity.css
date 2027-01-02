@@ -1,0 +1,21 @@
+/* AP-19. Ajustes visuais locais para a lista e o formulário de casos. */
+.case-upload-actions {
+  justify-items: start;
+  gap: 10px;
+}
+.case-venue {
+  margin-top: 12px;
+  color: var(--suave);
+  font-size: 14px;
+}
+.case-venue summary {
+  cursor: pointer;
+}
+.case-venue .field {
+  margin-top: 8px;
+}
+.case-form .field > span {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--tinta);
+}
