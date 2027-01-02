@@ -159,6 +159,8 @@ try {
   });
   await check("Primeiro uso e endereço preservados ao reconstruir", async () => {
     await navigateForTest(page,"comeco");
+    const back = page.locator('[data-dz-setup-action="voltar"]');
+    for (let i=0; i<6 && await back.count(); i++) await back.click();
     const office = page.getByRole("radio", { name: /Servidor do escritório/i });
     await office.check();
     await toggleThemeForTest(page,"comeco");

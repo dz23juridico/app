@@ -1,5 +1,13 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
+## Revisão integrada AP-19 — 02/01/2027
+
+Corrigidos os achados de separação de histórico da Sofia por caso, resposta fixa fora de contexto, limpeza de rascunho, foco do diálogo, arquivos simulados no inventário e filtro de prazo. O Electron percorreu Carlos → Mercado → Carlos e verificou a criação de caso com arquivo simulado. O atalho de busca não abre sobre o diálogo da Sofia. O revisor independente confirmou os contratos locais e apontou o conflito de atalhos corrigido nesta rodada.
+
+Resultado local — 164 testes unitários aprovados. Percursos de interação, axe automatizado nos estados examinados e limites da comparação visual registrados nas verificações da fatia. A homologação integral continua aberta. A comparação visual com tolerância de 2% e a navegação completa ainda exigem correções e CI no SHA entregue.
+
+Em execução paralela — busca global, configuração do servidor e telas Sobre/Atualização, cada uma em worktree própria. O indicador oficial continua indisponível até a AP-10. A estimativa anterior de 30–90 dias corridos para o programa tem baixa confiança e será recalculada com dez fatias integradas e tempo medido.
+
 ## Lote AP-19k a AP-19m — 02/01/2027
 
 Integração provisória das telas de análise, primeiro uso e Sofia na demonstração Windows. Correções da revisão AP19-REV-02/04 incorporadas. A revisão independente encontrou QA-01 a QA-08 em primeiro uso e análise. QA-05/06/08 receberam correções locais, ainda sujeitas a nova revisão. QA-01 a QA-04/07 seguem em correção. AP19-REV-03/05 seguem em execução.

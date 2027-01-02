@@ -106,7 +106,7 @@
   }
   function bind(element, state, options = {}) {
     bindings.get(element)?.();
-    const findDialog = () => element.querySelector?.('[role="dialog"][aria-modal="true"]');
+    const findDialog = () => element.querySelector?.('[data-sofia-view] [role="dialog"][aria-modal="true"]');
     const focusable = dialog => Array.from(dialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), [tabindex="0"]'));
     const dialogState = dialogs.get(element) || { opener: null };
     dialogs.set(element, dialogState);
@@ -126,6 +126,11 @@
     const keydown = event => {
       const dialog = findDialog();
       if (!dialog) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();

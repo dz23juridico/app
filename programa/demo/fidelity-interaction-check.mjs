@@ -53,7 +53,10 @@ try {
   await go("inicio");
   await p.locator('[data-sofia-action="documentos"]').click();
   assert.ok(await p.locator('[role="dialog"]').count());
-  await p.locator('[data-sofia-action="fechar"]').click();
+  await p.keyboard.press("Control+k");
+  assert.equal(await p.locator(".modal-backdrop").count(),0);
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator('[data-sofia-view] [role="dialog"]').count(),0);
   await p.locator('[data-sofia-form] textarea').fill("Pergunta de exemplo");
   await p.locator('[data-sofia-form] button[type="submit"]').click();
   assert.match(await p.locator("main").innerText(),/Pergunta de exemplo/);
@@ -70,6 +73,24 @@ try {
   assert.match(await p.locator("main").innerText(),/prova-nova.pdf/);
   await go("caso/capa");
   assert.match(await p.locator("main").innerText(),/Capa do processo/);
+  await go("casos");
+  await p.locator('[data-case="carlos"]').click();
+  await p.locator('main [data-route="caso/sofia"]').click();
+  await p.locator('[data-sofia-form] textarea').fill("Pergunta exclusiva Carlos");
+  await p.locator('[data-sofia-form] button[type="submit"]').click();
+  assert.equal(await p.locator('[data-sofia-form] textarea').inputValue(),"");
+  await go("casos");
+  await p.locator('[data-case="mercado"]').click();
+  await p.locator('main [data-route="caso/sofia"]').click();
+  assert.doesNotMatch(await p.locator("main").innerText(),/Pergunta exclusiva Carlos/);
+  await go("casos");
+  await p.locator('[data-case="carlos"]').click();
+  await p.locator('main [data-route="caso/sofia"]').click();
+  assert.match(await p.locator("main").innerText(),/Pergunta exclusiva Carlos/);
+  await p.locator('[data-sofia-form] textarea').fill("Explique a pericia trabalhista");
+  await p.locator('[data-sofia-form] button[type="submit"]').click();
+  assert.equal(await p.locator('[data-sofia-form] textarea').inputValue(),"");
+  assert.doesNotMatch(await p.locator("main").innerText(),/fls. 124/);
   assert.deepEqual(errors,[]);
   console.log("AP19g/h Electron PASS: respostas invalidadas, timbre, ajuda e cópia em memória.");
 } finally {await app.close();}
