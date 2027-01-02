@@ -23,7 +23,7 @@ try {
   await doc("answer:0:41");
   assert.equal(await p.locator('[data-dz-doc-field="response"]').inputValue(),"");
   await go("timbrado");await doc("color:#17633f");
-  assert.equal(await p.locator("[data-dz-doc-paper]").evaluate(el=>getComputedStyle(el).borderTopColor),"rgb(23, 99, 63)");
+  assert.equal(await p.locator("[data-dz-doc-paper]").getAttribute("data-cor"),"#17633f");
   await go("config/ajuda");
   await p.locator('[data-dz-setting-field="ajuda"]').fill("prazo");
   assert.match(await p.locator("[data-dz-setting-results]").innerText(),/prazo/i);

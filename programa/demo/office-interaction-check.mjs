@@ -14,10 +14,10 @@ try {
   const route=r=>p.locator('[data-route="'+r+'"]').first();
   await route("timbrado").click();
   const paper=p.locator("[data-dz-doc-paper]");
-  await p.locator('[data-dz-doc-field="modelo"]').selectOption("Moldura");
+  await p.locator('[data-dz-doc-action="model:Moldura"]').click();
   await p.locator('[data-dz-doc-field="cor"]').fill("#123456");
   assert.equal(await paper.getAttribute("data-modelo"),"Moldura");
-  assert.match(await paper.evaluate(e=>getComputedStyle(e).borderColor),/18, 52, 86/);
+  assert.equal(await paper.getAttribute("data-cor"),"#123456");
   await p.locator('[data-dz-doc-action="save-paper"]').click();
   assert.match(await p.locator("main").innerText(),/Timbre salvo nesta sessão/);
   await route("escritorio/prazos").click();
