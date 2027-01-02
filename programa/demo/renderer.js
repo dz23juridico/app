@@ -213,6 +213,10 @@
     const edition=window.DZEditionViews(r,state,{title,box,table,go,act,page,esc});
     if(edition!==null) return edition;
     const helpers={title,box,table,go,act,page,esc};
+    const search=window.DZGlobalSearchFidelity(r,state,helpers);
+    if(search!==null) return search;
+    const server=window.DZServerSetupFidelity(r,state,helpers);
+    if(server!==null) return server;
     const sofia=window.DZSofiaFidelity(r,state,helpers);
     if(sofia!==null) return sofia;
     const setup=window.DZSetupFidelity(r,state,helpers);
@@ -275,7 +279,7 @@
       [...names].map(([r,t])=>go(r,t,"search-result")).join("")+'</div></div></div>';
   }
   let renderedRoute=null;
-  let setupUnbind;
+  let setupUnbind, serverUnbind;
   function render() {
     const scrollSelectors=[".nav",".config-nav",".content"];
     const scrolls=scrollSelectors.map(selector=>{
@@ -296,6 +300,9 @@
       if(el && (selector!==".content" || sameRoute)) el.scrollTo(scrolls[index][0],scrolls[index][1]);
     });
     const helpers={title,box,table,go,act,page,esc};
+    window.DZGlobalSearchFidelity.bind(app,state,{refresh:render,navigate:route});
+    serverUnbind?.();
+    serverUnbind=window.DZServerSetupFidelity.bind(app,state,{refresh:render,navigate:route});
     window.DZSofiaFidelity.bind(app,state,{refresh:render,navigate:route});
     window.DZCaseAnalysisFidelity.bind(app,state,helpers);
     setupUnbind?.();

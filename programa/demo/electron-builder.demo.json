@@ -19,6 +19,8 @@
     "case-analysis-fidelity.js",
     "setup-fidelity.js",
     "sofia-fidelity.js",
+    "global-search-fidelity.js",
+    "server-setup-fidelity.js",
     "other-case-fidelity.js",
     "renderer.js",
     "demo-pages.js",
