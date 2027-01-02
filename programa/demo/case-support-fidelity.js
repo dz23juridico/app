@@ -23,10 +23,10 @@
     if (!routes.has(route)) return null;
     const s = model(state), e = h.esc;
     const item = (name, detail, extra = "") => `<div class="case-item"><strong>${e(name)}</strong><div>${e(detail)}</div>${extra}</div>`;
-    const button = (key, label) => `<button type="button" class="btn-secondary" data-support-action="${key}">${e(label)}</button>`;
+    const button = (key, label, accessible = "") => `<button type="button" class="btn-secondary" data-support-action="${key}"${accessible ? ` aria-label="${e(accessible)}"` : ""}>${e(label)}</button>`;
     const badge = (text, good = false) => `<span class="status-badge ${good ? "success" : "info"}">${e(text)}</span>`;
     const grid = content => `<div class="case-grid-two">${content}</div>`;
-    const confirm = (key, label) => `<details class="support-confirm"><summary>${e(label)}</summary><p>Esta ação altera apenas os dados fictícios desta prévia.</p>${button(key, "Confirmar " + label.toLowerCase())}</details>`;
+    const confirm = (key, label, subject = "") => `<details class="support-confirm"><summary${subject ? ` aria-label="${e(label + ": " + subject)}"` : ""}>${e(label)}</summary><p>Esta ação altera apenas os dados fictícios desta prévia.</p>${button(key, "Confirmar " + label.toLowerCase(), "Confirmar " + label.toLowerCase() + (subject ? ": " + subject : ""))}</details>`;
     let body;
     if (route === "caso/capa") {
       body = h.title("Capa do processo", "") + grid(
@@ -45,11 +45,11 @@
         ["03/02, 14:00", "Fotos dos alimentos", "Recebidas sem a data original", "Marina Reis", badge("Sem origem completa")],
         ["03/02, 14:20", "Conversa com a loja", "Exportada do aplicativo", "Helena Duarte", badge("Sim", true)]]);
     } else if (route === "caso/memoria") {
-      body = h.title("Memória do caso", "O que a Sofia lembra. Você vê tudo e apaga quando quiser.") + h.box("Memórias guardadas", s.memoria.length ? s.memoria.map((m, i) => item(m, "Guardado por Marina Reis", confirm("memoria:" + i, "Apagar"))).join("") : "<p>Nenhuma memória guardada.</p>");
+      body = h.title("Memória do caso", "O que a Sofia lembra. Você vê tudo e apaga quando quiser.") + h.box("Memórias guardadas", s.memoria.length ? s.memoria.map((m, i) => item(m, "Guardado por Marina Reis", confirm("memoria:" + i, "Apagar", m))).join("") : "<p>Nenhuma memória guardada.</p>");
     } else {
       body = h.title("Auxiliares da Sofia", "Vários trabalhos ao mesmo tempo. Você pode parar qualquer um.") + h.box("Trabalhos", jobs.map(([name, desc, percent], i) => {
         const stopped = s.auxiliaresParados.includes(i);
-        return item(name, stopped ? "Parado por você" : desc, stopped ? badge("Parado") : `<progress max="100" value="${percent}" aria-label="${e(name)}"></progress> ${percent}% ` + (percent === 100 ? badge("Pronto", true) : button("parar:" + i, "Parar")));
+        return item(name, stopped ? "Parado por você" : desc, stopped ? badge("Parado") : `<progress max="100" value="${percent}" aria-label="${e(name)}"></progress> ${percent}% ` + (percent === 100 ? badge("Pronto", true) : button("parar:" + i, "Parar", "Parar: " + name)));
       }).join("") + "<p>Gasto somado: R$ 1,12 de R$ 5,00 (simulado).</p>");
     }
     return `<section data-support-view="${route}">${body}</section>`;

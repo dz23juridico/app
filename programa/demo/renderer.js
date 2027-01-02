@@ -203,6 +203,8 @@
   function page(n) { return '<button class="source" data-page="'+n+'">fls. '+n+'</button>'; }
   function other() {
     const r=state.route;
+    const other=window.DZOtherCaseFidelity(r,state,{title,box,table,go,act,page,esc});
+    if(other!==null) return other;
     const list=window.DZCaseListFidelity(r,state,{title,box,table,go,act,page,esc});
     if(list!==null) return list;
     if(r.startsWith("outro/")) return otherCase(r);
@@ -299,7 +301,7 @@
     window.DZSofiaFidelity.bind(app,state,{refresh:render,navigate:route});
     window.DZCaseAnalysisFidelity.bind(app,state,helpers);
     setupUnbind?.();
-    setupUnbind=window.DZSetupFidelity.bind(app,state,{refresh:render});
+    setupUnbind=window.DZSetupFidelity.bind(app,state,{refresh:render,navigate:route});
     window.DZCaseSupportFidelity.bind(app,state,helpers);
     window.DZSettingsFidelity.bind(app,state,helpers);
     window.DZDocumentFidelity.bind(app,state,helpers);

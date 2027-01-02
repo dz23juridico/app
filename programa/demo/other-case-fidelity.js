@@ -31,7 +31,8 @@
     if (!c) return null;
     const {title,box,table,go,esc} = h;
     const nav = '<div class="actions">'+go("caso/inventario","Inventário","btn-secondary")+
-      go("caso/capa","Capa do processo","btn-secondary")+'</div>';
+      go("caso/capa","Capa do processo","btn-secondary")+
+      go("caso/tribunal","Tribunal Virtual","btn-secondary")+'</div>';
     if (route === "caso/inventario") {
       const rows = c.docs.map(([name,status])=>[esc(name),esc(status)]);
       return title("Inventário",String(c.name))+

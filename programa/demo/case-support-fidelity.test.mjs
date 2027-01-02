@@ -50,6 +50,23 @@ test("auxiliares param individualmente sem alterar trabalho concluído", () => {
   assert.doesNotMatch(html, /data-support-action="parar:0"/);
 });
 
+test("ações de memória mantêm o texto visível e identificam a memória pelo nome acessível", () => {
+  const state = {caseViews: {fase: "Réplica", memoria: ['A & "B"', "Outra"], auxiliaresParados: []}};
+  const html = view("caso/memoria", state, h);
+  assert.match(html, /<summary aria-label="Apagar: A &amp; &quot;B&quot;">Apagar<\/summary>/);
+  assert.match(html, /aria-label="Confirmar apagar: A &amp; &quot;B&quot;">Confirmar apagar<\/button>/);
+  assert.match(html, /aria-label="Apagar: Outra">Apagar<\/summary>/);
+  assert.match(html, /aria-label="Confirmar apagar: Outra">Confirmar apagar<\/button>/);
+});
+
+test("ações de auxiliares identificam o trabalho e preservam o texto visível", () => {
+  const html = view("caso/auxiliares", {}, h);
+  for (const name of ["Busca de precedentes", "Comparação das peças", "Conferência das datas"]) {
+    assert.ok(html.includes(`aria-label="Parar: ${name}">Parar</button>`));
+  }
+  assert.doesNotMatch(html, /aria-label="Parar: Linha do tempo"/);
+});
+
 test("mídia leva à custódia e preserva aviso de origem incompleta", () => {
   const state = {};
   assert.match(view("caso/midia", state, h), /data-route="caso\/custodia"/);

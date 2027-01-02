@@ -6,7 +6,7 @@ Integração provisória das telas de análise, primeiro uso e Sofia na demonstr
 
 Evidências locais até este lote — 148 testes unitários aprovados, percursos Electron de análise, primeiro uso, documentos e Sofia aprovados, teste do Tribunal Virtual aprovado, axe automatizado sem violações nos estados examinados. A comparação visual integral permanece reprovada e a auditoria de navegação ainda tem controles sem teste. Os resultados locais não equivalem a CI_VERIFIED ou homologação.
 
-Indicador oficial permanece 0/209 MUST verificados (0%). A AP-10 e os portões exigem ratificação e evidência. Estimativa provisória anterior de 30–90 dias corridos para o programa, com baixa confiança. Recalcular após dez fatias integradas com tempo medido. Principal risco é a fidelidade visual e funcional ainda não homologada, além dos pareceres pendentes.
+Indicador oficial indisponível até a AP-10, conforme o GOAL §2. A AP-10 e os portões exigem ratificação e evidência. Estimativa provisória anterior de 30–90 dias corridos para o programa, com baixa confiança. Recalcular após dez fatias integradas com tempo medido. Principal risco é a fidelidade visual e funcional ainda não homologada, além dos pareceres pendentes.
 
 Próximo passo — integrar as correções independentes de primeiro uso, arquivos locais simulados e inventário de outros casos, repetir testes e atualizar a PR #68. A demonstração é isolada, sem conexão a dados reais ou IA.
 

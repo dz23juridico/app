@@ -65,6 +65,10 @@ try {
   await p.locator("[data-case-file-toggle]").click();
   await p.locator("[data-case-file-remove]").click();
   assert.equal(await p.locator("[data-case-file-remove]").count(),0);
+  await p.locator('[data-action="create-case"]').click();
+  assert.match(await p.locator("main").innerText(),/Nenhum documento recebido/);
+  await go("caso/capa");
+  assert.match(await p.locator("main").innerText(),/Capa do processo/);
   assert.deepEqual(errors,[]);
   console.log("AP19g/h Electron PASS: respostas invalidadas, timbre, ajuda e cópia em memória.");
 } finally {await app.close();}
