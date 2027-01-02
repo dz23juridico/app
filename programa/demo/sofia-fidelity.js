@@ -69,7 +69,7 @@
       '<button type="button" class="btn-secondary" data-sofia-action="'+esc(action)+'" data-value="'+esc(value)+'">'+esc(label)+'</button>';
     const compose = placeholder =>
       '<form class="composer" data-sofia-form="'+esc(route)+'"><textarea name="mensagem" aria-label="Mensagem para a Sofia" placeholder="'+esc(placeholder)+'" rows="2">'+esc(m.drafts[draftKey(state, route)] || "")+'</textarea>'+
-      '<div class="composer-tools">'+button("documentos","Documentos")+button("modelo",m.provider)+'<button class="btn-primary" type="submit" aria-label="Enviar">Enviar</button></div>'+
+      '<div class="composer-tools">'+button("documentos","Documentos")+button("modelo",m.provider)+'<button class="btn-primary" type="submit" aria-label="Enviar"><span aria-hidden="true">&#8594;</span></button></div>'+
       m.files.map(f=>'<div>'+esc(f)+' '+button("retirar","Retirar",f)+'</div>').join("")+'</form>';
     const page = n => h.page(n);
     const response = q => q.cited
@@ -86,8 +86,8 @@
           ["novo","Abrir caso novo"],["caso/pedidos","Montar pedidos"],["caso/peca","Escrever a peça"],
           ["caso/peca","Conferir citações"],["caso/debate","Debater uma tese"],["tabela","Comparar documentos"]
         ].map(([r,t])=>h.go(r,t,"suggestion")).join("")+'</div>'+
-        '<div class="attention"><strong>Hoje pedem você:</strong> '+(state.caseViews?.aprovado ? "uma peça" : "duas peças")+
-        ' para aprovar e prazos em 2 dias. '+h.go("aprovacoes","Ver","btn-secondary")+'</div></div>';
+        '<div class="attention"><span><strong>Hoje pedem você:</strong> '+(state.caseViews?.aprovado ? "uma peça" : "duas peças")+
+        ' para aprovar e prazos em 2 dias.</span> '+h.go("aprovacoes","Ver","btn-secondary")+'</div></div>';
     } else {
       const messages = route === "caso/sofia" ? caseMessages(m, state) : m.geral;
       body = h.title("Sofia", route === "caso/sofia" ? (caseId(state) === "helena" ? "Conversa sobre o caso de Helena Duarte" : "Conversa sobre o caso") : "Conversa com a Sofia")+
