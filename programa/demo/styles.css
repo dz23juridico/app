@@ -348,3 +348,12 @@ h3 { font-size:15px; color:var(--tinta); }
 .workspace:has([data-sofia-view="inicio"]) .topbar { border-bottom:2px solid var(--azul); }
 
 .content button[data-route][class=""] { min-height:24px; }
+
+.workspace:has(.sofia-home) .topbar { min-height:52px; }
+[data-sofia-view="inicio"] .composer { padding-bottom:8.5px; }
+[data-sofia-view="inicio"] .composer-tools [data-sofia-action="documentos"]::before {
+  content:"+";
+  font-size:17px;
+  line-height:1;
+  margin-right:4px;
+}
