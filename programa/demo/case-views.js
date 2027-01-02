@@ -127,7 +127,8 @@
     const status = (t, n) => s.decisoes[n]
       ? `<span>${esc(s.decisoes[n])}</span>`
       : "<span>Aguardando conferência</span>";
-    const campo = (id, label, action, val = "") => `<label for="${id}">${esc(label)}</label><textarea id="${id}" data-case-field="${action}" rows="2">${esc(val)}</textarea>${button(action, "Confirmar")}`;
+    const campo = (id, label, action, val = "", rotulo = "Confirmar") => `<div class="field"><label for="${id}">${esc(label)}</label><textarea id="${id}" data-case-field="${action}" rows="2">${esc(val)}</textarea><div class="actions">${button(action, rotulo)}</div></div>`;
+    const quadroItem = (t, tipo, origem = "") => `<div class="case-item"><strong>${esc(t)}</strong><div><span class="badge">${esc(tipo)}</span></div>${origem}</div>`;
     const documento = "Helena Duarte contra Loja Norte Eletro";
     const routes = {
       "caso/documentos": () => titulo(documento, "Consumidor, juizado especial. 412 páginas lidas.", link("caso/sofia", "Perguntar à Sofia")) + grid(2,
@@ -179,19 +180,19 @@
           ["Dano moral", "Criança em casa " + page(12), "Mero aborrecimento", "Procura o que passou do comum", "Falta comprovar"]]) +
         box("O que a cliente quer", "Receber o dinheiro de volta e encerrar o caso logo. Aceita acordo que devolva o valor inteiro."),
       "caso/quadro": () => titulo("Quadro estratégico", "Treze blocos. Cada linha diz se é fato, inferência ou opinião simulada, e de onde veio.") + grid(3, [
-        ["Teses e argumentos", item("Devolução do valor", "Direito · Principal") + item("Dano moral", "Direito · Subsidiária")],
-        ["Contradições", item("Loja contra o próprio técnico", "Fato", refs([41, 124]))],
-        ["Fragilidades dos documentos", item("Fatura difícil de ler", "Fato", page(103)) + item("Fotos sem data", "Fato", page(57))],
-        ["Questões processuais", item("Cabe no juizado se não houver perícia complexa", "Inferência")],
-        ["Nulidades a investigar", item("Intimação em nome de outro advogado", "Fato", page(391)) + link("caso/nulidades", "Abrir radar")],
-        ["Objeções", item("A loja deve pedir perícia", "Opinião simulada")],
-        ["Requisitos não atendidos", item("Prova do prejuízo com alimentos", "Fato", page(57))],
-        ["Provas a favor", item("Dois relatórios do técnico", "Fato", refs([38, 41]))],
-        ["Provas contra", item("Não há registro da instalação", "Atenção")],
-        ["Perguntas para a audiência", item("O que o técnico encontrou na segunda visita?", "Rascunho") + link("caso/tribunal", "Testar")],
-        ["Alternativas de argumentação", item("Só a devolução", "Mais simples") + item("Devolução e dano moral", "Mais prova")],
-        ["Lacunas da pesquisa", item("Decisões da turma recursal local", "Procuramos e não encontramos")],
-        ["Decisões do advogado", item("Pedir perícia simples?", "Muda o rito possível") + campo("case-decisao", "Decisão", "caso-decidir:pericia", s.decisoes.pericia || "")]
+        ["Teses e argumentos", quadroItem("Devolução do valor", "Direito · Principal") + quadroItem("Dano moral", "Direito · Subsidiária")],
+        ["Contradições", quadroItem("Loja contra o próprio técnico", "Fato", refs([41, 124]))],
+        ["Fragilidades dos documentos", quadroItem("Fatura difícil de ler", "Fato", page(103)) + quadroItem("Fotos sem data", "Fato", page(57))],
+        ["Questões processuais", quadroItem("Cabe no juizado se não houver perícia complexa", "Inferência")],
+        ["Nulidades a investigar", quadroItem("Intimação em nome de outro advogado", "Fato a conferir", page(391)) + link("caso/nulidades", "Abrir radar")],
+        ["Objeções", quadroItem("A loja deve pedir perícia", "Opinião simulada")],
+        ["Requisitos não atendidos", quadroItem("Prova do prejuízo com alimentos", "Fato", page(57))],
+        ["Provas a favor", quadroItem("Dois relatórios do técnico", "Fato", refs([38, 41]))],
+        ["Provas contra", quadroItem("Não há registro da instalação", "Atenção")],
+        ["Perguntas para a audiência", quadroItem("O que o técnico encontrou na segunda visita?", "Rascunho") + link("caso/tribunal", "Testar")],
+        ["Alternativas de argumentação", quadroItem("Só a devolução", "Mais simples") + quadroItem("Devolução e dano moral", "Mais prova")],
+        ["Lacunas da pesquisa", quadroItem("Decisões da turma recursal local", "Procuramos e não encontramos")],
+        ["Decisões do advogado", quadroItem("Pedir perícia simples?", "Muda o rito possível") + campo("case-decisao", "Decisão", "caso-decidir:pericia", s.decisoes.pericia || "")]
       ].map(([t,b]) => box(t,b)).join("")),
       "caso/contestado": () => titulo("O que foi e o que não foi contestado", "Comparação entre a petição inicial e a contestação.") + linhas(["Afirmação da autora", "Resposta da loja", "Resultado"], [
         ["Comprou o refrigerador " + page(23), "Não respondeu", "Não contestado"], ["Dois consertos sem solução " + page(38), "Admite as visitas " + page(124), "Admitido em parte"],
@@ -212,20 +213,31 @@
         ["Fatura do cartão", "Leitura duvidosa " + page(103), "Cobrança após cancelar", "Não se aplica", "Falta provar o pagamento"]
       ]) + box("Nova pergunta", campo("case-coluna", "Pergunta para os quatro documentos", "caso-coluna") + s.colunas.map(c => item(c, "Aguardando conferência humana")).join("")),
       "caso/debate": () => titulo("O caso precisa de perícia?", "IAs de empresas diferentes defendem e atacam a tese.") + grid(2,
-        box("Debate simulado", falas.slice(0, s.debate).map(([nome, origem, texto, ns], i) => item(nome + " · " + origem, texto, refs(ns)) + s.falasUsuario.filter(f => f.apos === i + 1).map(f => item("Você", f.texto)).join("")).join("") +
-          campo("case-debate", "Entrar no debate", "caso-falar") + button("caso-proxima-fala", "Próxima fala")) +
-        box("Controle", item("Gasto ilustrativo", "Limite de R$ 5,00", "R$ " + (0.38 * s.debate).toFixed(2).replace(".", ",")) + item("Falas", s.debate + " de 5") + button("caso-pausar", s.pausado ? "Retomar" : "Pausar") + link("caso/tribunal", "Ver a sessão simulada"))),
+        box("Debate simulado", `<div class="case-chat form">${falas.slice(0, s.debate).map(([nome, origem, texto, ns], i) =>
+          `<div class="answer"><div class="answer-name"><strong>${esc(nome)}</strong> <span class="badge">${esc(origem)}</span></div><p>${esc(texto)}</p>${refs(ns)}</div>` +
+          s.falasUsuario.filter(f => f.apos === i + 1).map(f => item("Você", f.texto)).join("")
+        ).join("")}</div>` +
+          campo("case-debate", "Entrar no debate", "caso-falar", "", "Enviar") +
+          (s.debate < falas.length ? (s.pausado ? bloqueado("Próxima fala") : button("caso-proxima-fala", "Próxima fala")) : aviso("Debate concluído."))) +
+        box("Controle", item("Gasto até agora", "Limite de R$ 5,00", `<strong>R$ ${(0.38 * s.debate).toFixed(2).replace(".", ",")}</strong>`) +
+          item("Falas", "Para sozinho na última", `<strong>${s.debate} de ${falas.length}</strong>`) +
+          aviso("Simulação com falas e custos ilustrativos.") +
+          button("caso-pausar", s.pausado ? "Retomar" : "Pausar") + link("caso/tribunal", "Ver a sessão simulada"))),
       "caso/simulacao": () => titulo("Simulação do processo", "Autor e réu usam IAs de empresas diferentes. O avaliador só aponta o que falta.") + aviso("Não é previsão de resultado.") +
         linhas(["Etapa", "O que cada lado faria", "O que falta para a cliente"], [["Pedido inicial", "A autora pede a devolução. A loja ataca o defeito.", "Nada"], ["Defesa", "A loja alega mau uso " + page(124), "Prova da instalação"], ["Instrução", "A autora ouve o técnico. A loja pede perícia.", "Lista de perguntas"], ["Fechamento", "Cada lado resume as provas", "Comprovante da fatura"]]) + link("sessao/tv01", "Abrir a sessão completa"),
       "caso/tribunal": () => titulo("Tribunal Virtual", "Audiência no juizado especial.") + aviso("Simulação para treino. Não é decisão nem previsão de resultado.") + grid(2,
         box("Sessão", item("Advogado da loja (simulado)", "A senhora instalou o aparelho sozinha ou chamou um técnico?", page(124)) + item("Visão do juiz (simulada)", "Há registro de quem fez a instalação?") + link("sessao/tv01", "Abrir a sessão completa")) +
         box("Para preparar", item("Comprovante da instalação", "Falta") + item("Testemunha da entrega", "A confirmar") + item("Fotos originais", "Pedir à cliente"))),
       "caso/pedidos": () => titulo("Pedidos possíveis neste caso") + grid(2,
-        `<div>${pedidos.map(([nome, valor, fato, ns, fundamento, falta, mais], i) => box(nome,
-          item("Fato", fato, refs(ns)) + item("Fundamento", fundamento) + item("O que falta", falta, refs(mais)) +
-          button("caso-pedido:" + i, s.escolhidos[i] ? "Escolhido · retirar" : "Escolher"))).join("")}</div>` +
-        box("Resumo", item("Pedidos escolhidos", String(s.escolhidos.filter(Boolean).length)) + item("Soma dos pedidos com valor", pedidos.reduce((v,p,i) => v + (s.escolhidos[i] ? p[1] : 0), 0).toLocaleString("pt-BR", {style:"currency",currency:"BRL"})) +
-          aviso("A força considera prova, requisito, fundamento e ataque sem resposta. Não é chance de ganhar.") + (s.escolhidos.some(Boolean) ? link("caso/peca", "Escrever a peça") : "Escolha ao menos um pedido."))),
+        `<div class="form">${pedidos.map(([nome, valor, fato, ns, fundamento, falta, mais], i) =>
+          box(nome, `<div class="actions"><span class="status-badge ${["success", "warning", "warning", "error"][i]}">${["Forte", "Média", "Média", "Fraca"][i]}</span> ` +
+            button("caso-pedido:" + i, s.escolhidos[i] ? "Escolhido · retirar" : "Escolher").replace("<button ", `<button aria-pressed="${s.escolhidos[i]}" `) + "</div>" +
+            item("Fato", fato, refs(ns)) + item("Fundamento", fundamento) + item("O que falta", falta, refs(mais)))
+        ).join("")}</div>` +
+        box("Resumo", item("Pedidos escolhidos", String(s.escolhidos.filter(Boolean).length)) +
+          item("Soma dos pedidos com valor", pedidos.reduce((v,p,i) => v + (s.escolhidos[i] ? p[1] : 0), 0).toLocaleString("pt-BR", {style:"currency",currency:"BRL"})) +
+          aviso("A força considera prova, requisito, fundamento e ataque sem resposta. Não é chance de ganhar.") +
+          (s.escolhidos.some(Boolean) ? link("caso/peca", "Escrever a peça") : "Escolha ao menos um pedido."))),
       "caso/peca": () => titulo("Réplica", "Versão 3. As mudanças da IA aparecem marcadas, e você decide uma a uma.", s.aprovado ? link("pronta", "Ver a peça pronta") : "") +
         aviso(s.aprovado ? "Peça aprovada." : pronto(s) && s.escolhidos.some(Boolean) ? "Tudo conferido. A peça já pode ser aprovada." : "Ainda não pode ser aprovada: resolva as mudanças da IA, as citações e os pedidos.") +
         grid(2, box("RÉPLICA", `<p>A autora comprou o refrigerador em 10 de novembro de 2025 ${page(23)}. O aparelho ${mudanca(0, s)} ${refs([38, 41])}.</p><p>A ré alega mau uso ${page(124)}. ${mudanca(1, s)}</p>${s.escolhidos[0] ? `<p>Passados os 30 dias sem solução, cabe à consumidora escolher a devolução do valor pago, nos termos do art. 18, § 1º, do Código de Defesa do Consumidor.${s.citacaoA ? "" : " No mesmo sentido, o Precedente de exemplo A."} Veja-se ainda o Precedente de exemplo B. <small>Simulado · Fonte não confirmada</small></p>` : `<p>Precedente de exemplo B. <small>Simulado · Fonte não confirmada</small></p>`}

@@ -142,3 +142,46 @@ test("AP19B-R01: sem pedidos a peça não pode ser aprovada", () => {
   assert.equal(state.caseViews.aprovado,false);
   assert.match(views("caso/peca",state,helpers),/Nenhum pedido selecionado/);
 });
+
+test("Quadro reúne os treze blocos e mantém origens e decisão escapada", () => {
+  const state = {};
+  const html = views("caso/quadro", state, helpers);
+  assert.equal((html.match(/<section>/g) || []).length, 13);
+  for (const n of [41, 124, 103, 57, 391, 38]) assert.match(html, new RegExp(`data-page="${n}"`));
+  assert.match(html, /Inferência/);
+  assert.match(html, /Opinião simulada/);
+  views.reduce(state, "caso-decidir:pericia", "<b>Não pedir perícia</b>");
+  const updated = views("caso/quadro", state, helpers);
+  assert.match(updated, /&lt;b&gt;Não pedir perícia&lt;\/b&gt;/);
+  assert.doesNotMatch(updated, /<b>Não pedir perícia/);
+});
+
+test("Debate mostra fontes, fala humana, pausa e conclusão", () => {
+  const state = {};
+  let html = views("caso/debate", state, helpers);
+  assert.match(html, /Debate simulado/);
+  assert.match(html, /ChatGPT/);
+  assert.match(html, /Claude/);
+  assert.match(html, /R\$ 0,76/);
+  views.reduce(state, "caso-falar", "<script>Minha pergunta</script>");
+  html = views("caso/debate", state, helpers);
+  assert.match(html, /&lt;script&gt;Minha pergunta&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /data-action="caso-proxima-fala"/);
+  views.reduce(state, "caso-pausar");
+  for (let i = 0; i < 5; i++) views.reduce(state, "caso-proxima-fala");
+  html = views("caso/debate", state, helpers);
+  assert.match(html, /Debate concluído/);
+  assert.match(html, /5 de 5/);
+});
+
+test("Pedidos exibem força, seleção acessível e resumo atualizado", () => {
+  const state = {};
+  let html = views("caso/pedidos", state, helpers);
+  for (const label of ["Forte", "Média", "Fraca", "O que falta"]) assert.ok(html.includes(label));
+  assert.match(html, /aria-pressed="true"/);
+  for (let i = 0; i < 3; i++) views.reduce(state, "caso-pedido:" + i);
+  html = views("caso/pedidos", state, helpers);
+  assert.doesNotMatch(html, /href="#caso\/peca"/);
+  assert.match(html, /Escolha ao menos um pedido/);
+  assert.equal((html.match(/aria-pressed="false"/g) || []).length, 4);
+});
