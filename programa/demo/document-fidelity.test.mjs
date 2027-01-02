@@ -86,6 +86,24 @@ test("timbre e parecer mantêm decisões locais com valores escapados",()=>{
   p.click("premissa"); assert.match(p.html,/Premissa confirmada/);
 });
 
+test("papel timbrado apresenta folha, controles de modelo e ações de exportação",()=>{
+  const m=mounted("timbrado");
+  for(const model of ["Faixa lateral","Clássico","Cabeçalho cheio","Discreto","Moldura"])
+    assert.ok(m.html.includes('data-dz-doc-action="model:'+model+'"'));
+  assert.match(m.html,/data-dz-doc-paper data-modelo="Faixa lateral" data-cor="#5b3410"/);
+  assert.match(m.html,/dz-paper-signature/);
+  assert.match(m.html,/dz-paper-footer/);
+  for(const action of ["print","word","save-paper"])
+    assert.ok(m.html.includes('data-dz-doc-action="'+action+'"'));
+  m.click("model:Moldura");
+  assert.match(m.html,/data-modelo="Moldura"/);
+  assert.match(m.html,/data-dz-doc-action="model:Moldura" aria-pressed="true"/);
+  m.input("nome","<Escritório>");
+  m.click("save-paper");
+  assert.match(m.html,/&lt;Escritório&gt;/);
+  assert.equal(render.paperFor(m.state).modelo,"Moldura");
+});
+
 test("não usa rede ou armazenamento persistente",()=>{
   assert.doesNotMatch(source,/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage)\b/);
 });

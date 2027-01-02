@@ -108,18 +108,21 @@
     } else if(route==="timbrado") {
       title="Papel timbrado"; sub="Escolha o modelo uma vez. Todo documento do escritório sai com ele.";
       const p=m.paper;
-      body=h.box("Configurar timbre",select("documento","Documento",kinds,p.documento)+select("modelo","Modelo",models,p.modelo)+
-        colors.map(c=>action("color:"+c,c)).join(" ")+field("cor","Outra cor",p.cor,"color")+
-        '<label class="field">Logotipo do escritório<input type="file" accept="image/png,image/jpeg,image/webp" data-dz-doc-logo></label>'+
+      headingAction=action("print","Imprimir ou salvar em PDF").replace("btn-secondary","btn-primary");
+      body='<div class="dz-timbre-layout"><div class="dz-timbre-settings">'+
+        '<section class="card dz-timbre-group">'+select("documento","Documento",kinds,p.documento)+
+        '<fieldset><legend>Modelo</legend><div class="dz-timbre-options">'+
+        models.map(v=>'<button type="button" class="btn-secondary" data-dz-doc-action="model:'+E(v)+'" aria-pressed="'+(v===p.modelo)+'">'+E(v)+'</button>').join("")+
+        '</div></fieldset><fieldset><legend>Cor</legend><div class="dz-timbre-options">'+
+        colors.map((c,i)=>'<button type="button" class="dz-timbre-swatch" data-dz-doc-action="color:'+c+'" aria-label="Cor '+E(["marrom","azul-marinho","azul","verde","vinho","grafite"][i])+'" aria-pressed="'+(p.cor===c)+'"><span></span></button>').join("")+
+        field("cor","Outra",p.cor,"color")+'</div></fieldset>'+
+        '<label class="field">Logotipo do escritório<input type="file" accept="image/png,image/jpeg,image/webp" data-dz-doc-logo></label></section>'+
+        '<section class="card dz-timbre-group">'+
         [["nome","Nome do escritório"],["lema","Linha de apoio"],["adv","Quem assina"],["oab","OAB"],
-          ["tel","Telefone"],["mail","E-mail"],["end","Endereço"]].map(([k,l])=>field(k,l,p[k])).join(""))+
-        h.box("Prévia",'<article data-dz-doc-paper data-modelo="'+E(p.modelo)+'">\n'+
-          (p.logo?'<img alt="Logotipo do escritório" width="80" src="'+E(p.logo)+'">':"")+
-          '<h3>'+E(p.nome)+'</h3><p>'+E(p.lema)+'</p><hr><h4>'+E(p.documento)+'</h4><p>Rascunho</p>'+
-          (paperText[p.documento]||[]).map(t=>'<p>'+E(t)+'</p>').join("")+
-          '<p>'+E(p.adv)+' · '+E(p.oab)+'</p><footer>'+E([p.tel,p.mail,p.end].join(" · "))+'</footer></article>'+
-          action("print","Imprimir ou salvar em PDF")+action("word","Gerar Word")+action("save-paper","Salvar como padrão")+
-          action("import","Importar meu timbre em Word")+"<p>Peça de processo sai com a marca de rascunho até o advogado aprovar.</p>");
+          ["tel","Telefone"],["mail","E-mail"],["end","Endereço"]].map(([k,l])=>field(k,l,p[k])).join("")+
+        '</section></div><div class="dz-timbre-preview"><div class="dz-timbre-sheet">'+paperPreview(p,E)+'</div>'+
+        '<div class="dz-timbre-actions">'+action("word","Gerar Word")+action("save-paper","Salvar como padrão")+action("import","Importar meu timbre em Word")+
+        '</div><p>Peça de processo sai com a marca de rascunho até o advogado aprovar.</p></div></div>';
     } else if(route==="regras") {
       title="Regras de negociação"; sub="O que o escritório aceita, negocia ou recusa em cada contrato.";
       body=table(["Cláusula","Preferido","Aceitável","Recusar"],rules);
@@ -144,6 +147,17 @@
     }
     return '<div data-dz-document-fidelity="'+E(route)+'">'+h.title(title,sub,headingAction)+body+
       (m.notice?'<p role="status">'+E(m.notice)+'</p>':"")+'</div>';
+  }
+  function paperPreview(p,E) {
+    const color=/^#[0-9a-f]{6}$/i.test(p.cor)?p.cor:"#10263a";
+    const logo=typeof p.logo==="string" && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(p.logo) ? p.logo : "escudo.png";
+    const model=models.includes(p.modelo)?p.modelo:models[0];
+    return '<article data-dz-doc-paper data-modelo="'+E(model)+'" data-cor="'+color+'">'+
+      '<header class="dz-paper-header"><img alt="" src="'+E(logo)+'"><div><strong>'+E(p.nome)+'</strong><p>'+E(p.lema)+'</p></div></header>'+
+      '<div class="dz-paper-content"><p class="dz-paper-date">[cidade], [data]</p><h3>'+E(p.documento.toLocaleUpperCase("pt-BR"))+'</h3>'+
+      (paperText[p.documento]||[]).map(t=>'<p>'+E(t)+'</p>').join("")+
+      '<div class="dz-paper-signature"><strong>'+E(p.adv)+'</strong><p>'+E(p.oab)+'</p></div></div>'+
+      '<footer class="dz-paper-footer">'+[p.tel,p.mail,p.end].filter(Boolean).map(t=>'<span>'+E(t)+'</span>').join("")+'</footer></article>';
   }
   // O timbre padrão é uma cópia do rascunho salvo, independente das edições seguintes.
   function paperFor(state) {
@@ -267,11 +281,12 @@
   const bindings=new WeakMap();
   function bind(container,state,h) {
     applyCasePaper(container,state,h);
+    styleCasePaper(container.querySelector?.("[data-dz-doc-paper]"));
     if(bindings.has(container)) return bindings.get(container);
     const m=session(state);
     function applyPaperStyle(scope) {
       const paper=scope.querySelector?.("[data-dz-doc-paper]");
-      if(paper) paper.style.borderColor=/^#[0-9a-f]{6}$/i.test(m.paper.cor)?m.paper.cor:"#10263a";
+        if(paper) styleCasePaper(paper);
     }
     applyPaperStyle(container);
     function current(el){return el.closest("[data-dz-document-fidelity]");}
@@ -307,7 +322,7 @@
           const template=container.ownerDocument.createElement("template");
           template.innerHTML=render("timbrado",state,h);
           const next=template.content.querySelector("[data-dz-doc-paper]");
-          if(next) {paper.replaceWith(next);applyPaperStyle(view);}
+            if(next) {paper.replaceWith(next);applyPaperStyle(view);}
         }
       }
     }
@@ -353,7 +368,8 @@
           if(target) {target.tabIndex=-1;target.focus();}
           return;
         }
-      } else if(key.startsWith("color:") && colors.includes(key.slice(6))) m.paper.cor=key.slice(6);
+      } else if(key.startsWith("model:") && models.includes(key.slice(6))) m.paper.modelo=key.slice(6);
+      else if(key.startsWith("color:") && colors.includes(key.slice(6))) m.paper.cor=key.slice(6);
       else if(key==="premissa") {m.confirmed.push("premissa"); m.notice="Premissa confirmada nesta sessão.";}
       else if(key==="save-paper") {m.saved={...m.paper}; m.notice="Timbre salvo nesta sessão.";}
       else if(key==="print") {
@@ -366,10 +382,25 @@
         const target=frame.contentDocument;
         if(!target || !frame.contentWindow) {frame.remove(); return;}
         target.title="Papel timbrado";
+        const stylesheet=doc.querySelector('link[href="document-fidelity.css"]');
         target.body.appendChild(target.importNode(paper,true));
         frame.contentWindow.addEventListener("afterprint",()=>frame.remove(),{once:true});
-        frame.contentWindow.focus();
-        frame.contentWindow.print();
+        const print=()=>{
+          if(!frame.isConnected || !frame.contentWindow) return;
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        };
+        if(stylesheet) {
+          const link=target.createElement("link");
+          link.rel="stylesheet"; link.href=stylesheet.href;
+          link.onload=print;
+          link.onerror=()=>{
+            frame.remove();
+            m.notice="Não foi possível carregar o estilo de impressão.";
+            if(view.isConnected) refresh(view);
+          };
+          target.head.appendChild(link);
+        } else print();
         return;
       }
       else if(key==="word") {
