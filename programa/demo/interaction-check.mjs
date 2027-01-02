@@ -33,22 +33,23 @@ try {
     }
   }
   await check("Primeiro uso local e retorno da opção escritório", async () => {
-    await nav("ativar");
+    await navigateForTest(page,"comeco");
     const local = page.getByRole("radio", { name: /Só neste computador/i });
-    await local.waitFor();
-    assert.equal(await local.isChecked(), true, "Opção local deve estar selecionada");
+    assert.equal(await local.isChecked(), true);
     await page.getByRole("radio", { name: /Servidor do escritório/i }).check();
-    await action("continue").click();
-    await page.getByRole("button", { name: /Usar só neste computador/i }).click();
-    assert.equal(await local.isChecked(), true, "Opção local deve estar selecionada");
-    await action("continue").click();
-    await page.getByRole("heading", { name: "Olá, Marina" }).waitFor();
+    await page.locator('[data-dz-setup-view] [data-route="config/servidor"]').click();
+    await page.getByLabel("Endereço do servidor").waitFor();
+    await navigateForTest(page,"comeco");
+    await local.check();
+    await page.locator('[data-dz-setup-action="continuar"]').click();
+    await page.locator('[data-dz-setup-action="maquina"]').waitFor();
   });
   await check("Rascunho da Sofia sobrevive a avisos, tema e busca", async () => {
     await nav("inicio");
     const composer = page.locator(".composer textarea");
     await composer.fill("Rascunho de teste");
-    await action("documents").click();
+    await page.locator('[data-sofia-action="documentos"]').click();
+    await page.keyboard.press("Escape");
     assert.equal(await composer.inputValue(), "Rascunho de teste");
     await toggleThemeForTest(page,"inicio");
     assert.equal(await composer.inputValue(), "Rascunho de teste");
@@ -157,12 +158,12 @@ try {
     await page.keyboard.press("Enter");
   });
   await check("Primeiro uso e endereço preservados ao reconstruir", async () => {
-    await nav("ativar");
-    const office = page.getByRole("radio", { name: /Servidor do escritório/ });
+    await navigateForTest(page,"comeco");
+    const office = page.getByRole("radio", { name: /Servidor do escritório/i });
     await office.check();
-    await toggleThemeForTest(page,"ativar");
+    await toggleThemeForTest(page,"comeco");
     assert.equal(await office.isChecked(), true);
-    await action("continue").click();
+    await page.locator('[data-dz-setup-view] [data-route="config/servidor"]').click();
     const server = page.getByLabel("Endereço do servidor");
     await server.fill("https://exemplo.invalid");
     await toggleThemeForTest(page,"config/servidor");
