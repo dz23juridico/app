@@ -136,3 +136,51 @@ test("lista mostra responsável, navega para avisos e filtra encerrados",()=>{
   s.filter="Encerrados";
   assert.match(view("casos",s,h),/Nenhum caso neste filtro/);
 });
+
+test("prazo usa o campo de prazo, inclusive datas, e exclui casos sem prazo",()=>{
+  const s=state();
+  s.createdCases.push({id:"data",row:["Data marcada","Civil","Revisar","24/03","0 de 0","Meus"]},
+    {id:"vazio",row:["Sem data","Civil","Revisar"," ","0 de 0","Meus"]});
+  s.filter="Com prazo";
+  const html=view("casos",s,h);
+  for(const id of ["lucia","ana","data","helena"]) assert.ok(html.includes('data-case="'+id+'"'));
+  for(const id of ["vila","vazio"]) assert.ok(!html.includes('data-case="'+id+'"'));
+});
+
+test("Drive simulado permite escolher e preserva somente metadados na criação",async()=>{
+  const s=state(); s.route="novo";
+  const events=new Map(), list={innerHTML:""}, picker={innerHTML:""}, el={
+    addEventListener:(k,v)=>events.set(k,v),removeEventListener:(k,v)=>{if(events.get(k)===v)events.delete(k);},
+    querySelector:q=>q==='[data-case-drive-picker]' ? picker : list
+  };
+  const unbind=view.bind(el,s);
+  const click=(selector,index)=>events.get("click")({target:{closest:q=>q===selector ?
+    {dataset:{caseDrivePick:String(index)}} : null}});
+  click('[data-case-drive-open]');
+  assert.match(picker.innerHTML,/O programa só enxerga o que você escolher aqui/);
+  assert.match(picker.innerHTML,/Provas da cliente.pdf/);
+  assert.match(picker.innerHTML,/Conversas com a loja.pdf/);
+  click('[data-case-drive-pick]',1);
+  assert.deepEqual(s.draft.localFiles,[{id:1,name:"Conversas com a loja.pdf",paused:false}]);
+  assert.match(list.innerHTML,/Conversas com a loja.pdf/);
+  s.draft.localFiles[0].paused=true;
+  s.draft.tramitacao="Vara Cível";
+  click('[data-action="create-case"]');
+  s.createdCases.push({id:"novo-1",row:[]});
+  s.draft={};
+  await Promise.resolve();
+  assert.deepEqual(s.createdCases[0].files,[{name:"Conversas com a loja.pdf",paused:true}]);
+  assert.equal(s.createdCases[0].tramitacao,"Vara Cível");
+  unbind();
+});
+
+test("contrato do renderer preserva os metadados fornecidos",async()=>{
+  const s=state(); s.route="novo";
+  const events=new Map(), el={addEventListener:(k,v)=>events.set(k,v),removeEventListener:()=>{}};
+  view.bind(el,s);
+  events.get("click")({target:{closest:q=>q==='[data-action="create-case"]' ? true : null}});
+  const files=[{name:"autos.pdf",paused:false}];
+  s.createdCases.push({id:"novo-1",row:[],files,tramitacao:"Juízo"});
+  await Promise.resolve();
+  assert.equal(s.createdCases[0].files,files);
+});

@@ -59,7 +59,22 @@
     if (!filter || filter === "Todos") return true;
     if (row[6] === "Encerrados") return false;
     return row[6] === filter ||
-      ((filter === "Com prazo" || filter === "Com prazo na semana") && /dias/.test(row[4]));
+      ((filter === "Com prazo" || filter === "Com prazo na semana") && hasDeadline(row[4]));
+  }
+  function hasDeadline(value) {
+    return typeof value === "string" && value.trim() !== "" && value.trim().toLowerCase() !== "sem prazo";
+  }
+  const driveExamples = [
+    ["Provas da cliente.pdf","4 páginas"],
+    ["Conversas com a loja.pdf","12 páginas"]
+  ];
+  function drivePicker(open) {
+    if (!open) return "";
+    return '<section class="card" aria-label="Google Drive simulado"><h3>Google Drive</h3>'+
+      '<p>O programa só enxerga o que você escolher aqui. Seleção simulada, sem conexão.</p>'+
+      driveExamples.map(([name,pages],index)=>'<div class="item"><div><strong>'+escape(name)+'</strong><p>'+escape(pages)+'</p></div>'+
+        '<button type="button" class="btn-secondary" data-case-drive-pick="'+index+'">Trazer</button></div>').join("")+
+      '<button type="button" class="btn-secondary" data-case-drive-close>Fechar</button></section>';
   }
   function view(route, state, h) {
     if (route !== "casos" && route !== "novo" && !/^outro\/[1-9]$/.test(route)) return null;
@@ -91,6 +106,8 @@
         field("O que aconteceu",'<textarea name="relato" rows="3">'+escape(d.relato)+'</textarea>')+
         '</section>'+box("Autos",
           '<label class="field"><span>Escolher arquivos locais</span><input type="file" multiple data-case-file-input></label>'+
+          '<button type="button" class="btn-secondary" data-case-drive-open>Trazer do Google Drive</button>'+
+          '<div data-case-drive-picker>'+drivePicker(d.driveOpen)+'</div>'+
           '<p>Somente demonstração local. Os nomes são exibidos para seleção. Nenhum conteúdo é lido ou enviado. Pausa e retomada são simuladas.</p>'+
           '<div data-case-file-list>'+fileList(d.localFiles || [])+'</div>')+
         '</div><div class="actions">'+act("create-case","Criar o caso","btn-primary")+'</div>';
@@ -110,6 +127,11 @@
   }
   function bind(container,state) {
     let nextFileId = 0;
+    const allocateFileId = () => {
+      const ids = selectedFiles(state).map(file=>Number(file.id) || 0);
+      nextFileId = Math.max(nextFileId,...ids)+1;
+      return nextFileId;
+    };
     const refreshFiles = () => {
       const list = container.querySelector?.('[data-case-file-list]');
       if (list) list.innerHTML = fileList(selectedFiles(state));
@@ -122,7 +144,7 @@
         const files = selectedFiles(state);
         for (const file of Array.from(target.files || [])) {
           // Apenas o nome é copiado. Não retenha objetos File nem leia seus bytes.
-          const id = ++nextFileId;
+          const id = allocateFileId();
           files.push({id, name: file.name, paused: false});
         }
         target.value = "";
@@ -142,6 +164,22 @@
     // sem mudar esse contrato, depois que a ação de criação terminar.
     const onClick = event => {
       if (state.route === "novo") {
+        const open = event.target.closest?.('[data-case-drive-open]');
+        const close = event.target.closest?.('[data-case-drive-close]');
+        const pick = event.target.closest?.('[data-case-drive-pick]');
+        if (open || close || pick) {
+          if (!state.draft) state.draft = {};
+          state.draft.driveOpen = Boolean(open);
+          if (pick) {
+            const index = Number(pick.dataset.caseDrivePick);
+            if (Number.isInteger(index) && driveExamples[index])
+              selectedFiles(state).push({id:allocateFileId(), name:driveExamples[index][0], paused:false});
+          }
+          const picker = container.querySelector?.('[data-case-drive-picker]');
+          if (picker) picker.innerHTML = drivePicker(state.draft.driveOpen);
+          refreshFiles();
+          return;
+        }
         const toggle = event.target.closest?.('[data-case-file-toggle]');
         const remove = event.target.closest?.('[data-case-file-remove]');
         if (toggle || remove) {
@@ -159,11 +197,14 @@
       if (state.route !== "novo" || !event.target.closest?.('[data-action="create-case"]')) return;
       const previous = state.createdCases?.length || 0;
       const tramitacao = state.draft?.tramitacao;
+      const files = (state.draft?.localFiles || []).map(({name,paused})=>({name,paused}));
       queueMicrotask(() => {
         if (state.createdCases?.length > previous) {
           const created = state.createdCases[previous];
-          created.tramitacao = tramitacao;
-          created.responsavel = "Marina Reis";
+          if (created.tramitacao == null) created.tramitacao = tramitacao;
+          if (created.responsavel == null) created.responsavel = "Marina Reis";
+          // Compatível com o contrato do renderer, que copia apenas metadados.
+          if (!Array.isArray(created.files)) created.files = files;
         }
       });
     };
