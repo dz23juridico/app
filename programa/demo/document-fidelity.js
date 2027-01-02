@@ -71,9 +71,10 @@
     const select=(key,label,options,value)=>'<label class="field">'+E(label)+'<select data-dz-doc-field="'+E(key)+'">'+
       options.map(v=>'<option '+(v===value?"selected":"")+'>'+E(v)+'</option>').join("")+'</select></label>';
     const table=(heads,rows)=>h.table(heads,rows.map(row=>row.map(v=>E(v))));
-    const cards=(items)=>items.map(([n,d,r])=>h.box(n,'<p>'+E(d)+'</p>'+go(r,"Abrir"))).join("");
+    const cards=(items)=>items.map(([n,d,r,extra])=>h.box(n,'<p>'+E(d)+'</p>'+go(r,"Abrir","btn-secondary")+
+      (extra?action(extra,"Abrir apresentação"):""))).join("");
     const nav=()=>["analise","versoes","clausulas","parecer","vigencia"].map(k=>go("contratos/"+k,titles["contratos/"+k])).join(" ");
-    let title="",sub="",body="";
+    let title="",sub="",body="",headingAction="";
     if(route==="biblioteca"||route==="biblio") {
       title="Biblioteca"; sub="Arquivos e modelos que servem para vários casos.";
       body=h.table(["Nome","Tipo","Usado em","Mudou"],[
@@ -81,20 +82,22 @@
         ["Petição inicial, cobrança indevida","Modelo em Word","9 casos","02/03"],
         ["Contrato de honorários","Modelo em Word","21 casos","14/02"],
         ["Tabela de custas do escritório","Planilha","4 casos","10/01"]
-      ].map(row=>[go("estudio",row[0]),...row.slice(1).map(E)]));
+      ].map(row=>[go("estudio",row[0],"text-link"),...row.slice(1).map(E)]));
     } else if(route==="tabela") {
       title="Revisão em tabela"; sub="A mesma pergunta feita a muitos documentos. Cada célula abre a página de origem.";
-      body=action("column","Nova pergunta")+m.columns.map((v,i)=>field("question:"+i,"Pergunta "+(i+1),v)).join("")+
+      headingAction='<button type="button" class="btn-primary" data-dz-doc-action="column">Nova pergunta</button>';
+      body=m.columns.map((v,i)=>field("question:"+i,"Pergunta "+(i+1),v)).join("")+
         h.table(["Documento","Data","O que prova","Assinado?","Risco",...m.columns.map(v=>v||"Nova pergunta")],
-          documents.map(([n,d,p,proof,sig,risk])=>[E(n),action("page:"+p,d+" · fl. "+p),E(proof),E(sig),E(risk),
+          documents.map(([n,d,p,proof,sig,risk])=>["<strong>"+E(n)+"</strong>",E(d)+" "+action("page:"+p,"fls. "+p),E(proof),E(sig),E(risk),
             ...m.columns.map((_,i)=>action("answer:"+i+":"+p,m.answers[i+":"+p]||"A conferir"))]))+
         (m.page? h.box("Página de origem · fl. "+m.page,"<p><strong>"+E(documents.find(d=>d[2]===m.page)?.[0]||"")+"</strong></p><p>"+E(excerpts[m.page]||"Página indisponível.")+"</p>"+action("close","Fechar")):"")+
-        (m.edit ? h.box("Conferir resposta",field("response","Resposta",m.response||"")+action("save-answer","Salvar resposta")):"");
+        (m.edit ? h.box("Conferir resposta",action("page:"+m.edit.split(":")[1],"Abrir página de origem")+
+          field("response","Resposta",m.response||"")+action("save-answer","Salvar resposta")):"");
     } else if(route==="estudio") {
       title="Estúdio"; sub="Word, planilha e apresentação, sem sair do programa.";
-      body=cards([["Réplica de Helena Duarte","Word, versão 3","caso/peca"],
-        ["Cálculo da devolução","Planilha","escritorio/calculos"],["Resumo para a cliente","Apresentação, 6 páginas","estudio"]])+
-        action("presentation","Abrir apresentação")+(m.presentation?h.box(slides[m.presentation-1], "<p>Apresentação de exemplo · 6 páginas</p>"+
+      body='<div class="grid">'+cards([["Réplica de Helena Duarte","Word, versão 3","caso/peca"],
+        ["Cálculo da devolução","Planilha","escritorio/calculos"],["Resumo para a cliente","Apresentação, 6 páginas","caso/visual","presentation"]])+'</div>'+
+        (m.presentation?h.box(slides[m.presentation-1], "<p>Apresentação de exemplo · 6 páginas</p>"+
           (m.presentation<6?action("next-slide","Próxima página"):"<p>Última página</p>")+"<p>Página "+m.presentation+"</p>"):"");
     } else if(route==="roteiros"||route==="roteironovo") {
       title=route==="roteiros"?"Roteiros":"Criar roteiro"; sub="Tarefas prontas que a Sofia executa passo a passo.";
@@ -139,7 +142,7 @@
           "<p>O programa explica por que a cláusula pode ser questionada. O advogado decide.</p>"+go("regras","Ver as regras"):"")+nav();
       }
     }
-    return '<div data-dz-document-fidelity="'+E(route)+'">'+h.title(title,sub)+body+
+    return '<div data-dz-document-fidelity="'+E(route)+'">'+h.title(title,sub,headingAction)+body+
       (m.notice?'<p role="status">'+E(m.notice)+'</p>':"")+'</div>';
   }
   const bindings=new WeakMap();
@@ -210,7 +213,7 @@
       const key=el.dataset.dzDocAction;
       m.notice="";
       if(key==="column") {m.columns.push(""); m.edit=null;}
-      else if(key.startsWith("page:")) {m.page=Number(key.slice(5)); m.edit=null;}
+      else if(key.startsWith("page:")) {m.page=Number(key.slice(5));}
       else if(key==="close") m.page=null;
       else if(key.startsWith("answer:")) {
         m.edit=key.slice(7); m.response=m.answers[m.edit]||"";

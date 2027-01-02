@@ -9,7 +9,7 @@ vm.runInNewContext(source,{window});
 const render=window.DZDocumentFidelity;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const h={
-  esc,title:(t,s)=>"<h1>"+esc(t)+"</h1><p>"+esc(s)+"</p>",
+  esc,title:(t,s,a="")=>"<header><h1>"+esc(t)+"</h1><p>"+esc(s)+"</p>"+a+"</header>",
   box:(t,b)=>"<section><h2>"+esc(t)+"</h2>"+b+"</section>",
   table:(heads,rows)=>"<table><thead>"+heads.map(v=>"<th>"+esc(v)+"</th>").join("")+"</thead><tbody>"+
     rows.map(row=>"<tr>"+row.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("")+"</tbody></table>",
@@ -102,4 +102,34 @@ test("alterar pergunta invalida respostas vinculadas e rascunho",()=>{
   m.input("question:0","Qual a data?");
   m.click("save-answer");
   assert.doesNotMatch(m.html,/Rascunho/);
+});
+
+test("biblioteca e estúdio mantêm ordem e destinos da prévia",()=>{
+  const state={};
+  const library=render("biblioteca",state,h);
+  assert.equal(library,render("biblio",state,h).replace('data-dz-document-fidelity="biblio"','data-dz-document-fidelity="biblioteca"'));
+  const names=["Réplica, produto com defeito","Petição inicial, cobrança indevida","Contrato de honorários","Tabela de custas do escritório"];
+  let previous=-1;
+  for(const name of names) {
+    const index=library.indexOf(name);
+    assert.ok(index>previous,name);
+    previous=index;
+  }
+  assert.equal((library.match(/data-route="estudio"/g)||[]).length,4);
+  const studio=render("estudio",state,h);
+  assert.match(studio,/class="grid"/);
+  for(const route of ["caso/peca","escritorio/calculos","caso/visual"])
+    assert.ok(studio.includes('data-route="'+route+'"'),route);
+  assert.equal((studio.match(/<section>/g)||[]).length,3);
+});
+
+test("nova pergunta fica no cabeçalho e consultar origem preserva a resposta em edição",()=>{
+  const m=mounted("tabela");
+  assert.match(m.html,/<header>[\s\S]*data-dz-doc-action="column"[\s\S]*<\/header>/);
+  m.click("column"); m.input("question:0","Quem assinou?");
+  m.click("answer:0:41"); m.input("response","Conferir assinatura");
+  m.click("page:41"); assert.match(m.html,/Página de origem · fl. 41/);
+  assert.match(m.html,/Conferir assinatura/);
+  m.click("close"); m.click("save-answer");
+  assert.match(m.html,/Conferir assinatura/);
 });
