@@ -16,9 +16,33 @@ test("nove fichas preservam documentos e navegação próprios",()=>{
   names.forEach((name,i)=>{
     const html=view("outro/"+(i+1),{caseId:"helena"},h);
     assert.ok(html.includes(name));
-    assert.match(html,/data-route="caso\/inventario"/);
-    assert.match(html,/data-route="caso\/capa"/);
+    assert.match(html,/Documentos/);
+    assert.match(html,/Próximo passo/);
+    assert.match(html,/data-case="helena"/);
   });
+});
+
+test("prévia apresenta os atalhos das sessões e o recurso de Pedro",()=>{
+  const sessions=["tv06","tv17","tv02","tv14","tv01","tv05","tv07","tv09","tv08"];
+  sessions.forEach((session,i)=>{
+    const html=view("outro/"+(i+1),{caseId:"helena"},h);
+    assert.ok(html.includes('data-route="sessao/'+session+'"'));
+    assert.equal(html.includes('data-route="escritorio/recursos"'),i===3);
+    assert.doesNotMatch(html,/data-route="caso\/tribunal"/);
+    assert.match(html,/data-case="helena"/);
+  });
+});
+
+test("atalho de área usa a rota do catálogo e não inventa uma rota ausente",()=>{
+  const previous=globalThis.DZTribunalViews;
+  try {
+    globalThis.DZTribunalViews={routes:[["area/bancario","Bancário"],["sessao/tv01","Consumidor"]]};
+    assert.match(view("outro/1",{},h),/data-route="area\/bancario"/);
+    assert.doesNotMatch(view("outro/3",{},h),/data-route="area\//);
+  } finally {
+    if (previous===undefined) delete globalThis.DZTribunalViews;
+    else globalThis.DZTribunalViews=previous;
+  }
 });
 test("inventário acompanha o caso ativo e não altera o estado",()=>{
   const s={caseId:"carlos",createdCases:[]}, before=JSON.stringify(s);

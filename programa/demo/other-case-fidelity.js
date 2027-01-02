@@ -14,6 +14,8 @@
     ["jose","José Exemplo contra o órgão previdenciário","Previdenciário","Enviar quesitos","5 dias","812 de 812",[["Carteiras de trabalho","Lidas"],["Notas de produtor","Lidas"]]],
     ["mercado","Mercado Exemplo contra o Fisco estadual","Tributário","Achar comprovante","12 dias","1.940 de 1.940",[["Auto de infração","Lido"],["Comprovantes","Falta um mês"]]]
   ];
+  // Sessões e áreas seguem a ordem dos exemplos na prévia oficial.
+  const sessions = ["tv06","tv17","tv02","tv14","tv01","tv05","tv07","tv09","tv08"];
   function resolve(route, state) {
     if (/^outro\/[1-9]$/.test(route)) {
       const x = examples[Number(route.split("/")[1])-1];
@@ -51,9 +53,17 @@
           ["Próximo passo",esc(c.next)],["Prazo",esc(c.deadline)]
         ]))+nav;
     }
+    const index = examples.findIndex(e=>e[0]===c.id);
+    const area = root.DZTribunalViews?.routes?.find(([r,t])=>r.startsWith("area/") && t===c.area);
+    const shortcuts = index >= 0 ?
+      go("sessao/"+sessions[index],"Abrir a sessão simulada","btn-primary")+
+      (area ? go(area[0],"Ver a área","btn-secondary") : "")+
+      (c.id==="pedro" ? go("escritorio/recursos","Ver o recurso","btn-secondary") : "") : "";
     return title(String(c.name),String(c.area)+". "+String(c.pages)+" páginas lidas.")+
       '<div class="g2">'+box("Documentos",table(["Documento","Situação"],c.docs.map(([n,s])=>[esc(n),esc(s)])))+
-      box("Próximo passo",'<p>'+esc(c.next)+'</p><p>'+esc(c.deadline)+'</p>')+'</div>'+nav+
+      box("Próximo passo",'<div class="item"><div><strong>'+esc(c.next)+'</strong><p>'+esc(c.deadline)+'</p></div></div>'+
+        '<div class="actions">'+shortcuts+'</div>')+'</div>'+
+      (index < 0 ? nav : "")+
       '<p>O caso de Helena Duarte mostra as demais telas da demonstração.</p>'+
       '<button type="button" class="btn-secondary" data-case="helena">Abrir o caso de Helena</button>';
   }
