@@ -19,6 +19,7 @@
     "case-analysis-fidelity.js",
     "setup-fidelity.js",
     "sofia-fidelity.js",
+    "sofia-fidelity.css",
     "about-update-fidelity.js",
     "program-tree-fidelity.js",
     "help-fidelity.js",
