@@ -145,8 +145,128 @@
     return '<div data-dz-document-fidelity="'+E(route)+'">'+h.title(title,sub,headingAction)+body+
       (m.notice?'<p role="status">'+E(m.notice)+'</p>':"")+'</div>';
   }
+  // O timbre padrão é uma cópia do rascunho salvo, independente das edições seguintes.
+  function paperFor(state) {
+    const m=session(state);
+    return {...(m.saved || defaults().paper)};
+  }
+  function letterhead(p,E) {
+    const color=/^#[0-9a-f]{6}$/i.test(p.cor)?p.cor:"#10263a";
+    const model=models.includes(p.modelo)?p.modelo:models[0];
+    const logo=typeof p.logo==="string" && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(p.logo)
+      ? '<img alt="Logotipo do escritório" src="'+E(p.logo)+'">' : "";
+    return '<div data-dz-case-paper data-modelo="'+E(model)+'" data-cor="'+E(color)+'">'+
+      '<header class="dz-paper-header">'+logo+'<div><strong>'+E(p.nome)+'</strong><p>'+E(p.lema)+'</p></div></header>'+
+      '<div class="dz-paper-content">';
+  }
+  function paperEnd(p,E) {
+    return '</div><footer class="dz-paper-footer"><p>'+E(p.adv)+' · '+E(p.oab)+'</p><p>'+
+      E([p.tel,p.mail,p.end].filter(Boolean).join(" · "))+'</p></footer></div>';
+  }
+  function styleCasePaper(paper) {
+    if(!paper) return;
+    const color=paper.dataset.cor;
+    paper.style.setProperty("--dz-paper-color",/^#[0-9a-f]{6}$/i.test(color)?color:"#10263a");
+  }
+  // O renderer já chama bind depois de cada renderização. A marcação da peça
+  // continua pertencendo a DZCaseViews e é movida sem reconstruir seu conteúdo.
+  function applyCasePaper(container,state,h) {
+    const route=state.route;
+    if(state.caseId!=="helena" || !["caso/peca","pronta"].includes(route)) return;
+    const doc=container.ownerDocument, main=container.querySelector?.("main.content");
+    if(!main || main.querySelector("[data-dz-case-paper]")) return;
+    const E=h.esc, p=paperFor(state);
+    function findBody(scope) {
+      return Array.from(scope.querySelectorAll("section.card")).find(card =>
+        card.querySelector("h2")?.textContent.trim()==="RÉPLICA");
+    }
+    function wrap(card) {
+      const template=doc.createElement("template");
+      template.innerHTML=letterhead(p,E)+paperEnd(p,E);
+      const paper=template.content.firstElementChild;
+      const content=paper.querySelector(".dz-paper-content");
+      while(card.childNodes.length>1) content.appendChild(card.childNodes[1]);
+      card.appendChild(paper);
+      styleCasePaper(paper);
+      return paper;
+    }
+    if(route==="caso/peca") {
+      const card=findBody(main);
+      if(card) wrap(card);
+    } else if(state.caseViews?.aprovado && typeof root.DZCaseViews==="function") {
+      const template=doc.createElement("template");
+      template.innerHTML=root.DZCaseViews("caso/peca",state,h)||"";
+      const source=findBody(template.content);
+      if(!source) return;
+      const section=doc.createElement("section");
+      section.className="card dz-export-preview";
+      const heading=doc.createElement("h2");
+      heading.textContent="Prévia da peça com papel timbrado";
+      section.appendChild(heading);
+      const card=doc.createElement("div");
+      card.appendChild(source.cloneNode(true));
+      const body=card.firstElementChild;
+      body.querySelectorAll("button, small").forEach(el=>el.remove());
+      section.appendChild(body);
+      main.appendChild(section);
+      wrap(body);
+    }
+  }
+  function styleWordCopy(copy) {
+    const color=copy.dataset.cor;
+    const safe=/^#[0-9a-f]{6}$/i.test(color)?color:"#10263a";
+    const widths={"Faixa lateral":"2px 2px 2px 12px","Clássico":"3px 0 0","Cabeçalho cheio":"18px 2px 2px","Discreto":"0 0 1px","Moldura":"4px"};
+    const width=widths[copy.dataset.modelo]||"2px";
+    copy.style.borderWidth=width;
+    copy.style.borderStyle=copy.dataset.modelo==="Moldura"?"double":"solid";
+    copy.style.borderColor=safe;
+    copy.style.padding="12pt";
+    for(const el of copy.querySelectorAll(".dz-paper-header,.dz-paper-footer")) {
+      el.style.borderColor=safe;
+      el.style.borderStyle="solid";
+      el.style.borderWidth=el.classList.contains("dz-paper-header")?"0 0 1px":"1px 0 0";
+      el.style.padding="6pt 0";
+    }
+    for(const el of copy.querySelectorAll("img")) {el.style.maxWidth="80px"; el.style.maxHeight="64px";}
+  }
+  function exportCase(container,state,kind) {
+    if(state.route!=="pronta" || state.caseId!=="helena" || !state.caseViews?.aprovado) return false;
+    const paper=container.querySelector(".dz-export-preview [data-dz-case-paper]");
+    if(!paper) return false;
+    const doc=container.ownerDocument;
+    const copy=paper.cloneNode(true);
+    copy.querySelectorAll("button, small").forEach(el=>el.remove());
+    if(kind==="caso-word") {
+      styleWordCopy(copy);
+      // Word abre HTML local; a extensão corresponde ao formato efetivamente gerado.
+      const blob=new root.Blob(['<!doctype html><html lang="pt-BR"><meta charset="utf-8"><body>',copy.outerHTML,'</body></html>'],{type:"application/msword"});
+      const url=root.URL.createObjectURL(blob), a=doc.createElement("a");
+      a.href=url; a.download="replica-timbrada.doc"; a.click();
+      root.setTimeout(()=>root.URL.revokeObjectURL(url),1000);
+      return true;
+    }
+    if(kind==="caso-pdf") {
+      const frame=doc.createElement("iframe");
+      frame.title="Impressão da peça timbrada";
+      frame.className="dz-print-frame";
+      doc.body.appendChild(frame);
+      const target=frame.contentDocument, win=frame.contentWindow;
+      if(!target || !win) {frame.remove(); return false;}
+      target.title="Réplica timbrada";
+      const link=target.createElement("link");
+      link.rel="stylesheet"; link.href=new URL("document-fidelity.css",doc.baseURI).href;
+      const print=()=>{win.addEventListener("afterprint",()=>frame.remove(),{once:true}); win.focus(); win.print();};
+      link.onload=print;
+      link.onerror=()=>frame.remove();
+      target.head.appendChild(link);
+      target.body.appendChild(target.importNode(copy,true));
+      return true;
+    }
+    return false;
+  }
   const bindings=new WeakMap();
   function bind(container,state,h) {
+    applyCasePaper(container,state,h);
     if(bindings.has(container)) return bindings.get(container);
     const m=session(state);
     function applyPaperStyle(scope) {
@@ -279,13 +399,26 @@
       if(target) target.focus();
       else {const heading=next?.querySelector("h1"); if(heading){heading.tabIndex=-1; heading.focus();}}
     }
+    function exportClick(e) {
+      const button=e.target.closest?.("[data-action]");
+      const kind=button?.dataset.action;
+      if(!["caso-word","caso-pdf"].includes(kind)) return;
+      if(state.route!=="pronta" || state.caseId!=="helena") return;
+      // Impede que o redutor gen�rico substitua a exporta��o por aviso simulado.
+      e.preventDefault(); e.stopPropagation();
+      exportCase(container,state,kind);
+    }
+    container.addEventListener("click",exportClick,true);
     container.addEventListener("input",input);
     container.addEventListener("change",change);
     container.addEventListener("click",click);
-    const dispose=()=>{container.removeEventListener("input",input); container.removeEventListener("change",change); container.removeEventListener("click",click); bindings.delete(container);};
+    const dispose=()=>{container.removeEventListener("click",exportClick,true); container.removeEventListener("input",input); container.removeEventListener("change",change); container.removeEventListener("click",click); bindings.delete(container);};
     bindings.set(container,dispose);
     return dispose;
   }
+  render.paperFor=paperFor;
+  render.letterhead=letterhead;
+  render.paperEnd=paperEnd;
   render.bind=bind;
   render.routes=Object.freeze([...routes]);
   root.DZDocumentFidelity=render;

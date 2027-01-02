@@ -4,3 +4,28 @@
 [data-dz-doc-paper][data-modelo="Cabeçalho cheio"] { border-top-width:18px; }
 [data-dz-doc-paper][data-modelo="Discreto"] { border-width:0 0 1px; }
 [data-dz-doc-paper][data-modelo="Moldura"] { border:4px double #10263a; }
+
+[data-dz-case-paper] {
+  --dz-paper-color:#10263a;
+  border:2px solid var(--dz-paper-color);
+  padding:1rem;
+  margin-top:1rem;
+  overflow-wrap:anywhere;
+}
+[data-dz-case-paper][data-modelo="Faixa lateral"] { border-left-width:12px; }
+[data-dz-case-paper][data-modelo="Clássico"] { border-width:3px 0 0; }
+[data-dz-case-paper][data-modelo="Cabeçalho cheio"] { border-top-width:18px; }
+[data-dz-case-paper][data-modelo="Discreto"] { border-width:0 0 1px; }
+[data-dz-case-paper][data-modelo="Moldura"] { border:4px double var(--dz-paper-color); }
+.dz-paper-header { display:flex; align-items:center; gap:1rem; border-bottom:1px solid var(--dz-paper-color); padding-bottom:.75rem; }
+.dz-paper-header strong { font-size:1.25rem; }
+.dz-paper-header img { max-width:5rem; max-height:4rem; object-fit:contain; }
+.dz-paper-content { padding:.75rem 0; }
+.dz-paper-footer { border-top:1px solid var(--dz-paper-color); padding-top:.75rem; font-size:.875rem; }
+.dz-export-preview { grid-column:1 / -1; margin-top:1rem; }
+.dz-print-frame { position:fixed; width:0; height:0; border:0; }
+@media print {
+  [data-dz-case-paper] { color:#111; background:white; print-color-adjust:exact; }
+  .dz-paper-header,.dz-paper-footer { break-inside:avoid; }
+  [data-dz-case-paper] button { display:none; }
+}

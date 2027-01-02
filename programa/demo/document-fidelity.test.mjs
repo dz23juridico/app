@@ -133,3 +133,33 @@ test("nova pergunta fica no cabeçalho e consultar origem preserva a resposta em
   m.click("close"); m.click("save-answer");
   assert.match(m.html,/Conferir assinatura/);
 });
+
+test("ALTA-03: o padrão salvo é independente do rascunho e usado na peça",()=>{
+  const m=mounted("timbrado");
+  m.input("nome","Escritório Alfa");
+  m.input("modelo","Moldura");
+  m.input("cor","#123456");
+  m.click("save-paper");
+  m.input("nome","Rascunho posterior");
+  const saved=render.paperFor(m.state);
+  assert.equal(saved.nome,"Escritório Alfa");
+  assert.equal(saved.modelo,"Moldura");
+  assert.equal(saved.cor,"#123456");
+  saved.nome="Alteração externa";
+  assert.equal(render.paperFor(m.state).nome,"Escritório Alfa");
+  const markup=render.letterhead({...saved,nome:"<Alfa>"},esc)+"Corpo"+render.paperEnd(saved,esc);
+  assert.match(markup,/data-modelo="Moldura"/);
+  assert.match(markup,/data-cor="#123456"/);
+  assert.match(markup,/&lt;Alfa&gt;/);
+  assert.match(markup,/dz-paper-footer/);
+  assert.doesNotMatch(markup,/<Alfa>/);
+  assert.equal(render.paperFor({}).nome,"Reis Advocacia");
+});
+
+test("ALTA-03: timbre rejeita cor, modelo e imagem fora do contrato",()=>{
+  const p={...render.paperFor({}),cor:'" onclick="x',modelo:'<script>',logo:'javascript:alert(1)'};
+  const markup=render.letterhead(p,esc)+render.paperEnd(p,esc);
+  assert.match(markup,/data-cor="#10263a"/);
+  assert.match(markup,/data-modelo="Faixa lateral"/);
+  assert.doesNotMatch(markup,/javascript:|<script>/);
+});
