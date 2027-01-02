@@ -16,6 +16,8 @@
     "document-fidelity.css",
     "case-support-fidelity.js",
     "case-list-fidelity.js",
+    "case-analysis-fidelity.js",
+    "setup-fidelity.js",
     "renderer.js",
     "demo-pages.js",
     "case-views.js",

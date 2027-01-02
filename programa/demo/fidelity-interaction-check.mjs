@@ -37,6 +37,19 @@ try {
   await go("caso/auxiliares");
   await p.locator('[data-support-action="parar:1"]').click();
   assert.match(await p.locator("main").innerText(),/Parado por você/);
+  await go("caso/nulidades");
+  await p.locator('[data-analysis-action="analise:nu1"]').click();
+  assert.match(await p.locator("main").innerText(),/Em investigação/);
+  await go("caso/prescricao");
+  await p.locator('[data-analysis-action="analise:p1"]').click();
+  assert.match(await p.locator("main").innerText(),/Confirmado/);
+  await go("comeco");
+  await p.locator('[data-dz-setup-action="continuar"]').click();
+  await p.locator('[data-dz-setup-action="maquina"]').click();
+  await p.locator('[data-dz-setup-action="continuar"]').click();
+  assert.match(await p.locator("main").innerText(),/Criar o administrador/);
+  await go("avisos");
+  assert.ok(await p.locator("[data-dz-setup-view]").count());
   assert.deepEqual(errors,[]);
   console.log("AP19g/h Electron PASS: respostas invalidadas, timbre, ajuda e cópia em memória.");
 } finally {await app.close();}

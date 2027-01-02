@@ -211,6 +211,8 @@
     const edition=window.DZEditionViews(r,state,{title,box,table,go,act,page,esc});
     if(edition!==null) return edition;
     const helpers={title,box,table,go,act,page,esc};
+    const setup=window.DZSetupFidelity(r,state,helpers);
+    if(setup!==null) return setup;
     const settings=window.DZSettingsFidelity(r,state,helpers);
     if(settings!==null) return settings;
     const documents=window.DZDocumentFidelity(r,state,helpers);
@@ -225,6 +227,8 @@
     if(r==="casos") return cases();
     if(r==="novo") return newCase();
     if(state.caseId==="helena") {
+      const analysis=window.DZCaseAnalysisFidelity(r,state,helpers);
+      if(analysis!==null) return analysis;
       const support=window.DZCaseSupportFidelity(r,state,helpers);
       if(support!==null) return support;
     }
@@ -267,6 +271,7 @@
       [...names].map(([r,t])=>go(r,t,"search-result")).join("")+'</div></div></div>';
   }
   let renderedRoute=null;
+  let setupUnbind;
   function render() {
     const scrollSelectors=[".nav",".config-nav",".content"];
     const scrolls=scrollSelectors.map(selector=>{
@@ -287,6 +292,9 @@
       if(el && (selector!==".content" || sameRoute)) el.scrollTo(scrolls[index][0],scrolls[index][1]);
     });
     const helpers={title,box,table,go,act,page,esc};
+    window.DZCaseAnalysisFidelity.bind(app,state,helpers);
+    setupUnbind?.();
+    setupUnbind=window.DZSetupFidelity.bind(app,state,{refresh:render});
     window.DZCaseSupportFidelity.bind(app,state,helpers);
     window.DZSettingsFidelity.bind(app,state,helpers);
     window.DZDocumentFidelity.bind(app,state,helpers);
