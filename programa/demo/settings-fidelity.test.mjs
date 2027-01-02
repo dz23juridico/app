@@ -49,15 +49,15 @@ function setup(route,state={theme:"claro"}) {
   };
 }
 
-test("somente as seis rotas previstas são atendidas",()=>{
+test("somente as rotas previstas são atendidas",()=>{
   const t=setup("config/perfil");
-  for(const route of ["config/perfil","config/copia","config/auditoria","config/dados","config/ajuda","config/sobre"]) {
+  for(const route of ["config/ia","config/modelos","config/integracoes","config/pessoas","config/perfil","config/copia","config/auditoria","config/dados","config/ajuda","config/sobre"]) {
     const html=t.render(route,t.state,helpers);
     assert.match(html,/data-dz-settings-view=/);
     assert.match(html,/<h1>/);
     assert.doesNotMatch(html,/undefined/);
   }
-  for(const route of ["inicio","config/ia","config","config/perfil/outro"]) assert.equal(t.render(route,t.state,helpers),null);
+  for(const route of ["inicio","config","config/perfil/outro"]) assert.equal(t.render(route,t.state,helpers),null);
 });
 test("preferências e cópias mudam na sessão e restauração exige confirmação",()=>{
   const t=setup("config/perfil");
@@ -123,4 +123,50 @@ test("ações fora da rota não alteram dados e instalador não é verificado fi
 });
 test("módulo não usa rede nem armazenamento persistente",()=>{
   assert.doesNotMatch(source,/fetch\s*\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|sendBeacon/);
+});
+
+test("contas de IA mantêm preferências e nunca recebem chaves",()=>{
+  const t=setup("config/ia");
+  assert.match(t.html,/autorização por escrito/);
+  assert.match(t.html,/Conta ChatGPT \(Codex\)/);
+  assert.match(t.html,/Conta Claude \(Claude Code\)/);
+  assert.match(t.html,/OpenRouter/);
+  assert.match(t.html,/aria-label="Trocar nomes e documentos por marcadores" aria-checked="true"/);
+  t.click("alternar-gpt");
+  t.click("alternar-mask");
+  assert.equal(t.state.settings.gpt,false);
+  assert.equal(t.state.settings.mask,false);
+  t.click("chave");
+  assert.match(t.html,/Não cole chaves nesta prévia/);
+  assert.doesNotMatch(t.html,/<input/);
+  t.open("config/ia");
+  assert.match(t.html,/aria-label="Conta ChatGPT \(Codex\)" aria-checked="false"/);
+});
+test("modelos mostram um único modo ativo e custos de exemplo",()=>{
+  const t=setup("config/modelos");
+  assert.match(t.html,/R\$ 18,40/);
+  assert.match(t.html,/Limite de R\$ 100,00/);
+  t.click("modelo-max");
+  assert.equal((t.html.match(/Em uso/g)||[]).length,1);
+  t.click("modelo-eco");
+  t.open("config/modelos");
+  assert.equal((t.html.match(/Em uso/g)||[]).length,1);
+  assert.match(t.html,/data-dz-setting-action="modelo-max"/);
+  t.open("config/auditoria");
+  assert.match(t.html,/Alterou o modo de modelo/);
+});
+test("integrações começam desligadas e ações ficam restritas à rota",()=>{
+  const t=setup("config/integracoes");
+  assert.equal((t.html.match(/aria-checked="false"/g)||[]).length,7);
+  t.click("alternar-drive");
+  assert.equal(t.state.settings.drive,true);
+  t.click("alternar-mask");
+  assert.equal(t.state.settings.mask,true);
+  t.open("config/pessoas");
+  for(const name of ["Marina Reis","Rafael Lima","Bia Torres","Financeiro, sem acesso aos autos","Segundo fator"])
+    assert.ok(t.html.includes(name),name);
+  t.click("alternar-drive");
+  assert.equal(t.state.settings.drive,true);
+  t.open("config/integracoes");
+  assert.match(t.html,/aria-label="Google Drive" aria-checked="true"/);
 });

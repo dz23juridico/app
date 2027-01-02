@@ -7,7 +7,7 @@
  */
 (function (root) {
   "use strict";
-  const routes = new Set(["config/perfil","config/copia","config/auditoria","config/dados","config/ajuda","config/sobre"]);
+  const routes = new Set(["config/ia","config/modelos","config/integracoes","config/pessoas","config/perfil","config/copia","config/auditoria","config/dados","config/ajuda","config/sobre"]);
   const sessions = new WeakMap();
   const contexts = new Map();
   let sequence = 0;
@@ -23,8 +23,11 @@
   ];
   const normalize = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   function memory(state) {
-    if (!sessions.has(state)) sessions.set(state,{
-      hello:false, automatic:true, copies:[{id:1,label:"Hoje, 14:05",hello:false,automatic:true}],
+    if (!sessions.has(state)) {
+      state.settings={gpt:true,claude:true,or:false,local:false,mask:true,drive:false,dje:false,gag:false,ms:false,mail:false,zap:false,ass:false,...state.settings};
+      sessions.set(state,{
+      settings:state.settings,
+      model:"auto", hello:false, automatic:true, copies:[{id:1,label:"Hoje, 14:05",hello:false,automatic:true}],
       selected:1, pending:"", message:"", help:"", exportText:"",
       cases:[{id:"a",name:"Helena Duarte",hold:false},{id:"b",name:"Carlos Mota",hold:true}],
       selectedCase:"", audit:[
@@ -33,6 +36,7 @@
         ["10/03, 09:01","Programa","Fez a cópia de segurança","Este computador"]
       ]
     });
+    }
     return sessions.get(state);
   }
   function log(m,action,where="Este computador") {
@@ -50,7 +54,47 @@
     const confirm=(key,description)=>'<section class="card"><p>'+E(description)+'</p>'+actions(button(key,"Confirmar"),button("cancelar","Cancelar"))+'</section>';
     const select=(key,label,options,selected)=>'<label class="field"><span>'+E(label)+'</span><select data-dz-setting-field="'+key+'">'+options.map(([v,t])=>'<option value="'+E(v)+'" '+(String(selected)===String(v)?"selected":"")+'>'+E(t)+'</option>').join("")+'</select></label>';
     let title="",sub="",body="";
-    if(route==="config/perfil") {
+    const settingToggle=(key,label,on)=>'<button type="button" class="setting-switch" role="switch" aria-label="'+E(label)+'" aria-checked="'+on+'" data-dz-setting-action="alternar-'+E(key)+'"></button>';
+    if(route==="config/ia") {
+      title="Contas de IA"; sub="Use a conta que você já paga. O DZ23 não cobra pelo uso.";
+      body='<p class="info-panel">As contas ChatGPT e Claude aparecem no programa depois que a autorização por escrito de cada empresa estiver registrada.</p>'+
+        box([
+          ["gpt","Conta ChatGPT (Codex)","Entre com a sua conta"],
+          ["claude","Conta Claude (Claude Code)","Entre com a sua conta"],
+          ["key","Chave de API","De qualquer IA da lista aprovada"],
+          ["or","OpenRouter","Uma chave para várias IAs"],
+          ["local","IA dentro do computador","Nada sai da máquina. Pede placa de vídeo mais forte"]
+        ].map(([key,label,desc])=>row(label,desc,key==="key"?button("chave","Colar chave"):settingToggle(key,label,m.settings[key]))).join(""))+
+        box(row("Trocar nomes e documentos por marcadores","Antes de qualquer envio para a internet",settingToggle("mask","Trocar nomes e documentos por marcadores",m.settings.mask)));
+    } else if(route==="config/modelos") {
+      title="Modelos e gastos";
+      body=box([
+        ["auto","Automático","Usa o modelo mais barato que dá conta de cada tarefa"],
+        ["eco","Economia","Avisa quando a tarefa pedir um modelo melhor"],
+        ["max","Máxima qualidade","Usa o melhor modelo disponível"]
+      ].map(([key,label,desc])=>row(label,desc,m.model===key?badge("Em uso"):button("modelo-"+key,"Usar"))).join(""))+
+        '<section class="card"><h2>Este mês</h2>'+
+        row("Gasto com chave de API","Limite de R$ 100,00","<strong>R$ 18,40</strong>")+
+        row("Conta ChatGPT","Uso pela sua assinatura")+row("Conta Claude","Uso pela sua assinatura")+'</section>';
+    } else if(route==="config/integracoes") {
+      title="Integrações"; sub="Tudo começa desligado. Você liga só o que usa.";
+      body=box([
+        ["drive","Google Drive","Traz só os arquivos que você escolher","Programa"],
+        ["dje","Diário de Justiça Eletrônico e DataJud","Publicações e andamentos","Escritório básico"],
+        ["gag","Agenda e contatos do Google","Prazos e audiências","Escritório básico"],
+        ["ms","Microsoft: agenda, contatos e OneDrive","","Escritório básico"],
+        ["mail","E-mail do escritório","","Escritório completo"],
+        ["zap","WhatsApp do escritório","","Escritório completo"],
+        ["ass","Assinatura eletrônica","","Escritório completo"]
+      ].map(([key,label,desc,scope])=>row(label,desc||scope,'<div class="actions"><span class="status-badge">'+E(scope)+'</span>'+settingToggle(key,label,m.settings[key])+'</div>')).join(""));
+    } else if(route==="config/pessoas") {
+      title="Pessoas e papéis";
+      body=h.table(["Pessoa","Papel","Segundo fator"],[
+        ["<strong>Marina Reis</strong>","Advogada e administradora",badge("Ligado")],
+        ["<strong>Rafael Lima</strong>","Advogado",badge("Ligado")],
+        ["<strong>Bia Torres</strong>","Financeiro, sem acesso aos autos",badge("Ligado")]
+      ]);
+    } else if(route==="config/perfil") {
       title="Perfil e segurança";
       body=box(row("Senha","Trocada em 01/03/2027",button("senha","Trocar"))+
         row("Segundo fator","Aplicativo no celular",badge("Ligado"))+
@@ -109,8 +153,30 @@
     "config/sobre":["instalador"]
   };
   function action(key,state,route) {
-    if(!allowed[route]?.includes(key)) return;
     const m=memory(state);
+    if(key.startsWith("alternar-")) {
+      const setting=key.slice(9);
+      const permitted={
+        "config/ia":["gpt","claude","or","local","mask"],
+        "config/integracoes":["drive","dje","gag","ms","mail","zap","ass"]
+      };
+      if(!permitted[route]?.includes(setting)) return;
+      m.settings[setting]=!m.settings[setting];
+      m.message="Preferência alterada somente nesta prévia. Nenhuma conexão foi feita.";
+      log(m,"Alterou uma preferência de exemplo");
+      return;
+    }
+    if(route==="config/modelos" && ["modelo-auto","modelo-eco","modelo-max"].includes(key)) {
+      m.model=key.slice(7);
+      m.message="Modo de modelo escolhido somente nesta prévia.";
+      log(m,"Alterou o modo de modelo de exemplo");
+      return;
+    }
+    if(route==="config/ia" && key==="chave") {
+      m.message="No programa, a chave fica no cofre do Windows. Não cole chaves nesta prévia.";
+      return;
+    }
+    if(!allowed[route]?.includes(key)) return;
     m.message="";
     switch(key) {
       case "senha": m.pending="senha"; break;
