@@ -58,6 +58,7 @@
     const shortcuts = index >= 0 ?
       go("sessao/"+sessions[index],"Abrir a sessão simulada","btn-primary")+
       go("caso/tribunal","Tribunal Virtual","btn-secondary")+
+      go("caso/sofia","Perguntar à Sofia","btn-secondary")+
       (area ? go(area[0],"Ver a área","btn-secondary") : "")+
       (c.id==="pedro" ? go("escritorio/recursos","Ver o recurso","btn-secondary") : "") : "";
     return title(String(c.name),String(c.area)+". "+String(c.pages)+" páginas lidas.")+

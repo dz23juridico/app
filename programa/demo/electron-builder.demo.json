@@ -16,6 +16,7 @@
     "document-fidelity.css",
     "case-support-fidelity.js",
     "case-list-fidelity.js",
+    "case-list-fidelity.css",
     "case-analysis-fidelity.js",
     "setup-fidelity.js",
     "sofia-fidelity.js",
