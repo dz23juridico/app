@@ -57,6 +57,14 @@ try {
   await p.locator('[data-sofia-form] textarea').fill("Pergunta de exemplo");
   await p.locator('[data-sofia-form] button[type="submit"]').click();
   assert.match(await p.locator("main").innerText(),/Pergunta de exemplo/);
+  await go("novo");
+  await p.locator("[data-case-file-input]").setInputFiles({name:"autos-exemplo.pdf",mimeType:"application/pdf",buffer:Buffer.from("exemplo")});
+  assert.match(await p.locator("[data-case-file-list]").innerText(),/autos-exemplo/);
+  await p.locator("[data-case-file-toggle]").click();
+  assert.match(await p.locator("[data-case-file-list]").innerText(),/pausada/i);
+  await p.locator("[data-case-file-toggle]").click();
+  await p.locator("[data-case-file-remove]").click();
+  assert.equal(await p.locator("[data-case-file-remove]").count(),0);
   assert.deepEqual(errors,[]);
   console.log("AP19g/h Electron PASS: respostas invalidadas, timbre, ajuda e cópia em memória.");
 } finally {await app.close();}
