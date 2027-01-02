@@ -110,6 +110,39 @@
       sub="Escolha uma seção.";
       body=route==="escritorio"?officeGroups.map(([n,ks])=>box(n,nav(ks.split(" ").map(k=>["escritorio/"+k,officeNames[k]])))).join(""):
         box("Configurações",nav(Object.entries(configNames).map(([k,n])=>["config/"+k,n])));
+    } else if(route==="escritorio/prazos") {
+      name="Prazos"; sub="O programa sugere, o advogado confirma.";
+      body=table(["Prazo","O que fazer","Caso","Situação"],[
+        ["12/03, sexta","Réplica","Helena Duarte",E("Confirmado")],
+        ["12/03, sexta","Recurso inominado","Pedro Alves",E("Confirmado")],
+        ["22/03, segunda","Manifestação","Rita Campos",m.done.prazoConfirmado
+          ? E("Confirmado") : act("confirmar-prazo","Confirmar")]
+      ]);
+    } else if(route==="escritorio/agenda") {
+      name="Agenda"; sub="Março de 2027";
+      body=table(["Dia","Hora","Compromisso"],[
+        ["09/03","9h","Cliente nova"],["17/03","14h","Reunião"],
+        ["24/03","10h",G("escritorio/audiencia","Audiência de Lúcia Nunes")]
+      ]);
+    } else if(route==="escritorio/consulta") {
+      name="Consulta inicial"; sub="";
+      body='<div class="g2">'+box("O que aconteceu",
+        '<label class="field">Relato<textarea rows="5" data-dz-office-field="consulta">'+
+        E(m.fields.consulta??"Comprei uma geladeira que não gela. Já consertaram duas vezes.")+
+        '</textarea></label>'+G("novo","Transformar em caso"))+
+        box("Perguntas que faltam","<ul><li>Tem a nota fiscal?</li><li>Reclamou por escrito?</li><li>Alguém mais presenciou?</li></ul>")+'</div>';
+    } else if(route==="escritorio/financeiro") {
+      name="Financeiro"; sub="Quem cuida do financeiro não vê os autos nem a estratégia.";
+      body=table(["Cliente","Combinado","Vence","Valor"],[
+        ["Rita Campos","Honorários, 2 de 4","15/03/2027","R$ 900,00"],
+        ["Carlos Mota","Honorários, 1 de 6","20/03/2027","R$ 1.500,00"]
+      ]);
+    } else if(route==="escritorio/gestao") {
+      name="Gestão"; sub="Só dados reais do próprio escritório.";
+      body=table(["Pedido","Encerrados","Aceitos"],[
+        ["Devolver o valor","14","11 de 14"],["Dano moral","9","4 de 9"],
+        ["Alimentos perdidos","2","Poucos casos para mostrar"]
+      ])+box("Histórico de sucesso",G("escritorio/orgaos","Dados por tribunal")+G("escritorio/teses","Memória de teses"));
     } else if(route==="escritorio/barreira") {
       name="Conflito de interesses"; sub="Confer\u00eancia antes de aceitar o cliente e ler documentos.";
       body=box("Loja Modelo Ltda.","<p>Tem o mesmo s\u00f3cio de uma parte contr\u00e1ria.</p>"+
@@ -402,6 +435,9 @@
       } else if(key==="custo") {
         const pages=Math.min(20000,Math.max(1,Number(m.fields.paginas??412)||1));
         m.fields.estimativa=(pages*0.009).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+" para "+pages+" páginas, em valores inventados.";
+      } else if(key==="confirmar-prazo" && r==="escritorio/prazos") {
+        m.done.prazoConfirmado=true;
+        m.message="Prazo confirmado nesta demonstração.";
       } else if(key==="barreira" && r==="escritorio/barreira") {
         m.done.barreira=true; m.message="Barreira de exemplo ligada.";
       } else if(key.startsWith("checar:")) {

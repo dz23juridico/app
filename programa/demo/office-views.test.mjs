@@ -169,3 +169,42 @@ test("D-R01: barreira do cliente conflitante pode ser ligada",()=>{
   ui.click("barreira");
   assert.match(ui.html,/Barreira ligada. Acesso da equipe bloqueado/);
 });
+
+test("AP-19: prazo sugerido muda de situação após confirmação",()=>{
+  const ui=mounted("escritorio/prazos");
+  assert.match(ui.html,/22\/03, segunda/);
+  assert.match(ui.html,/confirmar-prazo/);
+  ui.click("confirmar-prazo");
+  assert.equal((ui.html.match(/Confirmado/g)??[]).length,3);
+  assert.doesNotMatch(ui.html,/confirmar-prazo/);
+  assert.match(ui.html,/Prazo confirmado nesta demonstração/);
+});
+
+test("AP-19: agenda oferece acesso à audiência na linha do compromisso",()=>{
+  const html=render("escritorio/agenda",{},helpers);
+  assert.match(html,/Março de 2027/);
+  assert.match(html,/data-route="escritorio\/audiencia"/);
+  assert.match(html,/Audiência de Lúcia Nunes/);
+});
+
+test("AP-19: consulta separa relato e perguntas e preserva texto editado",()=>{
+  const state={};
+  const html=render("escritorio/consulta",state,helpers);
+  assert.match(html,/class="g2"/);
+  assert.match(html,/<textarea rows="5"/);
+  assert.match(html,/Perguntas que faltam/);
+  assert.match(html,/data-route="novo"/);
+  const id=html.match(/data-dz-office-context="(\d+)"/)[1];
+  listeners.input({target:{dataset:{dzOfficeField:"consulta"},value:"Relato <novo>",closest:()=>({dataset:{dzOfficeContext:id},querySelector:()=>null,querySelectorAll:()=>[]})}});
+  assert.match(render("escritorio/consulta",state,helpers),/Relato &lt;novo&gt;/);
+});
+
+test("AP-19: financeiro e gestão mostram as colunas da prévia",()=>{
+  const financeiro=render("escritorio/financeiro",{},helpers);
+  assert.match(financeiro,/Valor/);
+  assert.match(financeiro,/R\$ 900,00/);
+  const gestao=render("escritorio/gestao",{},helpers);
+  assert.match(gestao,/Encerrados/);
+  assert.match(gestao,/Poucos casos para mostrar/);
+  assert.match(gestao,/Histórico de sucesso/);
+});
