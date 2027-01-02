@@ -9,6 +9,13 @@
  */
 (function (root) {
   "use strict";
+  // Folha própria das conversas, permitida pela política local de estilos.
+  if (typeof document !== "undefined") {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "sofia-fidelity.css";
+    document.head.appendChild(link);
+  }
   const routes = new Set(["inicio", "conversa", "caso/sofia"]);
   const bindings = new WeakMap();
   const dialogs = new WeakMap();
@@ -90,9 +97,9 @@
         ' para aprovar e prazos em 2 dias.</span> '+h.go("aprovacoes","Ver","btn-secondary")+'</div></div>';
     } else {
       const messages = route === "caso/sofia" ? caseMessages(m, state) : m.geral;
-      body = h.title("Sofia", route === "caso/sofia" ? (caseId(state) === "helena" ? "Conversa sobre o caso de Helena Duarte" : "Conversa sobre o caso") : "Conversa com a Sofia")+
-        (route === "caso/sofia" && caseId(state) === "helena" ? [{text:"A loja provou o mau uso?", cited:true}, ...messages] : messages).map(q=>'<div class="user-message">'+esc(q.text)+(q.files || []).map(f=>'<div>'+esc(f)+'</div>').join("")+'</div><section class="answer"><strong>Sofia</strong>'+response(q)+'</section>').join("")+
-        compose(route === "caso/sofia" ? "Pergunte sobre este caso" : "Continue a conversa");
+      body = '<div class="sofia-conversation" aria-label="Conversa com a Sofia">'+
+        (route === "caso/sofia" && caseId(state) === "helena" ? [{text:"A loja provou o mau uso?", cited:true}, ...messages] : messages).map(q=>'<div class="user-message">'+esc(q.text)+(q.files || []).map(f=>'<div>'+esc(f)+'</div>').join("")+'</div><section class="answer"><div class="answer-name"><img src="escudo.png" alt=""><strong>Sofia</strong></div>'+response(q)+'</section>').join("")+
+        compose(route === "caso/sofia" ? "Pergunte sobre este caso" : "Continue a conversa") + '</div>';
     }
     if (m.dialog) {
       const choices = m.dialog === "documentos"

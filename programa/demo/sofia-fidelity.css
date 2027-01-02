@@ -1,0 +1,35 @@
+/* Conversas da Sofia seguem a largura e o espaçamento da prévia do programa. */
+[data-sofia-view="conversa"] .sofia-conversation,
+[data-sofia-view="caso/sofia"] .sofia-conversation {
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  max-width:780px;
+  margin-inline:auto;
+}
+.sofia-conversation .user-message {
+  align-self:flex-end;
+  max-width:80%;
+  padding:10px 15px;
+  border-radius:16px 16px 4px 16px;
+  overflow-wrap:anywhere;
+}
+.sofia-conversation .answer {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  padding:0;
+}
+.sofia-conversation .answer p { margin:0; }
+.sofia-conversation .answer-name { color:var(--tinta); font-weight:600; }
+.sofia-conversation .composer textarea { resize:none; }
+.sofia-conversation .composer-tools [data-sofia-action="documentos"]::before {
+  content:"+";
+  font-size:17px;
+  line-height:1;
+  margin-right:4px;
+}
+.workspace:has([data-sofia-view="conversa"]) .topbar,
+.workspace:has([data-sofia-view="caso/sofia"]) .topbar {
+  border-bottom:1px solid var(--linha);
+}

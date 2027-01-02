@@ -166,3 +166,20 @@ test("diálogo recebe foco, contém Tab e devolve foco após Escape mesmo com no
   assert.equal(state.sofiaFidelity.dialog,"");
   assert.equal(active,trigger);
 });
+
+test("conversas usam coluna própria, identificação visual e preservam a entrada", () => {
+  for (const route of ["conversa", "caso/sofia"]) {
+    const state = {};
+    view.reduce(state, "enviar", "Olá, Sofia", route);
+    const html = view(route, state, h);
+    assert.match(html, /class="sofia-conversation"/);
+    assert.match(html, /class="answer-name"/);
+    assert.match(html, /src="escudo.png" alt=""/);
+    assert.doesNotMatch(html, /<h1>Sofia<\/h1>/);
+    assert.match(html, /data-sofia-form=/);
+  }
+  assert.doesNotMatch(view("inicio", {}, h), /sofia-conversation/);
+  const css = readFileSync(new URL("./sofia-fidelity.css", import.meta.url), "utf8");
+  assert.match(css, /max-width:780px/);
+  assert.doesNotMatch(css, /data-sofia-view="inicio"/);
+});
