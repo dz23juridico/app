@@ -434,7 +434,7 @@
   document.addEventListener("input",e=>{
     if(e.target.matches('input[name="mode"]:checked')) state.mode=e.target.value;
     if(e.target.matches('.server-form input[name="server"]')) state.server=e.target.value;
-    if(e.target.matches(".composer textarea")) messageDrafts.set(state.route,e.target.value);
+    if(e.target.matches(".composer textarea") && !e.target.closest("[data-sofia-view]")) messageDrafts.set(state.route,e.target.value);
     if(state.route==="novo" && Object.hasOwn(state.draft,e.target.name)) state.draft[e.target.name]=e.target.value;
     if(e.target.id!=="global-search") return;
     const q=e.target.value.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
