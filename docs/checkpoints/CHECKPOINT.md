@@ -1,5 +1,15 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
+## Lote AP-19k a AP-19m — 02/01/2027
+
+Integração provisória das telas de análise, primeiro uso e Sofia na demonstração Windows. Correções da revisão AP19-REV-02/04 incorporadas. A revisão independente encontrou QA-01 a QA-08 em primeiro uso e análise. QA-05/06/08 receberam correções locais, ainda sujeitas a nova revisão. QA-01 a QA-04/07 seguem em correção. AP19-REV-03/05 seguem em execução.
+
+Evidências locais até este lote — 148 testes unitários aprovados, percursos Electron de análise, primeiro uso, documentos e Sofia aprovados, teste do Tribunal Virtual aprovado, axe automatizado sem violações nos estados examinados. A comparação visual integral permanece reprovada e a auditoria de navegação ainda tem controles sem teste. Os resultados locais não equivalem a CI_VERIFIED ou homologação.
+
+Indicador oficial permanece 0/209 MUST verificados (0%). A AP-10 e os portões exigem ratificação e evidência. Estimativa provisória anterior de 30–90 dias corridos para o programa, com baixa confiança. Recalcular após dez fatias integradas com tempo medido. Principal risco é a fidelidade visual e funcional ainda não homologada, além dos pareceres pendentes.
+
+Próximo passo — integrar as correções independentes de primeiro uso, arquivos locais simulados e inventário de outros casos, repetir testes e atualizar a PR #68. A demonstração é isolada, sem conexão a dados reais ou IA.
+
 **Produto inteiro:** indicador oficial atual `0/209 MUST = 0,00%`. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
 **Fatia atual:** AP-42, AP-43, AP-50A e AP-51 integradas localmente após AP-41. AP-31 e AP-33 estão prontas em branches, mas aguardam CI Windows não congelado; AP-34 está em PR separado com backend verde e gates Windows congelados. AP-02, AP-03, AP-04, AP-05, AP-10, AP-21, AP-30, AP-32, AP-40, AP-41, AP-42, AP-43, AP-50A e AP-51 estão integradas provisoriamente na `fase/app`; G-BASE continua aberto até RQ-136, AP-06 e revisões humanas obrigatórias.
 

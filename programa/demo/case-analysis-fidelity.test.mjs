@@ -34,7 +34,7 @@ test("intercepta somente as seis rotas e mantém a navegação", () => {
   assert.equal(view("caso/quadro", state, h), null);
   assert.equal(JSON.stringify(state), before);
   assert.match(view("caso/angulos",state,h), /data-route="caso\/debate"/);
-  assert.match(view("caso/angulos",state,h), /data-route="sessao\/tv04"/);
+  assert.doesNotMatch(view("caso/angulos",state,h), /data-route="sessao\/tv04"/);
   assert.match(view("caso/documental",state,h), /data-route="sessao\/tv17"/);
 });
 

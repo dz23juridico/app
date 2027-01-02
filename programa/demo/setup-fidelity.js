@@ -77,25 +77,25 @@
     if (m.step === 0) {
       body = '<fieldset><legend>Como você quer usar o programa?</legend>'+
         [["local","Só neste computador","Para trabalhar sem servidor."],["servidor","Servidor do escritório","Opção futura para o escritório."]].map(([key,label,desc]) =>
-          '<label class="setup-choice"><span><strong>'+E(label)+'</strong><small>'+E(desc)+'</small></span><input type="radio" name="dz-setup-mode" data-dz-setup-field="mode" value="'+key+'" '+(m.mode===key?"checked":"")+'></label>').join("")+'</fieldset>';
+          '<label class="setup-choice"><span><strong>'+E(label)+'</strong><small>'+E(desc)+'</small></span><input type="radio" name="dz-setup-mode" data-dz-setup-field="mode" value="'+key+'" '+(m.mode===key?"checked":"")+'></label>').join("")+'</fieldset>' + (m.mode === "servidor" ? helpers.go("config/servidor","Conectar","btn-secondary") : "");
     } else if (m.step === 1) {
       body = box(row("Windows","Sistema de exemplo.")+row("Memória","16 GB de exemplo.")+
         row("Disco","212 GB livres de exemplo.")+row("IA no computador","O desempenho depende da máquina.",button("maquina","Conferir exemplo",m.checked.maquina)));
     } else if (m.step === 2) {
       body = box(row("Administrador","Nome e inscrição são preenchidos no programa real.")+
         row("Senha","Crie uma senha apenas no programa real.")+
-        row("Segundo fator","Confirme o exemplo de acesso.",button("administrador","Conferir exemplo",m.checked.administrador)));
+        row("Segundo fator","Aplicativo no celular",button("administrador","Conferir c�digo",m.checked.administrador)));
     } else if (m.step === 3) {
-      body = box(row("Chave de acesso","Recuperação se perder a senha.",button("acesso","Simular guarda",m.checked.acesso))+
-        row("Chave da cópia de segurança","Para abrir uma cópia em outro computador.",button("copia","Simular guarda",m.checked.copia)));
+      body = box(row("Chave de acesso","Recuperação se perder a senha.",button("acesso","J� imprimi",m.checked.acesso))+
+        row("Chave da cópia de segurança","Para abrir uma cópia em outro computador.",button("copia","J� imprimi",m.checked.copia)));
     } else if (m.step === 4) {
-      body = box('<label class="field">Forma de usar a IA<select data-dz-setup-field="provider">'+
+      body = box(helpers.go("config/ia","Ver op��es","btn-secondary")+'<label class="field">Forma de usar a IA<select data-dz-setup-field="provider">'+
         [["local","Modelo neste computador"],["conta","Conta autorizada"],["chave","Chave de API"]].map(([v,t])=>'<option value="'+v+'" '+(m.provider===v?"selected":"")+'>'+t+'</option>').join("")+
         '</select></label>'+row("Pergunta de teste","A resposta de exemplo deve indicar a página de origem.",button("ia","Testar exemplo",m.checked.ia))+
         (m.checked.ia ? '<p>Resposta de exemplo · fls. 41. Nenhuma IA foi chamada.</p>' : ""));
     } else {
       body = box('<p>Primeiro uso simulado concluído. Você pode abrir a Sofia ou iniciar um caso.</p>'+
-        helpers.go("inicio","Abrir Sofia","btn-primary")+helpers.go("novo","Abrir caso novo","btn-secondary"));
+        helpers.go("novo","Abrir caso novo","btn-primary")+helpers.go("caso/documentos","Ver o exemplo","btn-secondary"));
     }
     return '<section data-dz-setup-view="'+E(route)+'"><ol class="setup-steps">'+steps.map((s,i)=>
       '<li '+(i===m.step?'aria-current="step"':"")+'><b>'+(i+1)+'</b> '+E(s)+'</li>').join("")+'</ol>'+
@@ -105,12 +105,33 @@
   }
   function bind(element, state, options = {}) {
     const click = event => {
+      const link = event.target.closest("[data-route]");
+      if (link && element.contains(link) && options.navigate) {
+        const destination = link.dataset.route;
+        if (["config/servidor","config/ia","config/modelos","novo","caso/documentos","inicio","comeco"].includes(destination)) {
+          event.preventDefault();
+          event.stopPropagation();
+          options.navigate(destination);
+        }
+        return;
+      }
       const button = event.target.closest("[data-dz-setup-action]");
       if (!button || !element.contains(button)) return;
       event.preventDefault();
       event.stopPropagation();
+      const previousStep = memory(state).step;
       reduce(state, button.dataset.dzSetupAction);
       options.refresh?.();
+      if (memory(state).step !== previousStep) {
+        const heading = element.querySelector?.('[data-dz-setup-view] h1');
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus();
+        }
+      } else if (button.disabled || ["maquina","administrador","acesso","copia","ia"].includes(button.dataset.dzSetupAction)) {
+        const next = element.querySelector?.('[data-dz-setup-action="continuar"]');
+        next?.focus();
+      }
     };
     const change = event => {
       const key = event.target.dataset.dzSetupField;

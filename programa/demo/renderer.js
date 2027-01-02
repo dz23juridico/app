@@ -211,6 +211,10 @@
     const edition=window.DZEditionViews(r,state,{title,box,table,go,act,page,esc});
     if(edition!==null) return edition;
     const helpers={title,box,table,go,act,page,esc};
+    if(state.caseId==="helena" || !r.startsWith("caso/")) {
+      const sofia=window.DZSofiaFidelity(r,state,helpers);
+      if(sofia!==null) return sofia;
+    }
     const setup=window.DZSetupFidelity(r,state,helpers);
     if(setup!==null) return setup;
     const settings=window.DZSettingsFidelity(r,state,helpers);
@@ -292,6 +296,7 @@
       if(el && (selector!==".content" || sameRoute)) el.scrollTo(scrolls[index][0],scrolls[index][1]);
     });
     const helpers={title,box,table,go,act,page,esc};
+    window.DZSofiaFidelity.bind(app,state,{refresh:render,navigate:route});
     window.DZCaseAnalysisFidelity.bind(app,state,helpers);
     setupUnbind?.();
     setupUnbind=window.DZSetupFidelity.bind(app,state,{refresh:render});

@@ -50,6 +50,13 @@ try {
   assert.match(await p.locator("main").innerText(),/Criar o administrador/);
   await go("avisos");
   assert.ok(await p.locator("[data-dz-setup-view]").count());
+  await go("inicio");
+  await p.locator('[data-sofia-action="documentos"]').click();
+  assert.ok(await p.locator('[role="dialog"]').count());
+  await p.locator('[data-sofia-action="fechar"]').click();
+  await p.locator('[data-sofia-form] textarea').fill("Pergunta de exemplo");
+  await p.locator('[data-sofia-form] button[type="submit"]').click();
+  assert.match(await p.locator("main").innerText(),/Pergunta de exemplo/);
   assert.deepEqual(errors,[]);
   console.log("AP19g/h Electron PASS: respostas invalidadas, timbre, ajuda e cópia em memória.");
 } finally {await app.close();}

@@ -37,7 +37,8 @@ try {
   await toggleThemeForTest(page,"ativar");
   await audit("Primeiro uso escuro");
   await toggleThemeForTest(page,"ativar");
-  await page.locator('[data-action="continue"]').click();
+  await page.locator('[data-dz-setup-action="ativar-exemplo"]').click();
+  await page.locator('[data-dz-setup-view] [data-route="comeco"]').click();
   for (const theme of ["claro", "escuro"]) {
     await setThemeForTest(page,theme);
     for (const route of ["inicio", "casos", "novo", "ativar", "caso/documentos", "caso/sofia",

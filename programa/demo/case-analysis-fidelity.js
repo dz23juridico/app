@@ -33,7 +33,10 @@
   function render(route, state, h) {
     if (!routes.has(route)) return null;
     const s = model(state), e = escape;
-    const badge = (text, kind) => '<span class="status-badge '+kind+'">'+e(text)+'</span>';
+    const badge = (text, kind) => {
+      const symbol = {success:"&#10003;", warning:"&#9888;", error:"&#33;", info:"&#8226;"}[kind] || "&#8226;";
+      return '<span class="status-badge '+kind+'"><span aria-hidden="true">'+symbol+'</span> '+e(text)+'</span>';
+    };
     const item = (name, text) => '<div class="case-item"><strong>'+e(name)+'</strong><div>'+e(text)+'</div></div>';
     const notice = text => '<p class="lead" role="note">'+e(text)+'</p>';
     const decision = key => s.decisoes[key] ? badge(s.decisoes[key], "success") :
@@ -56,8 +59,7 @@
             ["Defeito","Dois relatórios iguais "+p(38)+" "+p(41),"Insiste em mau uso "+p(124),"Quer saber se cabe perícia","A loja não juntou laudo"],
             ["Prazo de 30 dias","Passou sem solução "+p(29),"Dirá que o conserto foi recusado","Confere o primeiro aviso","As datas batem"],
             ["Dano moral","Criança em casa "+p(12),"Mero aborrecimento","Procura o que passou do comum","Falta comprovar"]
-          ]) + h.box("O que a cliente quer", "<p>Receber o dinheiro de volta e encerrar o caso logo. Aceita acordo que devolva o valor inteiro.</p>") +
-          h.box("Acusação ou Ministério Público (simulado)", "<p>Este ângulo aparece quando existe no rito, como nos casos penais e de família.</p>"+h.go("sessao/tv04","Ver em uma audiência criminal","btn-secondary")); break;
+          ]) + h.box("O que a cliente quer", "<p>Receber o dinheiro de volta e encerrar o caso logo. Aceita acordo que devolva o valor inteiro.</p>"); break;
       case "caso/contestado":
         body = h.title("O que foi e o que não foi contestado","Comparação entre a petição inicial e a contestação.") +
           h.table(["Afirmação da autora","Resposta da loja","Resultado"], [
@@ -85,7 +87,7 @@
           h.box("O que o programa procura", ["Quesito sem resposta","Data, unidade ou amostra que não bate",
             "Método não informado","Conclusão que vai além do exame"].map(t => item(t,"")).join("")); break;
     }
-    return '<section data-analysis-view="'+route+'">'+body+'</section>';
+    return '<section data-analysis-view="'+route+'">'+body+'<p data-analysis-status role="status" aria-live="polite"></p></section>';
   }
   render.reduce = reduce;
   render.routes = Array.from(routes);
@@ -103,10 +105,10 @@
       template.innerHTML = render(section.dataset.analysisView, ctx.state, ctx.helpers);
       const next = template.content.firstElementChild;
       section.replaceWith(next);
-      const row = next.querySelectorAll("tbody tr");
-      const index = ({nu1:0,nu2:1,nu3:2,p1:0,p2:1})[key.slice(8)];
-      const target = row[index] || next.querySelector("h1");
-      if (target) { target.tabIndex = -1; target.focus(); }
+      const status = next.querySelector("[data-analysis-status]");
+      if (status) status.textContent = "Decis\u00e3o registrada: " + decisions[key.slice(8)][1] + ".";
+      const target = next.querySelector("[data-analysis-action]") || next.querySelector("h1");
+      if (target) { if (target.tagName !== "BUTTON") target.tabIndex = -1; target.focus(); }
     });
   };
   root.DZCaseAnalysisFidelity = render;

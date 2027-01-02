@@ -18,6 +18,7 @@
     "case-list-fidelity.js",
     "case-analysis-fidelity.js",
     "setup-fidelity.js",
+    "sofia-fidelity.js",
     "renderer.js",
     "demo-pages.js",
     "case-views.js",
