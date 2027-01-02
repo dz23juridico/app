@@ -213,10 +213,8 @@
     const edition=window.DZEditionViews(r,state,{title,box,table,go,act,page,esc});
     if(edition!==null) return edition;
     const helpers={title,box,table,go,act,page,esc};
-    if(state.caseId==="helena" || !r.startsWith("caso/")) {
-      const sofia=window.DZSofiaFidelity(r,state,helpers);
-      if(sofia!==null) return sofia;
-    }
+    const sofia=window.DZSofiaFidelity(r,state,helpers);
+    if(sofia!==null) return sofia;
     const setup=window.DZSetupFidelity(r,state,helpers);
     if(setup!==null) return setup;
     const settings=window.DZSettingsFidelity(r,state,helpers);
@@ -308,7 +306,7 @@
     window.DZOfficeViews.bind(app,state,helpers);
     const shell=app.querySelector(".shell");
     const composer=app.querySelector(".composer textarea");
-    if(composer) composer.value=messageDrafts.get(state.route)||"";
+    if(composer && !composer.closest("[data-sofia-view]")) composer.value=messageDrafts.get(state.route)||"";
     if(state.search || state.documentPage!==null) shell.inert=true;
     if(state.documentPage!==null) {
       app.querySelector('[data-action="close-document"]').focus();
@@ -399,7 +397,9 @@
         if(!state.draft.cliente.trim()||!state.draft.parte.trim()) return notice("Informe cliente e parte contrária.");
         state.created=[state.draft.cliente.trim()+" contra "+state.draft.parte.trim(),state.draft.area,"Revisar dados","Sem prazo","0 de 0","Meus"];
         const id="novo-"+(state.createdCases.length+1);
-        state.createdCases.push({id,row:state.created});
+        const files=(state.draft.localFiles||[]).map(({name,paused})=>({name,paused}));
+        state.createdCases.push({id,row:state.created,files,tramitacao:state.draft.tramitacao});
+        state.draft.localFiles=[]; state.draft.driveOpen=false;
         state.caseId=id;return route("caso/inventario");
       case "documents": return notice("Aqui abre a escolha de documentos do caso, da biblioteca ou do Google Drive.");
       case "drive": return notice("Google Drive · escolha de arquivos simulada.");

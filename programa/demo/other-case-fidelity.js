@@ -24,7 +24,7 @@
     if (x) return {id:x[0], name:x[1], area:x[2], next:x[3], deadline:x[4], pages:x[5], docs:x[6]};
     const c = (Array.isArray(state.createdCases) ? state.createdCases : []).find(v=>v && v.id===state.caseId && /^novo-\d+$/.test(v.id) && Array.isArray(v.row));
     if (!c) return null;
-    return {id:c.id,name:c.row[0],area:c.row[1],next:c.row[2],deadline:c.row[3],pages:"0 de 0",docs:[],location:c.tramitacao};
+    return {id:c.id,name:c.row[0],area:c.row[1],next:c.row[2],deadline:c.row[3],pages:"0 de 0",docs:(Array.isArray(c.files)?c.files:[]).map(f=>[f.name,f.paused?"Pausado (simulado)":"Selecionado (simulado)"]),location:c.tramitacao};
   }
   function view(route, state, h) {
     const c = resolve(route,state);
