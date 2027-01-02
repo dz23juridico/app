@@ -17,6 +17,11 @@
     ["jose","José Exemplo contra o órgão previdenciário","Previdenciário","Enviar quesitos","5 dias","812 de 812","Com prazo","warning"],
     ["mercado","Mercado Exemplo contra o Fisco estadual","Tributário","Achar comprovante","12 dias","1.940 de 1.940","Com prazo","warning"]
   ];
+  const owners = {
+    helena:"Marina Reis", carlos:"Marina Reis", vila:"Rafael Lima",
+    rita:"Marina Reis", pedro:"Rafael Lima", lucia:"Marina Reis",
+    penal:"Rafael Lima", ana:"Marina Reis", jose:"Rafael Lima", mercado:"Rafael Lima"
+  };
   const details = [
     ["tv06",[["Contrato","Lido"],["Extratos","32 páginas não abriram"]]],
     ["tv17",[["Laudo","Lido, com 4 pontos para olhar"],["Prontuários","Em leitura"]]],
@@ -37,8 +42,11 @@
       .filter(c => c && Array.isArray(c.row)).map(c => [c.id,...c.row,""])];
   }
   function matches(row, filter) {
-    return !filter || filter === "Todos" || row[6] === filter ||
-      (filter === "Com prazo" && /dias/.test(row[4]));
+    if (filter === "Encerrados") return row[6] === "Encerrados";
+    if (!filter || filter === "Todos") return true;
+    if (row[6] === "Encerrados") return false;
+    return row[6] === filter ||
+      ((filter === "Com prazo" || filter === "Com prazo na semana") && /dias/.test(row[4]));
   }
   function view(route, state, h) {
     if (route !== "casos" && route !== "novo" && !/^outro\/[1-9]$/.test(route)) return null;
@@ -46,14 +54,16 @@
     if (route === "casos") {
       const rows = rowsFor(state).filter(row => matches(row,state.filter));
       return title("Casos","Nomes e números inventados.",go("novo","Novo caso","btn-primary"))+
+        '<div class="item"><div><strong>Hoje pedem você:</strong> duas peças para aprovar, um arquivo que não abriu e um prazo em dois dias.</div>'+
+        go("avisos","Ver o que fazer","btn-secondary")+'</div>'+
         '<div class="suggestions filters" aria-label="Filtrar casos">'+
-        ["Todos","Meus","Com prazo","Lendo os autos"].map(f =>
+        ["Todos","Meus","Com prazo","Lendo os autos","Encerrados"].map(f =>
           '<button type="button" class="suggestion" data-filter="'+escape(f)+'" aria-pressed="'+
           ((state.filter || "Todos")===f)+'">'+escape(f)+'</button>').join("")+'</div>'+
-        (rows.length ? table(["Caso","Área","Próximo passo","Prazo","Páginas lidas"],rows.map(r => [
+        (rows.length ? table(["Caso","Área","Próximo passo","Prazo","Páginas lidas","Responsável"],rows.map(r => [
           '<button type="button" class="case-link" data-case="'+escape(r[0])+'">'+esc(r[1])+'</button>',
           esc(r[2]),'<span class="status-badge '+escape(r[7] || "neutral")+'">'+esc(r[3])+'</span>',
-          esc(r[4]),esc(r[5])
+          esc(r[4]),esc(r[5]),esc(state.createdCases?.find(c=>c.id===r[0])?.responsavel || owners[r[0]] || "Marina Reis")
         ])) : '<p role="status">Nenhum caso neste filtro.</p>');
     }
     if (route === "novo") {
@@ -64,6 +74,7 @@
         field("Cliente",'<input name="cliente" value="'+escape(d.cliente)+'">')+
         field("Parte contrária",'<input name="parte" value="'+escape(d.parte)+'">')+
         field("Área",'<select name="area">'+areas.map(a=>'<option'+(a===d.area?' selected':'')+'>'+escape(a)+'</option>').join("")+'</select>')+
+        field("Onde tramita",'<input name="tramitacao" value="'+escape(d.tramitacao ?? "Juizado especial cível")+'">')+
         field("O que aconteceu",'<textarea name="relato" rows="3">'+escape(d.relato)+'</textarea>')+
         '</section>'+box("Autos",
           '<div class="item"><div><strong>autos-principais.pdf</strong><p>318 páginas</p></div><span class="status-badge success">Guardado</span></div>'+
@@ -86,15 +97,41 @@
       '<button type="button" class="btn-secondary" data-case="helena">Abrir o caso de Helena</button>';
   }
   function bind(container,state) {
+    if (state.draft && !Object.prototype.hasOwnProperty.call(state.draft,"tramitacao"))
+      state.draft.tramitacao = "Juizado especial cível";
     const onChange = event => {
       const target = event.target;
+      if (state.route === "novo" && target.name === "tramitacao" &&
+          Object.prototype.hasOwnProperty.call(state.draft || {},target.name)) {
+        state.draft[target.name] = target.value;
+      }
       if (state.route === "novo" && target.matches('select[name="area"]') &&
           Object.prototype.hasOwnProperty.call(state.draft || {},target.name)) {
         state.draft[target.name] = target.value;
       }
     };
+    // O renderer cria a linha com seis campos. Guarde o local como metadado
+    // sem mudar esse contrato, depois que a ação de criação terminar.
+    const onClick = event => {
+      if (state.route !== "novo" || !event.target.closest?.('[data-action="create-case"]')) return;
+      const previous = state.createdCases?.length || 0;
+      const tramitacao = state.draft?.tramitacao;
+      queueMicrotask(() => {
+        if (state.createdCases?.length > previous) {
+          const created = state.createdCases[previous];
+          created.tramitacao = tramitacao;
+          created.responsavel = "Marina Reis";
+        }
+      });
+    };
     container.addEventListener("change",onChange);
-    return () => container.removeEventListener("change",onChange);
+    container.addEventListener("input",onChange);
+    container.addEventListener("click",onClick,true);
+    return () => {
+      container.removeEventListener("change",onChange);
+      container.removeEventListener("input",onChange);
+      container.removeEventListener("click",onClick,true);
+    };
   }
   view.bind = bind;
   if (typeof module !== "undefined" && module.exports) module.exports = view;

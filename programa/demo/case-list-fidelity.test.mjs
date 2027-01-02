@@ -66,3 +66,44 @@ test("bind opcional sincroniza área somente no formulário e pode ser removido"
   s.route="novo"; events.get("change")({target}); assert.equal(s.draft.area,"Civil");
   unbind(); assert.equal(events.size,0);
 });
+test("Onde tramita é editável, preservado no rascunho e associado ao caso criado", async()=>{
+  const s=state(), events=new Map(), el={
+    addEventListener:(k,v)=>events.set(k,v),
+    removeEventListener:(k,v)=>{if(events.get(k)===v)events.delete(k);}
+  };
+  const unbind=view.bind(el,s);
+  s.route="novo";
+  assert.match(view("novo",s,h),/Onde tramita/);
+  assert.match(view("novo",s,h),/name="tramitacao" value="Juizado especial cível"/);
+  events.get("input")({target:{name:"tramitacao",value:"Vara <Cível>",matches:()=>false}});
+  assert.match(view("novo",s,h),/Vara &lt;Cível&gt;/);
+  events.get("click")({target:{closest:()=>true}});
+  s.createdCases.push({id:"novo-1",row:["A contra B","Civil","Revisar","Sem prazo","0 de 0","Meus"]});
+  s.route="caso/inventario";
+  await Promise.resolve();
+  assert.equal(s.createdCases[0].tramitacao,"Vara <Cível>");
+  assert.equal(s.createdCases[0].responsavel,"Marina Reis");
+  unbind(); assert.equal(events.size,0);
+});
+
+test("lista mostra responsável, navega para avisos e filtra encerrados",()=>{
+  const s=state();
+  s.createdCases.push({id:"fechado",responsavel:"Rafael Lima",
+    row:["Caso encerrado","Civil","Arquivado","Sem prazo","10 de 10","Encerrados"]});
+  const all=view("casos",s,h);
+  assert.match(all,/Responsável/);
+  assert.match(all,/Marina Reis/);
+  assert.match(all,/data-route="avisos"/);
+  assert.match(all,/Ver o que fazer/);
+  assert.match(all,/data-filter="Encerrados"/);
+  s.filter="Encerrados";
+  const closed=view("casos",s,h);
+  assert.match(closed,/data-case="fechado"/);
+  assert.match(closed,/Rafael Lima/);
+  assert.doesNotMatch(closed,/data-case="helena"/);
+  s.filter="Meus";
+  assert.doesNotMatch(view("casos",s,h),/data-case="fechado"/);
+  s.createdCases=[];
+  s.filter="Encerrados";
+  assert.match(view("casos",s,h),/Nenhum caso neste filtro/);
+});
