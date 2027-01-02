@@ -91,6 +91,25 @@ try {
   await p.locator('[data-sofia-form] button[type="submit"]').click();
   assert.equal(await p.locator('[data-sofia-form] textarea').inputValue(),"");
   assert.doesNotMatch(await p.locator("main").innerText(),/fls. 124/);
+  await go("busca");
+  await p.locator("[data-gs-query]").fill("Contrato");
+  await p.locator("[data-gs-open]").first().click();
+  assert.match(await p.locator("[data-gs-results]").innerText(),/Carlos Mota/);
+  await p.locator('[data-gs-action="back"]').click();
+  await p.locator("[data-gs-open]").first().click();
+  await p.locator('[data-gs-action="case"]').click();
+  assert.match(await p.locator("main").innerText(),/Carlos Mota/);
+  await go("config/servidor");
+  await p.locator('[data-dz-server-form] input').fill("http://exemplo.invalid");
+  await p.locator('[data-dz-server-form] button[type="submit"]').click();
+  assert.equal(await p.locator('[data-dz-server-form] input').getAttribute("aria-invalid"),"true");
+  await p.locator('[data-dz-server-form] input').fill("https://exemplo.invalid");
+  await p.locator('[data-dz-server-form] button[type="submit"]').click();
+  assert.match(await p.locator("main").innerText(),/exemplo.invalid/);
+  await p.locator('[data-dz-server-action="local"]').click();
+  await go("config/atualizacao");
+  await p.locator('[data-dz-au-action="agendar"]').click();
+  assert.match(await p.locator("main").innerText(),/só nesta prévia/);
   assert.deepEqual(errors,[]);
   console.log("AP19g/h Electron PASS: respostas invalidadas, timbre, ajuda e cópia em memória.");
 } finally {await app.close();}

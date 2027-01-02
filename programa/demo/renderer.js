@@ -221,6 +221,8 @@
     if(sofia!==null) return sofia;
     const setup=window.DZSetupFidelity(r,state,helpers);
     if(setup!==null) return setup;
+    const about=window.DZAboutUpdateFidelity(r,state,helpers);
+    if(about!==null) return about;
     const settings=window.DZSettingsFidelity(r,state,helpers);
     if(settings!==null) return settings;
     const documents=window.DZDocumentFidelity(r,state,helpers);
@@ -308,6 +310,7 @@
     setupUnbind?.();
     setupUnbind=window.DZSetupFidelity.bind(app,state,{refresh:render,navigate:route});
     window.DZCaseSupportFidelity.bind(app,state,helpers);
+    window.DZAboutUpdateFidelity.bind(app,state,helpers);
     window.DZSettingsFidelity.bind(app,state,helpers);
     window.DZDocumentFidelity.bind(app,state,helpers);
     window.DZOfficeViews.bind(app,state,helpers);

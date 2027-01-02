@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { navigateForTest } from "./test-theme.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -34,10 +35,14 @@ try {
   await officeAction("config/escritorios|checar:parceiro").click();
   await officeAction("config/escritorios|autorizar:parceiro").click();
   assert.match(await p.locator("main").innerText(),/Acesso de exemplo autorizado/);
-  await route("config/servidor").click();
-  await p.evaluate(()=>{window.localEvent=null;document.addEventListener("dz-office:local",e=>{window.localEvent={bubbles:e.bubbles};},{once:true});});
-  await officeAction("config/servidor|local").click();
-  assert.deepEqual(await p.evaluate(()=>window.localEvent),{bubbles:true});
+  await navigateForTest(p,"comeco");
+  await p.locator('[data-dz-setup-field="mode"][value="servidor"]').check();
+  await p.locator('[data-dz-setup-view] [data-route="config/servidor"]').click();
+  await p.locator('[data-dz-server-action="local"]').click();
+  assert.match(await p.locator("main").innerText(),/Modo local escolhido/);
+  await navigateForTest(p,"comeco");
+  await p.locator('[data-dz-setup-field="mode"][value="local"]').check();
+  assert.equal(await p.locator('[data-dz-setup-field="mode"][value="local"]').isChecked(),true);
   await route("timbrado").click();
   await p.locator('[data-dz-doc-field="adv"]').fill("Advogada Exemplo");
   assert.match(await paper.innerText(),/Advogada Exemplo/);
