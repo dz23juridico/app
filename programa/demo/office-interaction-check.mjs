@@ -36,6 +36,8 @@ try {
   await navigateForTest(p,"comeco");
   await p.locator('[data-dz-setup-field="mode"][value="servidor"]').check();
   await p.locator('[data-dz-setup-view] [data-route="config/servidor"]').click();
+  await p.locator('[data-dz-server-form] input').fill("https://escritorio.example");
+  await p.locator('[data-dz-server-form] button[type="submit"]').click();
   await p.locator('[data-dz-server-action="local"]').click();
   assert.match(await p.locator("main").innerText(),/Modo local escolhido/);
   await navigateForTest(p,"comeco");

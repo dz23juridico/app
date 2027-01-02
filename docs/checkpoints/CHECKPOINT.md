@@ -1,5 +1,17 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
+## Orquestração da casca AP-19 — 02/01/2027
+
+Distribuição em até quatro participantes simultâneos, incluindo o integrador. Cada construção usa arquivos próprios e worktree isolada. A integração e a subida ficam com o orquestrador.
+
+Neste lote foram incorporadas as fatias visuais de quadro estratégico, debate e pedidos, configurações de IA e pessoas, biblioteca, revisão em tabela, estúdio e árvore do programa. A revisão independente encontrou três falhas funcionais altas. A aprovação com referência não confirmada foi bloqueada e a tabela do caso passou a exibir perguntas e referências por documento. A aplicação do papel timbrado ao fluxo da peça segue em correção separada até integração e reteste.
+
+As telas pertencem à demonstração isolada com dados inventados. O motor real, os portões G-BASE e G-APP-1/2/3 e a homologação visual integral continuam pendentes. Os testes locais não promovem requisitos reais a CI_VERIFIED.
+
+Divisão do trabalho seguinte conforme GOAL — concluir as verificações da base e a abertura do instalador pelo dono para G-BASE; em seguida AP-10/AP-10b e as fatias de interface AP-11 a AP-17. Depois, fluxos reais da Etapa 2 em fatias de casos e autorização, leitura de autos, evidências e fontes, Sofia e debate, peças e aprovação. A Etapa 3 cobre instalação, atualização, cópia e base local. A Etapa 4 homologa o conjunto.
+
+Indicador oficial — indisponível até AP-10 conforme GOAL §2. Estimativa histórica [H] de 30–90 dias corridos para o programa, com baixa confiança. Recalcular com tempos medidos de dez fatias integradas. Risco principal — fidelidade integral e fechamento dos portões com revisão independente e prova no Windows.
+
 ## Revisão integrada AP-19 — 02/01/2027
 
 Corrigidos os achados de separação de histórico da Sofia por caso, resposta fixa fora de contexto, limpeza de rascunho, foco do diálogo, arquivos simulados no inventário e filtro de prazo. O Electron percorreu Carlos → Mercado → Carlos e verificou a criação de caso com arquivo simulado. O atalho de busca não abre sobre o diálogo da Sofia. O revisor independente confirmou os contratos locais e apontou o conflito de atalhos corrigido nesta rodada.

@@ -110,6 +110,13 @@ try {
   await go("config/atualizacao");
   await p.locator('[data-dz-au-action="agendar"]').click();
   assert.match(await p.locator("main").innerText(),/só nesta prévia/);
+  await go("arvore");
+  const tree=p.locator("[data-dz-program-tree]");
+  await tree.waitFor();
+  const stage=tree.locator('[data-dz-tree-stage]').nth(1);
+  await stage.click();
+  assert.equal(await stage.getAttribute("aria-pressed"),"true");
+  assert.equal(await stage.evaluate(el=>el===document.activeElement),true);
   assert.deepEqual(errors,[]);
   console.log("AP19g/h Electron PASS: respostas invalidadas, timbre, ajuda e cópia em memória.");
 } finally {await app.close();}
